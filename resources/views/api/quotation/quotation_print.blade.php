@@ -1,0 +1,964 @@
+@extends('api.layout.app')
+@section('content')
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+
+  .quotation-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.2);
+    overflow: hidden;
+    position: relative;
+  }
+
+  .quotation-container::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4);
+    z-index: 1;
+  }
+
+  .first-page,
+  .second-page,
+  .third-page {
+    padding: 20px;
+    position: relative;
+  }
+
+  .studio-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    padding-bottom: 15px;
+    border-bottom: 3px solid transparent;
+    background: linear-gradient(90deg, #ff6b6b, #4ecdc4) bottom/100% 3px no-repeat;
+  }
+
+  .studio-header h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+  }
+
+  .studio-logo {
+    width: 20%;
+    /*height: 120px;*/
+    border-radius: 0px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    /*background: linear-gradient(135deg, #667eea, #764ba2);*/
+    /*box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);*/
+  }
+
+
+  .studio-logo::before {
+    content: "";
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(45deg,
+        transparent,
+        rgba(255, 255, 255, 0.1),
+        transparent);
+    animation: shimmer 3s infinite;
+  }
+
+  @keyframes shimmer {
+    0% {
+      transform: translateX(-100%) translateY(-100%) rotate(45deg);
+    }
+
+    100% {
+      transform: translateX(100%) translateY(100%) rotate(45deg);
+    }
+  }
+
+  .studio-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 0px;
+    position: relative;
+    z-index: 2;
+  }
+
+
+  .logo-fallback {
+    display: none;
+    color: white;
+    font-size: 2rem;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+
+
+  .main-title {
+    text-align: center;
+    margin-bottom: 15px;
+    padding: 15px;
+    background: linear-gradient(135deg,
+        rgba(255, 107, 107, 0.1),
+        rgba(78, 205, 196, 0.1));
+    border-radius: 20px;
+    border: 2px solid rgba(255, 107, 107, 0.2);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .main-title::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg,
+        transparent,
+        rgba(255, 255, 255, 0.3),
+        transparent);
+    animation: slide 4s infinite;
+  }
+
+  @keyframes slide {
+    0% {
+      left: -100%;
+    }
+
+    100% {
+      left: 100%;
+    }
+  }
+
+  .main-title h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #2c3e50;
+    margin-bottom: 10px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .main-title p {
+    font-size: 0.95rem;
+    color: #7f8c8d;
+    font-weight: 500;
+    position: relative;
+    z-index: 1;
+    margin-bottom: 0px !important;
+  }
+
+  .info-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin-bottom: 15px;
+    font-size: 13px;
+  }
+
+  .info-card {
+    background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+    padding: 15px;
+    border-radius: 15px;
+    border-left: 5px solid #ff6b6b;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .info-card p {
+    margin-bottom: 10px;
+  }
+
+  .info-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+  }
+
+  .info-card:nth-child(2) {
+    border-left-color: #4ecdc4;
+  }
+
+  .info-card div {
+    display: flex;
+    margin-bottom: 8px;
+    /* Adjust spacing as needed */
+  }
+
+  .info-card div span:first-child {
+    width: 100px;
+    /* Fixed width for labels */
+    font-weight: bold;
+  }
+
+  .info-card div span:last-child {
+    flex: 1;
+    margin-left: 20px;
+  }
+
+  .info-card h5 {
+    color: #2c3e50;
+    font-weight: 600;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 18px;
+  }
+
+  .event-highlight {
+    background: linear-gradient(135deg, #ff6b6b, #4ecdc4);
+    color: white;
+    padding: 15px;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+    margin-bottom: 15px;
+  }
+
+  .event-highlight h3 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  .event-highlight .price {
+    font-size: 1.8rem;
+    font-weight: 800;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+  }
+
+  .studio-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 15px;
+    background: white;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    font-size: 13px;
+  }
+
+  .studio-table th {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white !important;
+    padding: 10px;
+    font-weight: 700;
+    text-align: left;
+    font-size: 1rem !important;
+  }
+
+  .studio-table td {
+    padding: 10px 20px;
+    border-bottom: 1px solid #e9ecef;
+  }
+
+  .studio-table tr:hover {
+    background: linear-gradient(135deg,
+        rgba(255, 107, 107, 0.05),
+        rgba(78, 205, 196, 0.05));
+  }
+
+  .category-row {
+    background: linear-gradient(135deg, #f8f9fa, #e9ecef) !important;
+    font-weight: 600;
+    color: #2c3e50;
+    font-size: 1rem;
+  }
+
+  .category-row td {
+    padding: 10px 20px;
+    border-bottom: 2px solid #dee2e6;
+  }
+
+  .total-row {
+    background: linear-gradient(135deg, #667eea, #764ba2) !important;
+    color: white;
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+
+  .total-row td {
+    border: none;
+  }
+
+  .section-header {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #2c3e50;
+    padding-bottom: 10px;
+    border-bottom: 3px solid transparent;
+    background: linear-gradient(90deg, #ff6b6b, #4ecdc4) bottom/100% 3px no-repeat;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .styled-list {
+    list-style: none;
+    padding: 0;
+    margin-bottom: 0;
+  }
+
+  .styled-list li {
+    padding: 5px 0;
+    position: relative;
+    padding-left: 36px;
+    font-weight: 500;
+    font-size: 12px;
+    color: #2c3e50;
+    display: flex;
+    transition: color 0.3s ease;
+    align-items: center;
+  }
+
+  .styled-list li:hover {
+    color: #ff6b6b;
+  }
+
+  .styled-list li::before {
+    content: "ðŸ“¸";
+    position: absolute;
+    left: 0;
+    font-size: 1.2rem;
+  }
+
+  .equipment-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 10px;
+    margin-top: 20px;
+    align-items: stretch;
+  }
+
+  .equipment-card {
+    display: flex;
+    flex-direction: column;
+    background: #f9f9f9;
+    padding: 15px;
+    border-radius: 8px;
+    box-shadow: 0 0 8px rgba(0, 0, 0, 0.05);
+    height: 100%;
+    /* Ensure equal height */
+  }
+
+  .equipment-card:hover {
+    transform: translateY(-5px);
+  }
+
+  .contact-section {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    padding: 15px;
+    border-radius: 20px;
+    margin-top: 15px;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+    font-size: 13px;
+  }
+
+  .contact-section h4 {
+    color: white;
+    margin-bottom: 20px;
+    font-weight: 700;
+    font-size: 25px;
+  }
+
+  .contact-section a {
+    color: #a8e6cf;
+    text-decoration: none;
+    transition: color 0.3s ease;
+  }
+
+  .contact-section a:hover {
+    color: white;
+    text-decoration: underline;
+  }
+
+  .signature-section {
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 2px dashed #c6c7c9;
+  }
+
+  .client-signature-box {
+    background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+    padding: 30px;
+    border-radius: 15px;
+    text-align: start;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .studio-signature-box {
+    background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+    padding: 30px;
+    border-radius: 15px;
+    text-align: end;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .signature-box::before {
+    content: "";
+    position: absolute;
+    bottom: 20px;
+    left: 25%;
+    transform: translateX(-50%);
+    width: 200px;
+    height: 2px;
+    background: linear-gradient(90deg, #ff6b6b, #4ecdc4);
+  }
+
+  .action-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin: 30px 0;
+    flex-wrap: wrap;
+  }
+
+  .action-btn {
+    background: linear-gradient(135deg, #ff6b6b, #4ecdc4);
+    color: white;
+    border: none;
+    padding: 15px 25px;
+    border-radius: 50px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .action-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  }
+
+  .action-btn:nth-child(2) {
+    background: linear-gradient(135deg, #4ecdc4, #45b7d1);
+  }
+
+  .action-btn:nth-child(3) {
+    background: linear-gradient(135deg, #96ceb4, #ffeaa7);
+  }
+
+  .action-btn:nth-child(4) {
+    background: linear-gradient(135deg, #fd79a8, #fdcb6e);
+  }
+
+  .action-btn:nth-child(5) {
+    background: linear-gradient(135deg, #00b894, #00cec9);
+  }
+
+  @media print {
+    * {
+      -webkit-print-color-adjust: exact !important;
+      color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    @page {
+      size: A4;
+      margin: 2px;
+    }
+
+    body {
+      background: white;
+      padding: 0;
+      margin: 0;
+    }
+
+    .quotation-container {
+      box-shadow: none;
+      border-radius: 0;
+      max-width: none;
+      background: white;
+    }
+
+    .no-print {
+      display: none !important;
+    }
+
+    .second-page {
+      margin-top: 40px;
+      padding-top: 30px;
+    }
+
+    .third-page {
+      margin-top: 20px;
+      padding-top: 30px;
+    }
+
+    .studio-table {
+      height: 550px;
+    }
+
+    .second-page .event-highlight {
+      margin-top: 20px;
+      padding-top: 30px;
+    }
+  }
+
+
+  @media (max-width: 768px) {
+    .studio-header {
+      flex-direction: column;
+      gap: 20px;
+      text-align: center;
+    }
+
+    .studio-header h1 {
+      font-size: 2rem;
+    }
+
+    .main-title h2 {
+      font-size: 1.8rem;
+    }
+
+    .info-cards {
+      grid-template-columns: 1fr;
+    }
+
+    /* .equipment-grid {
+          grid-template-columns: 1fr;
+        } */
+    .equipment-grid {
+      grid-template-columns: repeat(2, 1fr);
+      /* adjust for print layout */
+      gap: 20px;
+    }
+
+    .equipment-card {
+      page-break-inside: avoid;
+      border: 1px solid #ccc;
+    }
+
+    .action-buttons {
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .action-btn {
+      width: 200px;
+      justify-content: center;
+    }
+  }
+</style>
+
+<div class="container py-4">
+  <div class="quotation-container">
+    <div class="first-page pb-0">
+      <div class="studio-header">
+
+        @php
+        $replacements = [
+        '[studio name]' => $quotations['studio']['company_name'] ?? '',
+        '[event name]' => $quotations['event_name']['name'] ?? '',
+        '[customer name]' => $quotations['customer_name'] ?? '',
+        ];
+
+        $processedHeaderText = str_replace(
+        array_keys($replacements),
+        array_values($replacements),
+        $quotations['header_text']
+        );
+        @endphp
+
+        <h1>
+          <i class="fas fa-camera"></i>
+          Pricing Proposal
+        </h1>
+        <div class="studio-logo">
+          <img src="{{ $baseUrl . '/storage/' . ($quotations['studio']['logo_image'] ?? '') }}"
+            alt="Photo Studio Logo"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+          <div class="logo-fallback">
+            <i class="fas fa-camera-retro"></i>
+          </div>
+        </div>
+      </div>
+
+
+      <div class="main-title">
+        <h2>{{ $quotations['studio']['company_name'] ?? '' }}</h2>
+        <p>Premium Photography Solutions for Every Occasion</p>
+      </div>
+
+      <div class="info-cards">
+        <div class="info-card">
+          <h5><i class="fas fa-user-tie"></i> Studio Manager</h5>
+          <div>
+            <span>
+              <div>Prepared by</div>
+            </span>
+            : <span>{{ $quotations['getUserName']['name'] ?? '' }}</span>
+          </div>
+          <div>
+            <span>
+              <div>Submitted by</div>
+            </span>
+            : <span>{{ $quotations['studio']['company_name'] ?? '' }}</span>
+          </div>
+        </div>
+        <div class="info-card">
+          <h5><i class="fas fa-calendar-alt"></i> Quote Details</h5>
+          <div>
+            <span>
+              <div>Date</div>
+            </span>
+            : <span> {{ \Carbon\Carbon::parse($quotations['created_at'] ?? '')->format('d-m-Y') }}</span>
+          </div>
+          <div>
+            <span>
+              <div>Valid upto</div>
+            </span>
+            : <span>{{ \Carbon\Carbon::parse($quotations['created_at'] ?? '')->addDays(15)->format('d-m-Y') }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="
+              background: linear-gradient(
+                135deg,
+                rgba(255, 107, 107, 0.1),
+                rgba(78, 205, 196, 0.1)
+              );
+              padding: 15px;
+              border-radius: 15px;
+              margin-bottom: 15px;
+              border-left: 5px solid #ff6b6b;
+            ">
+        <p style="
+                margin: 0;
+                font-size: 1.1rem;
+                font-weight: 500;
+                color: #2c3e50;
+              ">
+        </p>
+        <p style="
+                margin: 15px 0;
+                line-height: 1.6;
+                color: #555;
+                font-size: 12px;
+              ">
+          {!! $processedHeaderText ?? '' !!}
+        </p>
+      </div>
+
+      @if(!empty($quotations['eventName']['name']))
+      <div class="event-highlight">
+        <h3><i class="fas fa-star"></i> {{ $quotations['eventName']['name'] ?? '' }}</h3>
+        <div class="price">
+          <i class="fa fa-inr" aria-hidden="true"></i>{{ number_format($quotations['charges'] ?? 0) }}
+        </div> <!-- <p style="margin: 10px 0 0 0; font-size: 1rem; opacity: 0.9">
+          Complete Photography Solution
+        </p> -->
+      </div>
+      @endif
+
+
+
+      @php $Total = 0; @endphp
+      <table class="studio-table">
+        <thead>
+          <tr style="color: white;">
+            <th> <i class="fas fa-church"></i> Ceremony</th>
+            <th>
+              <i class="fas fa-concierge-bell"></i> Services
+            </th>
+            <th class="text-end">
+               Amount
+            </th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @php
+          $groupedQuotations = collect($quotationsServices)->groupBy('ceremonyName');
+          $Total = 0;
+          @endphp
+
+          @foreach ($groupedQuotations as $ceremonyName => $services)
+          @php
+          // Calculate total price for each ceremony
+          $ceremonyTotal = $services->sum(function($service) {
+          return $service->price ?? 0;
+          });
+          $Total += $ceremonyTotal;
+          @endphp
+
+          <tr>
+            <!-- Ceremony Name -->
+            <td><i class="fas fa-star"></i> {{ $ceremonyName ?? 'Ceremony' }}</td>
+
+            <!-- Services List -->
+            <td>
+              @foreach ($services as $service)
+              {{ $service->service_name ?? '' }}
+              @if(!empty($service->qty))
+              (Team Members: {{ $service->qty }})
+              @endif
+              <br>
+              @endforeach
+            </td>
+
+            <!-- Individual Service Prices -->
+            <td class="text-end">
+              @foreach ($services as $service)
+              @if (!empty($service->price))
+              <i class="fa fa-inr" aria-hidden="true"></i>
+              {{ number_format($service->price) }} <br>
+              @endif
+              @endforeach
+
+            </td>
+          </tr>
+          @endforeach
+
+          <!-- Grand Total row -->
+          <tr class="total-row">
+            <td colspan="2" class="text-start">
+              <strong><i class="fas fa-calculator"></i> Total Package Value:</strong>
+            </td>
+            <td class="text-end">
+              <strong>
+                <i class="fa fa-inr" aria-hidden="true"></i>
+                @if(!empty($quotations['eventName']['name']))
+                {{ number_format($quotations['charges'] ?? 0) }}
+                @else
+                {{ number_format($Total) }}
+                @endif
+              </strong>
+            </td>
+          </tr>
+        </tbody>
+
+      </table>
+    </div>
+
+    <div class="second-page">
+      <h4 class="section-header">
+        <i class="fas fa-box"></i>
+        Additional Items
+      </h4>
+      <!-- Details -->
+      <p class="mb-3" style="margin: 12px 0 0; font-size: 13px; color: #444; line-height: 1.6;">
+        {!!
+        (!empty($quotations['album_type']['name']) ? 'Album Type - <strong>' . $quotations['album_type']['name'] . '</strong>, ' : '') .
+        (!empty($quotations['no_of_sheets']) ? 'No. of Sheets - <strong>' . $quotations['no_of_sheets'] . '</strong>, ' : '') .
+        (!empty($quotations['photo_print_no']) ? 'Photo Per Sheet - <strong>' . $quotations['photo_print_no'] . '</strong>, ' : '') .
+        (!empty($quotations['media_print_name']['name']) ? 'Media Print - <strong>' . $quotations['media_print_name']['name'] . '</strong>, ' : '') .
+        (!empty($quotations['no_of_photos']) ? 'No. of Photos - <strong>' . $quotations['no_of_photos'] . '</strong>, ' : '') .
+        (!empty($quotations['cover_type_name']['name']) ? 'Cover Type - <strong>' . $quotations['cover_type_name']['name'] . '</strong>, ' : '') .
+        (!empty($quotations['photo_print_size_name']['name']) ? 'Photo Print Size - <strong>' . $quotations['photo_print_size_name']['name'] . '</strong>, ' : '').
+        (!empty($quotations['highlight']) ? 'Highlight - <strong>' . $quotations['highlight'] . '</strong>, ' : '').
+        (!empty($quotations['teaser']) ? 'Teaser - <strong>' . $quotations['teaser'] . '</strong>, ' : '').
+        (!empty($quotations['full_movie']) ? 'Full Movie - <strong>' . $quotations['full_movie'] . '</strong>, ' : '').
+        (!empty($quotations['reel']) ? 'Reel - <strong>' . $quotations['reel'] . '</strong>, ' : '').
+        (!empty($quotations['e_invitation_card']) ? 'E Invitation Card - <strong>' . $quotations['e_invitation_card'] . '</strong>, ' : '').
+        (!empty($quotations['pen_drive']) ? 'Pen Drive - <strong>' . $quotations['pen_drive'] . '</strong>' : '')
+        !!}
+        <br>
+        {!! !empty($quotations['post_production_remarks']) ? '<strong>Remarks:</strong> ' . $quotations['post_production_remarks'] : '' !!}
+      </p>
+
+
+
+      <h4 class="section-header">
+        <i class="fas fa-file-contract"></i>
+        Terms & Conditions
+      </h4>
+      <div style="
+              background: linear-gradient(
+                135deg,
+                rgba(255, 107, 107, 0.05),
+                rgba(78, 205, 196, 0.05)
+              );
+              padding: 0px;
+              border-radius: 15px;
+              margin-bottom: 15px;
+            ">
+        <ul class="styled-list">
+          {!! $quotations['footer_text'] ?? '' !!}
+        </ul>
+      </div>
+    </div>
+
+    <div class="third-page pt-0">
+      <div class="contact-section">
+        <h4>
+          <i class="fas fa-phone" style="margin-right: 5px"></i> Get in
+          Touch
+        </h4>
+        <div class="row">
+          <div class="col-md-6">
+            <p style="
+                    margin-bottom: 15px;
+                    font-size: 1.1rem;
+                    font-weight: 600;
+                  ">
+              <i class="fas fa-camera" style="margin-right: 10px"></i>
+              {{ $quotations['studio']['company_name'] ?? '' }}
+            </p>
+            <p style="margin-bottom: 10px">
+              <i class="fas fa-phone" style="margin-right: 10px"></i>
+              {{ $quotations['studio']['mobile_no'] ?? '' }}
+            </p>
+            @if(!empty($quotations['studio']['alt_mobile_no'] ?? ''))
+            <p style="margin-bottom: 10px">
+              <i class="fas fa-whatsapp" style="margin-right: 10px"></i>
+              {{ $quotations['studio']['alt_mobile_no'] }}
+            </p>
+            @endif
+
+            <p style="margin-bottom: 10px">
+              <i class="fas fa-map-marker-alt" style="margin-right: 10px"></i>
+              {{ $quotations['studio']['address'] ?? '' }},
+              {{ $quotations['studio']['city'] ?? '' }}, {{ $quotations['studio']['state'] ?? '' }},{{ $quotations['studio']['pincode'] ?? '' }}
+            </p>
+          </div>
+          <div class="col-md-6">
+            @if(!empty($quotations['studio']['email_id'] ?? ''))
+            <p style="margin-bottom: 10px">
+              <i class="fas fa-envelope" style="margin-right: 10px"></i>
+              <a href="">{{ $quotations['studio']['email_id'] ?? '' }}</a>
+            </p>
+            @endif
+            @if(!empty($quotations['studio']['insta_link'] ?? ''))
+            <p style="margin-bottom: 10px">
+              <i class="fab fa-instagram" style="margin-right: 10px"></i>
+              <a href="https://instagram.com/pixelperfectstudio">{{ $quotations['studio']['insta_link'] ?? '' }}</a>
+            </p>
+            @endif
+            @if(!empty($quotations['studio']['website_link'] ?? ''))
+            <p style="margin-bottom: 10px">
+              <i class="fas fa-globe" style="margin-right: 10px"></i>
+              <a href="https://www.pixelperfectstudio.com">{{ $quotations['studio']['website_link'] ?? '' }}</a>
+            </p>
+            @endif
+
+            @if(!empty($quotations['studio']['facebook_link'] ?? ''))
+            <p style="margin-bottom: 0">
+              <i class="fab fa-facebook" style="margin-right: 10px"></i>
+              <a href="">{{ $quotations['studio']['facebook_link'] ?? '' }}</a>
+            </p>
+            @endif
+          </div>
+        </div>
+      </div>
+
+      <div class="signature-section">
+        <div class="row d-flex">
+          <div class="col-md-6 d-flex">
+            <div class="client-signature-box flex-fill">
+              <div class="mt-2">Signature </div>
+              <div class="mt-2">Customer Name _________________ </div>
+              <div class="mt-2">Date _________________ </div>
+            </div>
+          </div>
+          <div class="col-md-6 ">
+            <div class="studio-signature-box text-start">
+              <div class="mt-2">Authorized Signature </div>
+              <div class="mt-2">{{ $quotations['studio']['company_name'] ?? '' }}</div>
+              <div class="mt-2">Date _________________ </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="action-buttons no-print">
+      <button onclick="window.history.back();" class="action-btn">
+        <i class="fas fa-arrow-left"></i>Back
+      </button>
+      <button onclick="printQuotation()" class="action-btn">
+        <i class="fas fa-print"></i>Print
+      </button>
+      <button onclick="downloadPDF()" class="action-btn">
+        <i class="fas fa-download"></i>Download PDF
+      </button>
+      <button onclick="emailQuotation()" class="action-btn">
+        <i class="fas fa-envelope"></i>Email
+      </button>
+      <button onclick="shareWhatsApp()" class="action-btn">
+        <i class="fab fa-whatsapp"></i>WhatsApp
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  function printQuotation() {
+    const actionButtons = document.querySelector(".no-print");
+    if (actionButtons) {
+      actionButtons.style.display = "none";
+    }
+
+    setTimeout(() => {
+      window.print();
+    }, 200);
+
+    setTimeout(() => {
+      if (actionButtons) {
+        actionButtons.style.display = "flex";
+      }
+    }, 1500);
+  }
+
+  function downloadPDF() {
+    printQuotation();
+    alert(
+      'Please select "Save as PDF" as your printer destination to download the PDF.'
+    );
+  }
+
+  function emailQuotation() {
+    const subject = encodeURIComponent("Photo Studio Service Quotation");
+    const body = encodeURIComponent(
+      "Please find attached the quotation for our photo studio services. We look forward to working with you!"
+    );
+    window.location.href = `mailto:?subject=${subject}&body=${body}`;
+  }
+
+  function shareWhatsApp() {
+    const text = encodeURIComponent(
+      "Check out our photo studio services quotation! Professional photography at competitive rates."
+    );
+    window.open(`https://wa.me/?text=${text}`, "_blank");
+  }
+</script>
+
+<!-- Footer Start -->
+@endsection
+<!-- Footer End -->
