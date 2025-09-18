@@ -34,7 +34,7 @@
         .header {
             width: 100%;
             display: flex;
-            justify-content: space-between;
+            justify-content: center;
             padding: 20px;
             position: absolute;
             top: 0;
@@ -85,51 +85,288 @@
             cursor: pointer;
         }
 
-        /* Media Queries */
-        @media (max-width: 768px) {
-            .login-card {
-                width: 80%;
-                padding: 20px;
-            }
+        .text-box {
+            position: absolute;
+            margin-top: 60px;
+            right: 5vw;
+            width: 100%;
+            height: 200px;
+            max-width: 150px;
         }
 
-        @media (max-width: 690px) {
+        .indi-logo {
+            position: absolute;
+            margin-top: 60px;
+            right: 10vw;
+            bottom: 5vw;
+            width: 100%;
+
+            max-width: 250px;
+        }
+
+        /* Large tablets and small desktops */
+        @media (max-width: 1024px) {
+            .text-box {
+                right: 2%;
+                width: 200px;
+            }
+
+            .text-box h2 {
+                font-size: 20px;
+            }
+
             .login-card {
+                left: 0;
                 position: static;
-                width: 80%;
-                padding: 20px;
+                margin: 20px auto;
             }
         }
 
-        @media (max-width: 576px) {
-            .login-card {
-                width: 90%;
-                padding: 15px;
-            }
-
-            .header img {
-                height: 30px;
-            }
-        }
-
-        @media (max-width: 480px) {
-            .login-card {
-                width: 95%;
+        /* Tablets */
+        @media (max-width: 768px) {
+            body {
+                background-attachment: scroll;
                 padding: 10px;
             }
 
             .header {
-                padding: 10px;
+                padding: 15px;
+                position: relative;
+                margin-bottom: 20px;
+            }
+
+            .header img {
+                height: 40px;
+            }
+
+            .login-card {
+                width: 95%;
+                max-width: 400px;
+                padding: 30px 25px;
+                position: static;
+                margin: 0 auto;
+            }
+
+            .text-box {
+                position: static;
+                transform: none;
+                width: 100%;
+                margin: 20px 0;
+                order: -1;
+                height: 25px;
+                max-width: 300px;
+            }
+
+            .text-box h2 {
+                font-size: 18px;
+                margin-bottom: 20px;
+            }
+
+            .indi-logo {
+                position: static;
+                width: 95%;
+                max-width: 400px;
+                margin: 20px auto 0;
+                text-align: center;
+            }
+
+            body {
+                flex-direction: column;
+                justify-content: flex-start;
+                min-height: 100vh;
             }
         }
+
+        /* Small tablets and large phones */
+        @media (max-width: 690px) {
+            .login-card {
+                width: 98%;
+                padding: 25px 20px;
+                border-radius: 10px;
+            }
+
+            .form-control {
+                padding: 10px 15px;
+                font-size: 14px;
+            }
+
+            .btn-login {
+                padding: 10px 15px;
+                font-size: 14px;
+            }
+
+            .text-box h2 {
+                font-size: 16px;
+            }
+        }
+
+        /* Mobile phones */
+        @media (max-width: 576px) {
+            body {
+                padding: 5px;
+            }
+
+            .header {
+                padding: 10px 5px;
+                margin-bottom: 10px;
+            }
+
+            .header img {
+                height: 35px;
+            }
+
+            .login-card {
+                width: 100%;
+                padding: 20px 15px;
+                border-radius: 8px;
+                font-size: 14px;
+                min-height: auto;
+            }
+
+            .login-card h2 {
+                font-size: 20px;
+                margin-bottom: 20px;
+            }
+
+            .form-group {
+                margin-bottom: 15px;
+            }
+
+            .form-group label {
+                font-size: 13px;
+                margin-bottom: 5px;
+            }
+
+            .form-control {
+                padding: 8px 12px;
+                font-size: 14px;
+                border-radius: 20px;
+            }
+
+            .btn-login {
+                padding: 10px;
+                font-size: 14px;
+                border-radius: 20px;
+            }
+
+            .text-box h2 {
+                font-size: 20px;
+                margin-bottom: 15px;
+            }
+
+            .indi-logo {
+                font-size: 11px;
+                padding: 10px;
+            }
+
+            .d-flex.justify-content-between {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .d-flex.justify-content-between .form-check {
+                margin-bottom: 10px;
+            }
+        }
+
+        /* Extra small phones */
+        @media (max-width: 480px) {
+            .header img {
+                height: 30px;
+            }
+
+            .login-card {
+                /* padding: 27px 10px; */
+                /* margin: 5px; */
+                height: 380px;
+                padding-top: 40px;
+            }
+
+
+            .login-card h2 {
+                font-size: 18px;
+            }
+
+            .form-control {
+                font-size: 13px;
+                padding: 6px 10px;
+            }
+
+            .btn-login {
+                font-size: 13px;
+                padding: 8px;
+            }
+
+            .text-box h2 {
+                font-size: 15px;
+            }
+
+            .indi-logo {
+                font-size: 10px;
+                padding: 8px;
+            }
+        }
+
+        /* Very small screens */
+        @media (max-width: 360px) {
+            .login-card {
+                padding: 12px 8px;
+            }
+
+            .login-card h2 {
+                font-size: 16px;
+            }
+
+            .form-control,
+            .btn-login {
+                font-size: 12px;
+            }
+
+            .text-box h2 {
+                font-size: 11px;
+            }
+        }
+
+        /* Landscape orientation on phones */
+        @media (max-height: 500px) and (orientation: landscape) {
+            .header {
+                position: relative;
+                margin-bottom: 10px;
+                padding: 5px;
+            }
+
+            .login-card {
+                padding: 15px;
+                min-height: auto;
+            }
+
+            .text-box {
+                display: none;
+            }
+
+            .indi-logo {
+                position: static;
+                margin-top: 10px;
+                padding: 5px;
+            }
+
+            body {
+                min-height: auto;
+                padding: 5px;
+            }
+        }
+
+        /* High DPI screens */
+
+        /* Dark mode support */
     </style>
 </head>
 
 <body>
 
     <div class="header">
-        <img src="../asset/IndicorpLogo.jpg" alt="Logo 1" style="background: transparent; mix-blend-mode: multiply; border-radius: 4px;"
-            height="32"> <!-- Left Logo -->
+        <!-- <img src="../asset/IndicorpLogo.jpg" alt="Logo 1" style="background: transparent; mix-blend-mode: multiply; border-radius: 4px;"
+            height="32">  -->
         <img src="../asset/PhotoCorpLogo.PNG" alt="Logo 2"> <!-- Right Logo -->
     </div>
 
@@ -173,6 +410,22 @@
 
             </div>
         </form>
+    </div>
+    <div class="text-box">
+        <h2><span>Software for</span> <span style="color: #007bff;">Photo Studios </span> <span>and</span> <span style="color: #ce0000;">Color Labs</span></h2>
+    </div>
+
+    <div class="indi-logo">
+        <div class="d-flex align-items-center justify-content-between">
+            <span style="font-size: 15px; font-weight: 700;">Developed by </span> <img src="../asset/IndicorpLogo.jpg" alt="Logo 1" style="background: transparent; mix-blend-mode: multiply; border-radius: 4px;"
+                height="32">
+        </div>
+        <div class="d-flex align-items-center justify-content-between mt-2">
+            <span style="font-size: 15px; font-weight: 600;">Email </span> info@indicorpit.com
+        </div>
+        <div class="d-flex align-items-center justify-content-between mt-2">
+            <span style="font-size: 15px; font-weight: 600;">Phone No. </span> +91 837 782 5678
+        </div>
     </div>
 
     <script>
@@ -275,12 +528,12 @@
                     await Swal.fire({
                         icon: 'success',
                         title: 'Login Successful',
-                        text: 'Redirecting to dashboard...',
+                        text: 'Redirecting to Landing Page...',
                         showConfirmButton: false,
                         timer: 1500,
                         timerProgressBar: true,
                     }).then(() => {
-                        window.location.href = "{{ route('api.dashboard') }}";
+                        window.location.href = "{{ route('api.home') }}";
                     });
 
                 } else {

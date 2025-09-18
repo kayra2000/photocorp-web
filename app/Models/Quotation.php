@@ -60,7 +60,16 @@ class Quotation extends Model
         return $this->hasOne(EventTable::class, 'quotation_id', 'id');
     }
 
+   
+    public function ComBusinessAddress()
+    {
+        return $this->belongsTo(ComBusinessAddress::class, 'com_business_address_id', 'id');
+    }
 
+    public function QuotationFormat()
+    {
+        return $this->belongsTo(QuotationFormat::class, 'title', 'id');
+    }
 
     public function getQuotationCeremony()
     {

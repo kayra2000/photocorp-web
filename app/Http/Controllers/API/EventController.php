@@ -82,7 +82,6 @@ class EventController extends BaseApiController
         // dd($quotationAddressResponse);
 
         $lastEventResponse = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . '/event-ceremonyData/last-inserted-id');
-
         // $prefix_details = Http::withToken($this->jwtToken)->get($this->apiBaseUrl . "/get-prefix/{$company_id}");
         // $prefix_data = json_decode($prefix_details->body(), true);
         $prefix_details = PrefixHelper::getprefix($company_id);
@@ -93,7 +92,7 @@ class EventController extends BaseApiController
             $numericPart = (int) filter_var($lastEventResponse ?? '', FILTER_SANITIZE_NUMBER_INT);
             $max_event_id = ($prefix_details->tbl_event_prefix ?? '') . ($numericPart + 1);
         }
-        //dd($max_event_id);
+
         $lastCeremonyResponse = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . '/ceremoniesData/last-inserted-id');
 
         if (!$lastCeremonyResponse) {
@@ -224,7 +223,7 @@ class EventController extends BaseApiController
     public function quotationReference(Request $request)
     {
         $this->initToken($request);
-      
+
         $quotations = $this->getEventQuotationReferenceResponse();
         // dd($quotations);
 
@@ -236,7 +235,7 @@ class EventController extends BaseApiController
     {
         $company_id = session('company_id');
 
-        $latestIds = Quotation::select(DB::raw('MAX(id) as id'))
+        $latestIds = Quotation::with('event')->select(DB::raw('MAX(id) as id'))
             ->groupBy('q_id')
             ->where('company_id', $company_id)
             ->orderBy('id', 'DESC');
@@ -256,23 +255,11 @@ class EventController extends BaseApiController
     {
         $this->initToken($request);
         $company_id = session('company_id');
-        // $response = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . "/add-more-ceremony/getEventDetails/{$id}");
-        // $eventData = $response->json();
         $eventData = $this->getEventDetailsByEventID($id);
-
         // dd($eventData);
-        // $services_response = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . '/services');
-        // $servicesData = $services_response->json();
         $servicesData = MasterHelper::service_master($company_id);
-        // dd($servicesData);
-
-        // $crews_response = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . '/crews');
-        // $crews = $crews_response->json();
         $crews = MasterHelper::getCrewsbooking($company_id);
-
         $crewsData = $crews['crews'] ?? [];
-
-
         $cameratypes_response = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . '/cameratypes');
         $cameraTypesData = $cameratypes_response->json();
 
@@ -367,9 +354,7 @@ class EventController extends BaseApiController
         // $eventData = $response->json();
         $eventData = $this->getEventDetailsByEventID($id);
         $servicesData = MasterHelper::service_master($company_id);
-
-        // $crews_response = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . '/crews');
-        // $crews = $crews_response->json();
+// dd($eventData);
         $crews = MasterHelper::getCrewsbooking($company_id);
         $crewsData = $crews['crews'] ?? [];
 
@@ -409,25 +394,12 @@ class EventController extends BaseApiController
         $this->initToken($request);
         $company_id = session('company_id');
         $breadcrumbEventTitle = 'With Enquiry Reference';
-        // $response = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . '/events');
-        // $eventData = $response->json();
 
         $eventData = MasterHelper::event_master($company_id);
 
 
         $data = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . '/customers');
         $customers = $data->json();
-        // $albumtypes_response = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . '/albumtypes');
-        // $albumtypesData = $albumtypes_response->json();
-
-        // $mediaprints_response = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . '/mediaprints');
-        // $mediaprintsData = $mediaprints_response->json();
-
-        // $covertypes_response = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . '/covertypes');
-        // $covertypesData = $covertypes_response->json();
-
-        // $photoprint_size_response = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . '/photoprint_size');
-        // $photoprint_sizeData = $photoprint_size_response->json();
 
         $albumtypesData = MasterHelper::album_master($company_id);
 
@@ -437,13 +409,8 @@ class EventController extends BaseApiController
 
         $photoprint_sizeData = MasterHelper::photo_print_size($company_id);
 
-        // $services_response = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . '/services');
-        // $servicesData = $services_response->json();
         $servicesData = MasterHelper::service_master($company_id);
 
-
-        // $crews_response = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . '/crews');
-        // $crews = $crews_response->json();
         $crews = MasterHelper::getCrewsbooking($company_id);
         $crewsData = $crews['crews'] ?? [];
 
@@ -451,10 +418,8 @@ class EventController extends BaseApiController
         $cameratypes_response = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . '/cameratypes');
         $cameraTypesData = $cameratypes_response->json();
 
-        // $lastEventId = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . "/event-ceremony/{$enquiryId}");
-        // $lastEventIdR = $lastEventId->json();
 
-        $lastEventIdR = $this->getEventCeremonyById($enquiryId);
+        $lastEventIdR = $this->getEventCeremonyByEnquiryId($enquiryId);
 
         $lastEventResponse = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . '/event-ceremonyData/last-inserted-id');
 
@@ -479,18 +444,14 @@ class EventController extends BaseApiController
         $response = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . '/getQuotationCompanyAddress');
         $quotationAddressResponse = $response->json();
 
-        // dd($quotationAddressResponse);
-
         if ($enquiryId) {
             $enquiry = Enquiry::with('lead', 'customer', 'source', 'quotation', 'event', 'getQuotationFormat', 'getEnquiryCeremony.ceremony')
                 ->where('id', $enquiryId)
                 ->where('status', 1)
                 ->where('company_id', $company_id)
                 ->first();
-
-            //  $enquiry = $response->json();
         }
-        //  dd($enquiry);
+
         return view('api.event.reference', compact('breadcrumbEventTitle', 'lastEventIdR', 'quotationAddressResponse', 'enquiry', 'eventData', 'albumtypesData', 'mediaprintsData', 'covertypesData', 'photoprint_sizeData', 'servicesData', 'customers', 'crewsData', 'cameraTypesData', 'company_id', 'max_event_id', 'max_ceremony_id'));
     }
 
@@ -500,24 +461,10 @@ class EventController extends BaseApiController
         $this->initToken($request);
         $company_id = session('company_id');
         $breadcrumbEventTitle = 'With Quotation Reference';
-        // $response = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . '/events');
-        // $eventData = $response->json();
-
         $eventData = MasterHelper::event_master($company_id);
-
         $data = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . '/customers');
         $customers = $data->json();
-        // $albumtypes_response = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . '/albumtypes');
-        // $albumtypesData = $albumtypes_response->json();
 
-        // $mediaprints_response = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . '/mediaprints');
-        // $mediaprintsData = $mediaprints_response->json();
-
-        // $covertypes_response = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . '/covertypes');
-        // $covertypesData = $covertypes_response->json();
-
-        // $photoprint_size_response = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . '/photoprint_size');
-        // $photoprint_sizeData = $photoprint_size_response->json();
 
         $albumtypesData = MasterHelper::album_master($company_id);
 
@@ -527,13 +474,8 @@ class EventController extends BaseApiController
 
         $photoprint_sizeData = MasterHelper::photo_print_size($company_id);
 
-        // $services_response = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . '/services');
-        // $servicesData = $services_response->json();
-
         $servicesData = MasterHelper::service_master($company_id);
 
-        // $crews_response = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . '/crews');
-        // $crews = $crews_response->json();
         $crews = MasterHelper::getCrewsbooking($company_id);
         $crewsData = $crews['crews'] ?? [];
 
@@ -544,9 +486,6 @@ class EventController extends BaseApiController
         $response = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . '/getQuotationCompanyAddress');
         $quotationAddressResponse = $response->json();
 
-
-        // $lastEventId = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . "/event-ceremony/{$quotationid}");
-        // $lastEventIdR = $lastEventId->json();
 
         $lastEventIdR = $this->getEventCeremonyById($quotationid);
 
@@ -571,13 +510,6 @@ class EventController extends BaseApiController
 
 
         if ($quotationid) {
-            // $response = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . "/getQuotationDataReport/{$quotationid}");
-
-            // if (!$response->successful()) {
-            //     dd("API Call Failed", $response->status(), $response->body());
-            // }
-            // $quotations = $response->json();
-
             $quotations = $this->getQuotationDataReport($quotationid);
             // dd($quotations);
         }
@@ -674,6 +606,7 @@ class EventController extends BaseApiController
 
                     $ceremony['service_booking_for_names'] = implode(', ', $serviceNames);
                     $qtyData = EventServiceQty::where('tblevent_id', $ceremony['tblevent_id'])
+                     ->where('ceremony_id', $ceremony['ceremony_name'])
                         ->whereIn('service_id', $serviceIds)
                         ->get(['service_id', 'qty']);
 
@@ -695,7 +628,24 @@ class EventController extends BaseApiController
         $company_id = session('company_id');
 
         $event = EventTable::with('businessAddress')
-            ->where('id', $quotationid)
+            ->where('quotation_id', $quotationid)
+            ->where('status', 1)
+            ->where('company_id', $company_id)
+            ->first();
+
+        if (!$event) {
+            return null;
+        }
+
+        return $event;
+    }
+
+    public function getEventCeremonyByEnquiryId($enquiryId)
+    {
+        $company_id = session('company_id');
+
+        $event = EventTable::with('businessAddress')
+            ->where('enquiry_id', $enquiryId)
             ->where('status', 1)
             ->where('company_id', $company_id)
             ->first();

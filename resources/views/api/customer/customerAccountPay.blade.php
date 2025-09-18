@@ -29,37 +29,37 @@
                     <div class="row  g-3 card-view ">
                         <div class=" col-sm-4 col-md-6 col-lg-3 ">
                             <strong>Event ID:</strong>
-                            <span>{{ $customerAccountPay['event_id'] }}</span>
+                            <span>{{ $customerAccountPay['event_id'] ?? '—'}}</span>
                         </div>
                         <div class=" col-sm-4 col-md-6 col-lg-3 ">
                             <strong>Event Name :</strong>
-                            <span>{{ $customerAccountPay['eventName']['name'] }}</span>
+                            <span>{{ $customerAccountPay['eventName']['name'] ?? '—'}}</span>
                         </div>
 
                         <div class="col-sm-4 col-md-6 col-lg-3 ">
                             <strong>Customer ID :</strong>
-                            <span>{{ $customerAccountPay['customer']['customer_id']}}</span>
+                            <span>{{ $customerAccountPay['customer']['customer_id'] ?? '—'}}</span>
                         </div>
                         <div class="col-sm-4 col-md-6 col-lg-3 ">
                             <strong>Customer Name :</strong>
-                            <span>{{ $customerAccountPay['customer']['customer_name']}}</span>
+                            <span>{{ $customerAccountPay['customer']['customer_name'] ?? '—'}}</span>
 
                         </div>
                         <div class="col-sm-4 col-md-6 col-lg-3 ">
                             <strong>Bill Amount :</strong>
-                            <span>{{ $customerAccountPay['bill_amount']}}</span>
+                            <span>{{ $customerAccountPay['bill_amount'] ?? '—'}}</span>
                         </div>
                         <div class="col-sm-4 col-md-6 col-lg-3 ">
                             <strong>Amount :</strong>
-                            <span id="advancedTaken">{{ $customerAccountPay['advanced_taken']}}</span>
+                            <span id="advancedTaken">{{ $customerAccountPay['advanced_taken'] ?? '—'}}</span>
                         </div>
                         <div class="col-sm-4 col-md-6 col-lg-3 ">
                             <strong>Discount :</strong>
-                            <span>{{ $customerAccountPay['discount']}}</span>
+                            <span>{{ $customerAccountPay['discount'] ?? '—'}}</span>
                         </div>
                         <div class="col-sm-4 col-md-6 col-lg-3 ">
                             <strong>Balance :</strong>
-                            <span id="balanceAmount">{{ $customerAccountPay['balance_amount']}}</span>
+                            <span id="balanceAmount">{{ $customerAccountPay['balance_amount'] ?? '—'}}</span>
                         </div>
                     </div>
                     <div class="row table-responsive mt-3">
@@ -69,7 +69,7 @@
                                     <th scope="col">Type</th>
                                     <th scope="col">Amount</th>
                                     <th scope="col">Balance</th>
-                                    <th scope="col">Mode of Payment</th>
+                                    <th scope="col">Payment Mode</th>
                                     <th scope="col">Payment Date</th>
                                     <th scope="col">Remarks</th>
                                 </tr>
@@ -83,9 +83,9 @@
                     <div style="border-top: 1px solid lightgray; margin-bottom: 15px;"></div>
                     <form id="customerAccountForm" enctype="multipart/form-data">
                         @csrf
-                        <input type="hidden" name="company_id" value="{{ $customerAccountPay['customer']['company_id'] }}">
-                        <input type="hidden" name="event_id" id="eventId" value="{{ $customerAccountPay['id'] }}">
-                        <input type="hidden" name="customer_id" value="{{ $customerAccountPay['customer_id'] }}">
+                        <input type="hidden" name="company_id" value="{{ $customerAccountPay['customer']['company_id'] ?? '—'}}">
+                        <input type="hidden" name="event_id" id="eventId" value="{{ $customerAccountPay['id'] ?? '—'}}">
+                        <input type="hidden" name="customer_id" value="{{ $customerAccountPay['customer_id'] ?? '—'}}">
                         <div class="row">
                             <!-- Type -->
                             <div class="col-md-4">
@@ -136,12 +136,12 @@
                                 </div>
                             </div>
 
-                            <!-- Mode of Payment -->
+                            <!-- Payment Mode -->
                             <div class="col-md-4">
                                 <div class="row align-items-center mb-3">
-                                    <label class="col-sm-6 col-form-label fontweight">Mode of Payment</label>
+                                    <label class="col-sm-6 col-form-label fontweight">Payment Mode</label>
                                     <div class="col-sm-6">
-                                        <input type="text" name="payment_type" class="form-control input-design" id="paymentMode" placeholder="Mode of Payment">
+                                        <input type="text" name="payment_type" class="form-control input-design" id="paymentMode" placeholder="Payment Mode">
                                     </div>
                                 </div>
                             </div>
@@ -329,12 +329,12 @@
             const result = await response.json();
 
             if (response.ok) {
-                await Swal.fire({
-                    icon: 'success',
-                    title: result.message,
-                    showConfirmButton: false,
-                    timer: 1500
-                });
+                // await Swal.fire({
+                //     icon: 'success',
+                //     title: result.message,
+                //     showConfirmButton: false,
+                //     timer: 1500
+                // });
 
                 form.reset();
                 setDefaultPaymentDate();
@@ -364,8 +364,9 @@
 
 
     function appendCustomerAccountRow(account) {
-        const tbody = document.getElementById('customerAccountTableBody');
-        const row = `
+        if (parseFloat(account.amount ?? 0) > 0) {
+            const tbody = document.getElementById('customerAccountTableBody');
+            const row = `
             <tr>
                 <td>${account.type ?? '—'}</td>
                 <td>${account.amount ?? '—'}</td>
@@ -374,7 +375,8 @@
                 <td>${account.payment_date ?? '—'}</td>
                 <td>${account.remarks ?? '—'}</td>
             </tr>`;
-        tbody.insertAdjacentHTML('afterbegin', row);
+            tbody.insertAdjacentHTML('afterbegin', row);
+        }
     }
 
 
@@ -453,16 +455,18 @@
         const tbody = document.getElementById('customerAccountTableBody');
         tbody.innerHTML = '';
 
-        if (data.length === 0) {
+        const filteredData = data.filter(acc => parseFloat(acc.amount ?? 0) > 0);
+
+        if (filteredData.length === 0) {
             tbody.innerHTML = `
-                <tr>
-                    <td colspan="6" class="text-center">
-                        No Customer Account found
-                    </td>
-                </tr>`;
+            <tr>
+                <td colspan="6" class="text-center">
+                    No Customer Account found
+                </td>
+            </tr>`;
             return;
         }
-        data.forEach((customerAccount) => {
+        filteredData.forEach((customerAccount) => {
             const row = `
                 <tr>
                     <td>${customerAccount.type ?? '—'}</td>

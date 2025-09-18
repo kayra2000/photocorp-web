@@ -16,7 +16,7 @@
             <div class="col-md-12">
                 <ul class="breadcrumb mb-3">
                     <li class="breadcrumb-item"><a href="{{ route('api.dashboard') }}">Home</a></li>
-                    
+
                     <li class="breadcrumb-item" aria-current="page">Quotation</li>
                     <li class="breadcrumb-item" aria-current="page">{{$breadcrumbTitle}}</li>
                 </ul>
@@ -453,7 +453,7 @@
                     <!-- Bootstrap Modal -->
                     <div class="modal fade" id="remarksModal" tabindex="-1"
                         aria-labelledby="remarksModalLabel" aria-hidden="true">
-                        <div class="modal-dialog">
+                        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
                             <div class="modal-content">
                                 <div class="modal-header pt-0">
                                     <h5 class="modal-title" id="remarksModalLabel">Enquiry ID :- <span
@@ -462,19 +462,22 @@
                                         aria-label="Close"></button>
                                 </div>
                                 <div class="modal-body">
-                                    <table class="table table-striped table-hover responsive">
-                                        <thead>
-                                            <tr>
-                                                <th scope="col">Created On</th>
-                                                <th scope="col">Created By</th>
-                                                <th scope="col">Remarks</th>
+                                    <div class="table-responsive">
 
-                                            </tr>
-                                        </thead>
-                                        <tbody id="remarksTableBody">
-                                            {{-- Dynamic rows will be loaded here --}}
-                                        </tbody>
-                                    </table>
+                                        <table class="table table-striped table-hover remarks-table">
+                                            <thead>
+                                                <tr>
+                                                    <th scope="col">Created On</th>
+                                                    <th scope="col">Created By</th>
+                                                    <th scope="col">Remarks</th>
+
+                                                </tr>
+                                            </thead>
+                                            <tbody id="remarksTableBody">
+                                                {{-- Dynamic rows will be loaded here --}}
+                                            </tbody>
+                                        </table>
+                                    </div>
                                     <button type="reset" class="btn btn-secondary float-end"
                                         data-bs-dismiss="modal">Close</button>
 
@@ -539,6 +542,7 @@
 
             // Generate checkboxes for each column
             Array.from(headerRow.children).forEach((th, index) => {
+                if (index === 0) return; // Skip Action column
                 const label = document.createElement("label");
                 const columnText = this.getCleanColumnText(th);
                 label.innerHTML = `<input type="checkbox" class="col-toggle" data-col="${index}" checked> ${columnText}`;
@@ -779,8 +783,10 @@
             // Get visible headers
             const headerCells = [];
             Array.from(headerRow.children).forEach((th, index) => {
-                if (!th.classList.contains('hidden')) {
-                    headerCells.push(this.getCleanColumnText(th));
+                if (index === 0) return; // Skip Action column
+                const columnText = this.getCleanColumnText(th);
+                if (!th.classList.contains('hidden') && columnText.trim() !== '') {
+                    headerCells.push(columnText);
                 }
             });
             rows.push(headerCells);
@@ -789,6 +795,7 @@
             dataRows.forEach(row => {
                 const rowCells = [];
                 Array.from(row.children).forEach((td, index) => {
+                    if (index === 0) return; // Skip Action column
                     if (!td.classList.contains('hidden')) {
                         rowCells.push(td.textContent.trim());
                     }

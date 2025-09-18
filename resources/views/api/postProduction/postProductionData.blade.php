@@ -2,9 +2,9 @@
 @extends('api.layout.app')
 @section('content')
 <style>
-  .table {
-    height: 160px;
-  }
+    .table {
+        height: 160px;
+    }
 </style>
 
 <!-- [ Main Content ] start -->
@@ -14,7 +14,7 @@
             <div class="col-md-12">
                 <ul class="breadcrumb mb-3">
                     <li class="breadcrumb-item"><a href="{{ route('api.dashboard') }}">Home</a></li>
-                    
+
                     <li class="breadcrumb-item" aria-current="page">Post Production</li>
                     <li class="breadcrumb-item" aria-current="page"> Reports</li>
 
@@ -217,7 +217,7 @@
 
                                                 </ul>
                                             </div> -->
-                                 
+
 
                                     <div class="d-flex align-items-center justify-content-center gap-2">
                                         {{-- Create Icon --}}
@@ -251,6 +251,7 @@
         </div>
     </div>
 </div>
+
 <script>
     class IntegratedTableManager {
         constructor() {
@@ -291,6 +292,7 @@
 
             // Generate checkboxes for each column
             Array.from(headerRow.children).forEach((th, index) => {
+                if (index === 0) return; // Skip Action column
                 const label = document.createElement("label");
                 const columnText = this.getCleanColumnText(th);
                 label.innerHTML = `<input type="checkbox" class="col-toggle" data-col="${index}" checked> ${columnText}`;
@@ -531,8 +533,10 @@
             // Get visible headers
             const headerCells = [];
             Array.from(headerRow.children).forEach((th, index) => {
-                if (!th.classList.contains('hidden')) {
-                    headerCells.push(this.getCleanColumnText(th));
+                if (index === 0) return; // Skip Action column
+                const columnText = this.getCleanColumnText(th);
+                if (!th.classList.contains('hidden') && columnText.trim() !== '') {
+                    headerCells.push(columnText);
                 }
             });
             rows.push(headerCells);
@@ -541,6 +545,7 @@
             dataRows.forEach(row => {
                 const rowCells = [];
                 Array.from(row.children).forEach((td, index) => {
+                    if (index === 0) return; // Skip Action column
                     if (!td.classList.contains('hidden')) {
                         rowCells.push(td.textContent.trim());
                     }

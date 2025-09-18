@@ -94,6 +94,7 @@ Route::get('/get-token', function () {
 Route::middleware(['check.jwt'])->group(function () {
     Route::prefix('api')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('api.dashboard');
+        Route::get('/home-page', [DashboardController::class, 'homePage'])->name('api.home');
 
         Route::get('/dashboard/crew', [DashboardController::class, 'index'])->name('api.dashboard.crew');
         Route::get('/dashboard/editor', [DashboardController::class, 'index'])->name('api.dashboard.editor');
@@ -104,7 +105,9 @@ Route::middleware(['check.jwt'])->group(function () {
         //customer Section
         Route::get('/service-master/customer', [CustomerController::class, 'index'])->name('api.customer.index')->middleware('check.menu:15.6');
         Route::get('/service-master/customer/show', [CustomerController::class, 'show'])->name('api.customer.show')->middleware('check.menu:14.1');
-        Route::get('/service-master/customer/{id}', [CustomerController::class, 'index'])->name('api.customer.edit');
+        Route::get('/service-master/customer/accounts', [CustomerController::class, 'customerEventData'])->name('api.customer.accounts')->middleware('check.menu:14.1');
+        Route::get('/service-master/customer/{id}', [CustomerController::class, 'index'])->name('api.customer.edit');;
+        Route::get('/customer/{id}/events', [CustomerController::class, 'eventList'])->name('api.customer.eventList')->middleware('check.menu:10.1');
 
 
         // ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -223,6 +226,7 @@ Route::middleware(['check.jwt'])->group(function () {
 
 
         // Quotation Section
+        Route::get('/edit-quotations/{id}', [QuotationController::class, 'edit'])->name('api.quotation.edit');
         Route::get('/quotation/enquiry-reference', [QuotationController::class, 'enquiryReference'])->name('api.quotation.enquiryReference')->middleware('check.menu:3');
         Route::get('/quotation-by-enquiry-reference/{enquiryId}', [QuotationController::class, 'index'])->name('api.quotationbyenquiryReference');
         Route::get('/quotations', [QuotationController::class, 'index'])->name('api.quotation.index')->middleware('check.menu:3.1');
@@ -236,7 +240,7 @@ Route::middleware(['check.jwt'])->group(function () {
         // Packages Section
         Route::get('/service-master/packages', [PackagesController::class, 'index'])->name('api.servicesMaster.packages.index')->middleware('check.menu:15.10');
         Route::get('/service-master/packages/{id}', [PackagesController::class, 'index']);
-
+        Route::get('/package-edit/{id}', [PackagesController::class, 'packageEdit'])->name('api.package.edit');
 
         // Report Section
         Route::get('/bookingReceipt', [ReportsController::class, 'bookingReceiptView'])->name('api.bookingReceipt')->middleware('check.menu:5');

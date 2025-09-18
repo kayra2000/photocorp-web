@@ -60,23 +60,24 @@
                                                 value="{{ $expense['amount'] ?? '' }}" required>
                                         </div>
 
-                                        <label class="col-md-2 col-form-label fontweight">Mode Of Payment*</label>
+                                        <label class="col-md-2 col-form-label fontweight">Payment Mode*</label>
                                         <div class="col-md-2 mb-3">
                                             <input type="text" name="mode_of_payment"
-                                                class="form-control input-design" placeholder="Mode Of Payment"
+                                                class="form-control input-design" placeholder="Payment Mode"
                                                 value="{{ $expense['mode_of_payment'] ?? '' }}">
                                         </div>
 
                                         <label class="col-md-2 col-form-label fontweight">Event Id</label>
                                         <div class="col-md-2 mb-3">
 
-                                            <select name="event_id" class="form-control input-design">
+                                           <select name="event_id" class="form-control input-design">
                                                 <option value="" disabled selected>Select Event</option>
                                                 @if(isset($eventName[0]))
                                                 @foreach ($eventName as $event)
-                                                <option value="{{ $event['id'] }}" {{ old('event_id', $expense['event_id'] ?? '') == $event['id'] ? 'selected' : '' }}>{{ $event['event_id'] }}</option>
-
-
+                                                <option value="{{ $event['id'] }}"
+                                                    {{ old('event_id', $expense['event_id'] ?? '') == $event['id'] ? 'selected' : '' }}>
+                                                    {{ ($event['event_id'] ?? '') . ' - ' . ($event['customer']['customer_name'] ?? '') . ' - ' . ($event['event_name']['name'] ?? '') }}
+                                                </option>
                                                 @endforeach
                                                 @else
                                                 <option disabled>No active events available</option>
@@ -84,6 +85,8 @@
                                             </select>
 
                                         </div>
+
+                                        
 
 
                                         @php

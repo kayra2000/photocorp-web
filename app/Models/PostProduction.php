@@ -21,6 +21,9 @@ class PostProduction extends Model
         'file_location',
         'upload_date',
         'due_date',
+        'edited_file',
+        'edited_file_location',
+        'priority',
         'deliverd_date',
         'remarks',
         'deliverd_status',
@@ -69,10 +72,6 @@ class PostProduction extends Model
         return $this->belongsTo(Event::class, 'event_name', 'id');
     }
 
-    public function masterEvent()
-    {
-        return $this->belongsTo(Event::class, 'event_id', 'id');
-    }
 
 
     public function customer()

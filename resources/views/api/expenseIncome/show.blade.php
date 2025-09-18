@@ -18,7 +18,7 @@
             <div class="col-md-12 col-sm-12 col-lg-12">
                 <ul class="breadcrumb mb-3">
                     <li class="breadcrumb-item"><a href="{{ route('api.dashboard') }}">Home</a></li>
-                    
+
                     <li class="breadcrumb-item" aria-current="page">Expense/Income</li>
                     <li class="breadcrumb-item" aria-current="page"> Report</li>
                 </ul>
@@ -126,7 +126,7 @@
                                     </div>
                                 </div>
                             </th>
-                           
+
                             <th>
                                 <div class="filter-container">
                                     <div class="filter-header">
@@ -268,9 +268,11 @@
                             <!-- <td>{{ $expense['companyId']['company_name'] }}</td> -->
                             <td>{{ $expense['eventId']['event_id'] ?? '—' }}</td>
                             @if($expense['type'] =='Income')
-                            <td class="text-end">{{ $expense['amount'] ?? '—' }}</td><td></td>
+                            <td class="text-end">{{ $expense['amount'] ?? '—' }}</td>
+                            <td></td>
                             @else
-                             <td></td><td class="text-end">{{ $expense['amount'] ?? '—' }}</td>
+                            <td></td>
+                            <td class="text-end">{{ $expense['amount'] ?? '—' }}</td>
                             @endif
                             <td>{{ $expense['payment_date'] ?? '—' }}</td>
                             <td>{{ $expense['remarks'] ?? '—' }}</td>
@@ -309,25 +311,25 @@
 </script>
 
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    let totalIncome = 0;
-    let totalExpenses = 0;
+    document.addEventListener('DOMContentLoaded', function() {
+        let totalIncome = 0;
+        let totalExpenses = 0;
 
-    document.querySelectorAll("table tbody tr").forEach(row => {
-        // Clean and safely parse income column (3rd col, index 2)
-        let incomeText = row.cells[2]?.textContent.trim().replace(/[^0-9.\-]/g, '') || "0";
-        let expenseText = row.cells[3]?.textContent.trim().replace(/[^0-9.\-]/g, '') || "0";
+        document.querySelectorAll("table tbody tr").forEach(row => {
+            // Clean and safely parse income column (3rd col, index 2)
+            let incomeText = row.cells[2]?.textContent.trim().replace(/[^0-9.\-]/g, '') || "0";
+            let expenseText = row.cells[3]?.textContent.trim().replace(/[^0-9.\-]/g, '') || "0";
 
-        const incomeAmount = parseFloat(incomeText) || 0;
-        const expenseAmount = parseFloat(expenseText) || 0;
+            const incomeAmount = parseFloat(incomeText) || 0;
+            const expenseAmount = parseFloat(expenseText) || 0;
 
-        totalIncome += incomeAmount;
-        totalExpenses += expenseAmount;
+            totalIncome += incomeAmount;
+            totalExpenses += expenseAmount;
+        });
+
+        document.getElementById('totalIncome').textContent = totalIncome.toFixed(2);
+        document.getElementById('totalExpenses').textContent = totalExpenses.toFixed(2);
     });
-
-    document.getElementById('totalIncome').textContent = totalIncome.toFixed(2);
-    document.getElementById('totalExpenses').textContent = totalExpenses.toFixed(2);
-});
 </script>
 
 <script>
@@ -340,7 +342,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 "type-id": "checkbox",
                 "event-id": "search",
                 "amt-income": "search",
-                 "amt-expense": "search",
+                "amt-expense": "search",
                 "pay-id": "search",
                 "remark-id": "search",
 
@@ -368,11 +370,13 @@ document.addEventListener('DOMContentLoaded', function() {
 
             // Generate checkboxes for each column
             Array.from(headerRow.children).forEach((th, index) => {
+                if (index === 0) return; // Skip Action column
                 const label = document.createElement("label");
                 const columnText = this.getCleanColumnText(th);
                 label.innerHTML = `<input type="checkbox" class="col-toggle" data-col="${index}" checked> ${columnText}`;
                 dropdown.appendChild(label);
             });
+
 
             // Handle column hide/show toggles
             document.querySelectorAll(".col-toggle").forEach(toggle => {
@@ -608,8 +612,10 @@ document.addEventListener('DOMContentLoaded', function() {
             // Get visible headers
             const headerCells = [];
             Array.from(headerRow.children).forEach((th, index) => {
-                if (!th.classList.contains('hidden')) {
-                    headerCells.push(this.getCleanColumnText(th));
+                if (index === 0) return; // Skip Action column
+                const columnText = this.getCleanColumnText(th);
+                if (!th.classList.contains('hidden') && columnText.trim() !== '') {
+                    headerCells.push(columnText);
                 }
             });
             rows.push(headerCells);
@@ -618,6 +624,7 @@ document.addEventListener('DOMContentLoaded', function() {
             dataRows.forEach(row => {
                 const rowCells = [];
                 Array.from(row.children).forEach((td, index) => {
+                    if (index === 0) return; // Skip Action column
                     if (!td.classList.contains('hidden')) {
                         rowCells.push(td.textContent.trim());
                     }

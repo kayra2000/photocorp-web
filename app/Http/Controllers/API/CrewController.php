@@ -362,7 +362,6 @@ class CrewController extends BaseApiController
                 return (array) $item;
             })
             ->toArray();
-
         return view('api.crew.reportCeremony', compact('ceremony_details'));
     }
 }

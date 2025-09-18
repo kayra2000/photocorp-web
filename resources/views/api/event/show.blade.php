@@ -3,9 +3,9 @@
 @section('content')
 <!-- header End -->
 <style>
-  .table {
-    height: 160px;
-  }
+    .table {
+        height: 160px;
+    }
 </style>
 
 
@@ -15,7 +15,7 @@
             <div class="col-md-12">
                 <ul class="breadcrumb mb-3">
                     <li class="breadcrumb-item"><a href="{{ route('api.dashboard') }}">Home</a></li>
-                    
+
                     <li class="breadcrumb-item" aria-current="page">Reports</li>
                     <li class="breadcrumb-item" aria-current="page">Event Report</li>
                 </ul>
@@ -274,6 +274,23 @@
                                         </div>
                                     </div>
                                 </th>
+
+                                <th scope="col" draggable="true">
+                                    <div class="filter-container">
+                                        <div class="filter-header">
+                                            <span>Reference By</span>
+                                            <i class="fas fa-filter filter-icon" data-column="refer"></i>
+                                        </div>
+                                        <div class="filter-dropdown" id="filter-refer">
+                                            <div class="filter-header">Filter Reference By</div>
+                                            <div class="filter-options" id="options-refer"></div>
+                                            <div class="filter-actions">
+                                                <button class="btn btn-primary btn-sm apply-filter" data-column="refer">Apply</button>
+                                                <button class="btn btn-secondary btn-sm clear-filter" data-column="refer">Clear</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </th>
                                 <th scope="col" draggable="true">
                                     <div class="filter-container">
                                         <div class="filter-header">
@@ -312,6 +329,7 @@
                                 <td>{{ $row['discount'] ?? '—' }}</td>
                                 <td>{{ $row['balance_amount'] ?? '—' }}</td>
                                 <td>{{ $row['event_status'] ?? '—' }}</td>
+                                <td>{{ $row['refer_by'] ?? '—' }}</td>
                                 <td>{{ $row['remark'] ?? '—' }}</td>
                             </tr>
                             @endforeach
@@ -365,6 +383,7 @@
                 "discount": "search",
                 "balance": "search",
                 "status": "checkbox",
+                "refer": "search",
                 "remarks": "search"
             };
 
@@ -390,6 +409,7 @@
 
             // Generate checkboxes for each column
             Array.from(headerRow.children).forEach((th, index) => {
+                if (index === 0) return; // Skip Action column
                 const label = document.createElement("label");
                 const columnText = this.getCleanColumnText(th);
                 label.innerHTML = `<input type="checkbox" class="col-toggle" data-col="${index}" checked> ${columnText}`;
@@ -503,7 +523,7 @@
             });
         }
 
-       
+
 
         setupExportFunctionality() {
             // Prevent interference with Bootstrap dropdown
@@ -631,8 +651,10 @@
             // Get visible headers
             const headerCells = [];
             Array.from(headerRow.children).forEach((th, index) => {
-                if (!th.classList.contains('hidden')) {
-                    headerCells.push(this.getCleanColumnText(th));
+                if (index === 0) return; // Skip Action column
+                const columnText = this.getCleanColumnText(th);
+                if (!th.classList.contains('hidden') && columnText.trim() !== '') {
+                    headerCells.push(columnText);
                 }
             });
             rows.push(headerCells);
@@ -641,6 +663,7 @@
             dataRows.forEach(row => {
                 const rowCells = [];
                 Array.from(row.children).forEach((td, index) => {
+                    if (index === 0) return; // Skip Action column
                     if (!td.classList.contains('hidden')) {
                         rowCells.push(td.textContent.trim());
                     }

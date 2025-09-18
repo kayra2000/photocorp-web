@@ -39,6 +39,7 @@ class InvoiceController extends BaseApiController
 
         $response = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . '/invoices');
         $invoicesData = $response->json() ?? [];
+        // dd($invoiceCreation);
         foreach ($invoiceCreation as &$booking) {
             $eventId = $booking['id'];
             $customerId = $booking['customer_id'];

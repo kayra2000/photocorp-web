@@ -51,7 +51,7 @@ class PostProductionData extends BaseApiController
     }
 
 
-    public function eventDetailsCeremony($id, $eventId)
+   public function eventDetailsCeremony($id, $eventId)
     {
         $company_id = session('company_id');
 
@@ -60,13 +60,17 @@ class PostProductionData extends BaseApiController
             ->where('tblevent_id', $id)
             ->where('company_id', $company_id)
             ->get()
-            ->filter(fn($item) => $item->ceremony !== null) 
-            ->map(fn($item) => [
-                'id' => $item->ceremony->id,
-                'ceremony_type_name' => $item->ceremony->name,
-            ])
-            ->unique('id')
-            ->values();
+              ->filter(function($item) {
+        return $item->ceremony !== null;
+    })
+    ->map(function($item) {
+        return [
+            'id' => $item->ceremony->id,
+            'ceremony_type_name' => $item->ceremony->name,
+        ];
+    })
+    ->unique('id')
+    ->values();
 
         return $details;
     }
@@ -90,7 +94,6 @@ class PostProductionData extends BaseApiController
             'services',
             'crews',
             'editor',
-            'masterEvent',
             'event',
             'event.eventName',
             'event.customer'

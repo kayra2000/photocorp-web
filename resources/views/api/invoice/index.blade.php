@@ -58,7 +58,7 @@
                         <div class="row mb-1 py-2">
                             <div class="d-flex col-sm-4 col-md-6 col-lg-3">
                                 <strong>Total Booked Amt :</strong>
-                                <span id="totalBookedAmount">{{ $invoices['bill_amount'] ?? ' ' }}</span>
+                                            <span id="totalBookedAmount">{{ ($invoices['bill_amount'] ?? 0) - ($invoices['discount'] ?? 0) }}</span>
                             </div>
 
                             <div class="d-flex col-sm-4 col-md-6 col-lg-3">

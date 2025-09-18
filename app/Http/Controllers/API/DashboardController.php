@@ -38,7 +38,7 @@ class DashboardController extends BaseApiController
         $companyLogoData = MasterHelper::getCompanyLogo($company_id);
 
         $baseUrl = rtrim($this->apiBaseUrl, '/api');
-        
+
         $breadcrumbTitle = 'Dashboard';
 
         $role = strtolower(session()->get('user_role', ''));
@@ -56,5 +56,19 @@ class DashboardController extends BaseApiController
             default:
                 return view('api.dashboard', compact('breadcrumbTitle', 'enquiriesData', 'companyLogoData', 'baseUrl'));
         }
+    }
+
+
+    public function homePage(Request $request)
+    {
+        $this->initToken($request);
+        $company_id = session('company_id');
+        $companyLogoData = MasterHelper::getCompanyLogo($company_id);
+        // dd($companyLogoData);
+        $baseUrl = rtrim($this->apiBaseUrl, '/api');
+        $breadcrumbTitle = 'Dashboard';
+        $user_name = session('user_name');
+        $role = strtolower(session()->get('user_role', ''));
+        return view('api.home', compact('breadcrumbTitle', 'companyLogoData', 'baseUrl', 'user_name'));
     }
 }

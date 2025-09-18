@@ -8,6 +8,7 @@
   }
 </style>
 
+
 <!-- [ Main Content ] start -->
 
 <div class="page-header">
@@ -16,7 +17,7 @@
       <div class="col-md-12">
         <ul class="breadcrumb">
           <li class="breadcrumb-item"><a href="{{ route('api.dashboard') }}">Home</a></li>
-          
+
           <li class="breadcrumb-item" aria-current="page">Enquiry</li>
           <li class="breadcrumb-item" aria-current="page">Reports</li>
         </ul>
@@ -356,13 +357,15 @@
                 <th>
                   <div class="filter-container">
                     <div class="filter-header">
-                      <span> Tentative Date</span>
+                      <span> Function Start Date
+                      </span>
                       <i
                         class="fas fa-filter filter-icon"
                         data-column="tentative-date"></i>
                     </div>
                     <div class="filter-dropdown" id="filter-tentative-date">
-                      <div class="filter-header">Filter Tentative Date</div>
+                      <div class="filter-header">Filter Function Start Date
+                      </div>
                       <div
                         class="filter-options"
                         id="options-tentative-date"></div>
@@ -409,6 +412,37 @@
                     </div>
                   </div>
                 </th>
+
+                <th>
+                  <div class="filter-container">
+                    <div class="filter-header">
+                      <span>Task Assigned To</span>
+                      <i
+                        class="fas fa-filter filter-icon"
+                        data-column="task-assigned"></i>
+                    </div>
+                    <div class="filter-dropdown" id="filter-task-assigned">
+                      <div class="filter-header">Filter Task Assigned To</div>
+                      <div
+                        class="filter-options"
+                        id="options-task-assigned"></div>
+                      <div class="filter-actions">
+                        <button
+                          class="btn btn-primary btn-sm apply-filter"
+                          data-column="task-assigned">
+                          Apply
+                        </button>
+                        <button
+                          class="btn btn-secondary btn-sm clear-filter"
+                          data-column="task-assigned">
+                          Clear
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </th>
+
+
                 <th>
                   <div class="filter-container">
                     <div class="filter-header">
@@ -503,17 +537,20 @@
                 @endif
 
                 <td>{{ $row['is_lead_interested'] ?? '—' }}</td>
-               <td 
-                    data-date="{{ !empty($row['followup_date']) ? date('Y-m-d', strtotime($row['followup_date'])) : '' }}">
-                    {{ !empty($row['followup_date']) ? date('d-m-Y', strtotime($row['followup_date'])) : '---' }}
+                <td
+                  data-date="{{ !empty($row['followup_date']) ? date('Y-m-d', strtotime($row['followup_date'])) : '' }}">
+                  {{ !empty($row['followup_date']) ? date('d-m-Y', strtotime($row['followup_date'])) : '---' }}
                 </td>
 
-                <td 
-                    data-date="{{ !empty($row['event_tentative_date']) ? date('Y-m-d', strtotime($row['event_tentative_date'])) : '' }}">
-                    {{ !empty($row['event_tentative_date']) ? date('d-m-Y', strtotime($row['event_tentative_date'])) : '---' }}
+                <td
+                  data-date="{{ !empty($row['event_tentative_date']) ? date('Y-m-d', strtotime($row['event_tentative_date'])) : '' }}">
+                  {{ !empty($row['event_tentative_date']) ? date('d-m-Y', strtotime($row['event_tentative_date'])) : '---' }}
                 </td>
 
                 <td>{{ $row['move_to_opportunity'] ?? '—' }}</td>
+               <td>{{ $row['employee']['emp_name'] ?? '—' }}</td>   
+            
+             
                 <td>
                   @if(isset($row['quotation']['id']))
                   <a href="#"
@@ -591,7 +628,7 @@
         <!-- Bootstrap Modal -->
         <div class="modal fade" id="remarksModal" tabindex="-1"
           aria-labelledby="remarksModalLabel" aria-hidden="true">
-          <div class="modal-dialog">
+          <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content">
               <div class="modal-header pt-0">
 
@@ -602,18 +639,21 @@
                   aria-label="Close"></button>
               </div>
               <div class="modal-body">
-                <table class="table table-striped table-hover responsive">
-                  <thead>
-                    <tr>
-                      <th scope="col">Created On</th>
-                      <th scope="col">Created By</th>
-                      <th scope="col">Remarks</th>
-                    </tr>
-                  </thead>
-                  <tbody id="remarksTableBody">
-                    {{-- Dynamic rows will be loaded here --}}
-                  </tbody>
-                </table>
+                <div class="table-responsive">
+
+                  <table class="table table-striped table-hover remarks-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Created On</th>
+                        <th scope="col">Created By</th>
+                        <th scope="col">Remarks</th>
+                      </tr>
+                    </thead>
+                    <tbody id="remarksTableBody">
+                      {{-- Dynamic rows will be loaded here --}}
+                    </tbody>
+                  </table>
+                </div>
 
                 <hr>
 
@@ -720,6 +760,7 @@
         "contact-person": "search",
         "client-int": "checkbox",
         "move-to-opportunity": "checkbox",
+        "task-assigned": "checkbox",
       };
 
       this.init();
@@ -743,12 +784,14 @@
       const dropdownWrapper = document.getElementById("columnDropdownWrapper");
 
       // Generate checkboxes for each column
-      Array.from(headerRow.children).forEach((th, index) => {
+    Array.from(headerRow.children).forEach((th, index) => {
+       if (index === 0) return;// Skip Action column
         const label = document.createElement("label");
         const columnText = this.getCleanColumnText(th);
         label.innerHTML = `<input type="checkbox" class="col-toggle" data-col="${index}" checked> ${columnText}`;
         dropdown.appendChild(label);
       });
+
 
       // Handle column hide/show toggles
       document.querySelectorAll(".col-toggle").forEach(toggle => {
@@ -984,8 +1027,10 @@
       // Get visible headers
       const headerCells = [];
       Array.from(headerRow.children).forEach((th, index) => {
-        if (!th.classList.contains('hidden')) {
-          headerCells.push(this.getCleanColumnText(th));
+        if (index === 0) return; // Skip Action column
+        const columnText = this.getCleanColumnText(th);
+        if (!th.classList.contains('hidden') && columnText.trim() !== '') {
+          headerCells.push(columnText);
         }
       });
       rows.push(headerCells);
@@ -994,6 +1039,7 @@
       dataRows.forEach(row => {
         const rowCells = [];
         Array.from(row.children).forEach((td, index) => {
+          if (index === 0) return; // Skip Action column
           if (!td.classList.contains('hidden')) {
             rowCells.push(td.textContent.trim());
           }

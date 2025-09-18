@@ -54,10 +54,10 @@
                                                 placeholder="Service Name" required>
                                         </div>
                                         <label for="hsn"
-                                            class="col-md-2 col-lg-2 col-sm-3 col-form-label fontweight mb-3">HSN*</label>
+                                            class="col-md-2 col-lg-2 col-sm-3 col-form-label fontweight mb-3">HSN</label>
                                         <div class="col-md-2 col-lg-2 col-sm-3">
                                             <input type="text" name="hsn" class="form-control input-design" id="hsn"
-                                                placeholder="HSN" required>
+                                                placeholder="HSN" >
                                         </div>
                                         <label for="charges"
                                             class="col-md-2 col-sm-3 col-lg-2 col-form-label fontweight">Charges*</label>

@@ -513,11 +513,13 @@
 
             // Generate checkboxes for each column
             Array.from(headerRow.children).forEach((th, index) => {
+                if (index === 0) return; // Skip Action column
                 const label = document.createElement("label");
                 const columnText = this.getCleanColumnText(th);
                 label.innerHTML = `<input type="checkbox" class="col-toggle" data-col="${index}" checked> ${columnText}`;
                 dropdown.appendChild(label);
             });
+
 
             // Handle column hide/show toggles
             document.querySelectorAll(".col-toggle").forEach(toggle => {
@@ -753,8 +755,10 @@
             // Get visible headers
             const headerCells = [];
             Array.from(headerRow.children).forEach((th, index) => {
-                if (!th.classList.contains('hidden')) {
-                    headerCells.push(this.getCleanColumnText(th));
+                if (index === 0) return; // Skip Action column
+                const columnText = this.getCleanColumnText(th);
+                if (!th.classList.contains('hidden') && columnText.trim() !== '') {
+                    headerCells.push(columnText);
                 }
             });
             rows.push(headerCells);
@@ -763,12 +767,14 @@
             dataRows.forEach(row => {
                 const rowCells = [];
                 Array.from(row.children).forEach((td, index) => {
+                    if (index === 0) return; // Skip Action column
                     if (!td.classList.contains('hidden')) {
                         rowCells.push(td.textContent.trim());
                     }
                 });
                 rows.push(rowCells);
             });
+
 
             return rows;
         }

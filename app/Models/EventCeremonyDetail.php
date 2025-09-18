@@ -75,6 +75,7 @@ class EventCeremonyDetail extends Model
 
         $qtyData = EventServiceQty::where('tblevent_id', $this->tblevent_id)
             ->whereIn('service_id', $bookingForIds)
+            ->where('ceremony_id', $this->ceremony_name)
             ->get(['service_id', 'qty']);
 
         foreach ($qtyData as $item) {

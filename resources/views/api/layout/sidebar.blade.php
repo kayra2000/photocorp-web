@@ -1,7 +1,9 @@
 @php
 $menuIds = session('menuIds') ?? [];
 $isAdmin = session('user_role') == 'admin';
+$companyId = session()->get('company_id');
 @endphp
+
 
 @if($isAdmin || session('user_role') == 'user')
 
@@ -24,7 +26,8 @@ $isAdmin = session('user_role') == 'admin';
                     </a>
                 </li>
                 @endif
-              
+
+
                 @if($isAdmin || in_array('2', $menuIds))
                 <li class="pc-item pc-hasmenu">
                     <a href="{{ route('api.enquiry.index') }}" class="pc-link">
@@ -246,10 +249,17 @@ $isAdmin = session('user_role') == 'admin';
                             </a>
                         </li>
                         @endif
+
+                        @if($isAdmin || in_array('10.1', $menuIds))
+                        <li class="pc-item"><a class="pc-link" href="{{route('api.customer.accounts')}}">
+                                <i class="fas fa-folder-open" style="margin-right: 15px;"></i>Customer Account </a>
+                        </li>
+                        @endif
+
                         @if($isAdmin || in_array('10.1', $menuIds))
                         <li class="pc-item">
                             <a class="pc-link" href="{{ route('api.customer.customerAccount') }}">
-                                <i class="fas fa-users" style="margin-right: 15px;"></i> Customer Account
+                                <i class="fas fa-users" style="margin-right: 15px;"></i> Event Account
                             </a>
                         </li>
                         @endif
@@ -271,7 +281,7 @@ $isAdmin = session('user_role') == 'admin';
                             <a class="pc-link" href="{{ route('api.postProduction.postProductionData')}}">
                                 <i class="fas fa-file-alt" style="margin-right: 15px;"></i> Entry
                             </a>
-                        </li> 
+                        </li>
                         <li class="pc-item">
                             <a class="pc-link" href="{{ route('api.postProduction.view_report_data')}}">
                                 <i class="fas fa-file-alt" style="margin-right: 15px;"></i> View
@@ -280,8 +290,12 @@ $isAdmin = session('user_role') == 'admin';
                     </ul>
                 </li>
                 @endif
+
+
+
+                @if($companyId == 1)
                 @if($isAdmin || in_array('12', $menuIds))
-                 <li class="pc-item pc-hasmenu">
+                <li class="pc-item pc-hasmenu">
                     <a href="{{ route('api.getUploadedImage.show') }}" class="pc-link">
                         <span class="pc-micon">
                             <i class="fas fa-calendar-alt"></i>
@@ -295,10 +309,13 @@ $isAdmin = session('user_role') == 'admin';
                         <span class="pc-micon">
                             <i class="fas fa-calendar-alt"></i>
                         </span>
-                        <span class="pc-mtext">Image Recognition</span>
+                        <span class="pc-mtext">Facial Recognition</span>
                     </a>
                 </li>
                 @endif
+                @endif
+
+
                 @php
                 $userRegistrationMenuIds = ['13', '13.1', '13.2', '13.3', '13.4', '13.5'];
                 @endphp
@@ -375,6 +392,7 @@ $isAdmin = session('user_role') == 'admin';
                                 <i class="fas fa-folder-open" style="margin-right: 15px;"></i>Customer Reports</a>
                         </li>
                         @endif
+
                         @if($isAdmin || in_array('14.2', $menuIds))
                         <li class="pc-item"><a class="pc-link" href="{{route('api.enquiry.show')}}">
                                 <i class="fa fa-file" style="margin-right: 15px;"></i>Enquiry Reports</a>
@@ -385,14 +403,14 @@ $isAdmin = session('user_role') == 'admin';
                                 <i class="fa fa-file" style="margin-right: 15px;"></i>Event Reports</a>
                         </li>
                         @endif
-                        
-                         @if($isAdmin || in_array('14.3', $menuIds))
+
+                        @if($isAdmin || in_array('14.3', $menuIds))
                         <li class="pc-item"><a class="pc-link" href="{{route('api.eventprofitloss')}}">
                                 <i class="fa fa-file" style="margin-right: 15px;"></i>Profit Loss Reports</a>
                         </li>
                         @endif
-                        
-                        
+
+
                         @if($isAdmin || in_array('14.4', $menuIds))
                         <li class="pc-item"><a class="pc-link" href="{{route('api.quotation.show')}}">
                                 <i class="fa fa-file" style="margin-right: 15px;"></i>Quotation Reports</a>
@@ -411,6 +429,72 @@ $isAdmin = session('user_role') == 'admin';
                     </a>
                 </li>
                 @endif
+
+                <li onclick="setTheme('theme-red')" class="pc-item pc-hasmenu">
+                    <a href="#!" class="pc-link" data-bs-target="#eventSubmenu"
+                        aria-expanded="false" aria-controls="eventSubmenu">
+                        <span class="pc-micon">
+                            <i class="fas fa-calendar-check"></i>
+                        </span>
+                        <span class="pc-mtext">Order Management</span>
+                        <span class="pc-arrow"><i data-feather="chevron-right"></i></span>
+                    </a>
+                    <ul class="pc-submenu" id="eventSubmenu">
+
+                        <li class="pc-item pc-hasmenu">
+                            <a href="#!" class="pc-link" data-bs-target="#withRefSubmenu"
+                                aria-expanded="false" aria-controls="withRefSubmenu">
+                                <i class="fas fa-link" style="margin-right: 15px;"></i> With Reference
+                                <span class="pc-arrow"><i data-feather="chevron-right"></i></span>
+                            </a>
+                            <ul class="pc-submenu" id="withRefSubmenu">
+
+                                <li class="pc-item pc-hasmenu">
+                                    <a href="#!" class="pc-link" data-bs-toggle="collapse" data-bs-target="#enquirySubmenu"
+                                        aria-expanded="false" aria-controls="enquirySubmenu">
+                                        <i class="fa fa-question-circle" style="margin-right: 15px;"></i> Enquiry
+                                        <span class="pc-arrow"><i data-feather="chevron-right"></i></span>
+                                    </a>
+                                    <ul class="pc-submenu collapse" id="enquirySubmenu">
+                                        <li class="">
+                                            <a class="pc-link" href="/enquiry/sub1">
+                                                <i class="fas fa-dot-circle" style="margin-right: 15px;"></i> Enquiry 1
+                                            </a>
+                                        </li>
+                                        <li class="">
+                                            <a class="pc-link" href="/enquiry/sub2">
+                                                <i class="fas fa-dot-circle" style="margin-right: 15px;"></i> Enquiry 2
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </li>
+
+                                <li class="pc-item pc-hasmenu">
+                                    <a href="#!" class="pc-link" data-bs-toggle="collapse" data-bs-target="#quotationSubmenu"
+                                        aria-expanded="false" aria-controls="quotationSubmenu">
+                                        <i class="fas fa-file-invoice" style="margin-right: 15px;"></i> Quotation
+                                        <span class="pc-arrow"><i data-feather="chevron-right"></i></span>
+                                    </a>
+                                    <ul class="pc-submenu collapse" id="quotationSubmenu">
+                                        <li class="">
+                                            <a class="pc-link" href="/quotation/sub1">
+                                                <i class="fas fa-dot-circle" style="margin-right: 15px;"></i> Quotation 1
+                                            </a>
+                                        </li>
+                                        <li class="">
+                                            <a class="pc-link" href="/quotation/sub2">
+                                                <i class="fas fa-dot-circle" style="margin-right: 15px;"></i> Quotation 2
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </li>
+
+                            </ul>
+                        </li>
+
+                    </ul>
+                </li>
+                
             </ul>
         </div>
     </div>

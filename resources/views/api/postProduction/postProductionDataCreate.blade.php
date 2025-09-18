@@ -72,19 +72,22 @@
                                 <div class="table-responsive">
                                     <table class="table table-bordered table-hover responsive">
                                         <thead class="thead-red">
-                                            <tr>
+                                             <tr>
                                                 <th scope="col">Action</th>
                                                 <th scope="col">Ceremony Name</th>
                                                 <th scope="col">Service Name</th>
+                                                <th scope="col">Raw File Name</th>
+                                                <th scope="col">Raw File Location</th>
                                                 <th scope="col">Crew Name</th>
                                                 <th scope="col">Editor Name</th>
-                                                <th scope="col">File Name</th>
-                                                <th scope="col">File Location</th>
+                                                <th scope="col">Edited File</th>
+                                                <th scope="col">Edited File Location</th>
                                                 <th scope="col">Upload Date</th>
                                                 <th scope="col">Due Date</th>
                                                 <th scope="col">Duration</th>
                                                 <th scope="col">Delivered Date</th>
-                                                <th scope="col">Remakrs</th>
+                                                <th scope="col">Priority</th>
+                                                <th scope="col">Remarks</th>
                                             </tr>
                                         </thead>
                                         <tbody id="postProductionTableBody" style="font-size: 15px;">
@@ -115,12 +118,15 @@
                                                         <tr>
                                                             <th scope="col">Ceremony Name</th>
                                                             <th scope="col">Service Name</th>
+                                                            <th scope="col">Raw File Name</th>
+                                                            <th scope="col">Raw File Location</th>
                                                             <th scope="col">Crew Name</th>
                                                             <th scope="col">Editor Name</th>
-                                                            <th scope="col">File Name</th>
-                                                            <th scope="col">File Location</th>
+                                                            <th scope="col">Edited File</th>
+                                                            <th scope="col">Edited File Location</th>
                                                             <th scope="col">Upload Date</th>
                                                             <th scope="col">Due Date</th>
+                                                            <th scope="col">Priority</th>
                                                             <th scope="col">Remarks</th>
                                                         </tr>
                                                     </thead>
@@ -141,6 +147,14 @@
                                                                 </select>
                                                             </td>
                                                             <td>
+                                                                <input type="text" name="file_name" class="form-control input-design"
+                                                                    id="file" placeholder="Raw File Name">
+                                                            </td>
+                                                            <td>
+                                                                <input type="text" name="file_location" class="form-control input-design"
+                                                                    id="file_location" placeholder="Raw File location">
+                                                            </td>
+                                                            <td>
                                                                 <select class="form-control input-design" id="crewName" name="crew_id">
                                                                     <option value="" disabled selected>Select</option>
                                                                     <!-- options thourgh js after services selected  -->
@@ -157,13 +171,14 @@
                                                                 </select>
                                                             </td>
                                                             <td>
-                                                                <input type="text" name="file_name" class="form-control input-design"
-                                                                    id="file" placeholder="File Name">
+                                                                <input type="text" name="edited_file" class="form-control input-design"
+                                                                    id="editedFile" placeholder="Edited File Name">
                                                             </td>
                                                             <td>
-                                                                <input type="text" name="file_location" class="form-control input-design"
-                                                                    id="file_location" placeholder="location">
+                                                                <input type="text" name="edited_file_location" class="form-control input-design"
+                                                                    id="editedFileLocation" placeholder="Edited File Location Name">
                                                             </td>
+    
                                                             <td>
                                                                 <input type="date" name="upload_date" class="form-control input-design"
                                                                     id="upload_date">
@@ -171,6 +186,10 @@
                                                             <td>
                                                                 <input type="date" name="due_date" class="form-control input-design"
                                                                     id="due_date">
+                                                            </td>
+                                                            <td>
+                                                                <input type="text" name="priority" class="form-control input-design "
+                                                                    id="priority" placeholder="Priority">
                                                             </td>
                                                             <td>
                                                                 <input type="text" name="remarks" class="form-control input-design"
@@ -474,16 +493,19 @@
                             </ul>
                         </div>
                     </td>
-                    <td>${postProduction?.ceremony?.name ?? '—'}</td>
+                      <td>${postProduction?.ceremony?.name ?? '—'}</td>
                     <td>${postProduction?.services?.booking_for_name ?? '—'}</td>
-                    <td>${postProduction?.crews?.crew_name ?? '—'}</td>
-                    <td>${postProduction?.editor?.crew_name ?? '—'}</td>
                     <td>${postProduction.file_name ?? '—'}</td>
                     <td>${postProduction.file_location ?? '—'}</td>
+                    <td>${postProduction?.crews?.crew_name ?? '—'}</td>
+                    <td>${postProduction?.editor?.crew_name ?? '—'}</td>
+                    <td>${postProduction.edited_file ?? '—'}</td>
+                    <td>${postProduction.edited_file_location ?? '—'}</td>
                     <td>${postProduction.upload_date ?? '—'}</td>
                     <td>${postProduction.due_date ?? '—'}</td>
                     <td>${calculateDuration(postProduction.due_date, postProduction.deliverd_date)}</td>
                     <td>${postProduction.deliverd_date ?? '—'}</td>
+                    <td>${postProduction.priority ?? '—'}</td>
                     <td>${postProduction.remarks ?? '—'}</td>
             </tr>`;
             tbody.insertAdjacentHTML('beforeend', row);
@@ -655,10 +677,13 @@
             document.getElementById('ceremonyName').value = data.ceremony_id;
 
             // Set values for direct fields
-            document.getElementById('editorName').value = data.editor_id;
+              document.getElementById('editorName').value = data.editor_id;
             document.getElementById('file').value = data.file_name;
             document.getElementById('file_location').value = data.file_location;
             document.getElementById('upload_date').value = data.upload_date;
+            document.getElementById('editedFile').value = data.edited_file;
+            document.getElementById('editedFileLocation').value = data.edited_file_location;
+            document.getElementById('priority').value = data.priority;
             document.getElementById('due_date').value = data.due_date;
             document.getElementById('remarks').value = data.remarks;
 

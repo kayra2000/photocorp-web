@@ -61,9 +61,9 @@
         @endif
 
 
-        <a href="{{ route('api.crew.crewAccountBookingReport', $crewId) }}">
+        <!-- <a href="{{ route('api.crew.crewAccountBookingReport', $crewId) }}">
             <button class="btn btn-custom-tab {{ $currentRoute == 'api.crew.crewAccountBookingReport' ? 'active' : '' }}">Feedback</button>
-        </a>
+        </a> -->
     </div>
 </div>
 <div class="row">
@@ -181,12 +181,14 @@
                                         </div>
 
                                         <label for="name1"
-                                            class="col-md-2 col-sm-3 col-lg-2 col-form-label fontweight">Remarks</label>
-                                        <div class="col-md-4 col-sm-3 col-lg-2 mb-3">
-                                            <textarea class="form-control input-design" name="remarks" id="name3"
-                                                placeholder="Enter Remarks"
-                                                rows="1">{{ $crewAccountData['edit_data']['remarks'] ?? '' }}</textarea>
+                                            class="col-md-2 col-sm-3 col-lg-2 col-form-label fontweight">Payment Mode</label>
+                                        <div class="col-md-2 col-sm-3 col-lg-2 mb-3">
+                                            <input type="text" name="payment_mode" id="payment_mode"
+                                                value="{{ $crewAccountData['edit_data']['payment_mode'] ?? '' }}"
+                                                class="form-control input-design"
+                                                placeholder="Enter Payment Mode">
                                         </div>
+
                                         <label for="name1"
                                             class="col-md-2 col-lg-2  col-sm-3 col-form-label fontweight"> Date
                                         </label>
@@ -196,6 +198,14 @@
                                                 value="{{ $crewAccountData['edit_data']['payment_date'] ?? '' }}"
                                                 placeholder="Enter Date">
                                         </div>
+                                        <label for="name1"
+                                            class="col-md-2 col-sm-3 col-lg-2 col-form-label fontweight">Remarks</label>
+                                        <div class="col-md-4 col-sm-3 col-lg-2 mb-3">
+                                            <textarea class="form-control input-design" name="remarks" id="name3"
+                                                placeholder="Enter Remarks"
+                                                rows="1">{{ $crewAccountData['edit_data']['remarks'] ?? '' }}</textarea>
+                                        </div>
+
                                     </div>
                                     <script>
                                         document.addEventListener('DOMContentLoaded', function() {

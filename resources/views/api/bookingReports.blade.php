@@ -31,7 +31,6 @@ $balanceAmount = $eventData['balance_amount'] ?? 0;
 
 // Ceremony List
 $ceremonies = $eventData['get_ceremony_data'];
-
 @endphp
 
 
@@ -40,6 +39,72 @@ $ceremonies = $eventData['get_ceremony_data'];
 
 <!-- Your dashboard content goes here -->
 <style>
+    /* Responsive */
+    @media (max-width: 768px) {
+        .action-buttons {
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .action-buttons>* {
+            width: 200px;
+            max-width: 90%;
+        }
+    }
+
+    .action-buttons {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    /* Style 5: Floating Cards */
+    .card-btn {
+        padding: 9px 15px;
+        border: none;
+        border-radius: 12px;
+        background: white;
+        color: #374151;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 500;
+        min-width: 120px;
+        justify-content: center;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        border-left: 4px solid;
+    }
+
+    .card-btn:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+    }
+
+    .card-back {
+        border-left-color: #8b5cf6;
+    }
+
+    .card-print {
+        border-left-color: #ec4899;
+    }
+
+    .card-download {
+        border-left-color: #06b6d4;
+    }
+
+    .card-email {
+        border-left-color: #10b981;
+    }
+
+    .card-whatsapp {
+        border-left-color: #f59e0b;
+    }
+
+
     :root {
         --primary-color: #2563eb;
         --secondary-color: #64748b;
@@ -59,67 +124,6 @@ $ceremonies = $eventData['get_ceremony_data'];
         margin-right: auto !important;
         padding: 0px 0px !important;
     }
-
-    .action-buttons {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        gap: 15px;
-        margin: 30px 0;
-        flex-wrap: wrap;
-        /* keeps it responsive */
-    }
-
-    .action-btn {
-        border: none;
-        padding: 12px 20px;
-        border-radius: 25px;
-        font-size: 14px;
-        font-weight: 600;
-        color: #fff;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        cursor: pointer;
-        transition: transform 0.2s ease, opacity 0.2s ease;
-        background: linear-gradient(135deg, #ff7e5f, #feb47b);
-        /* default gradient */
-    }
-
-    .action-btn:hover {
-        transform: scale(1.05);
-        opacity: 0.9;
-    }
-
-    /* Gradient variations */
-    .action-btn:nth-child(1) {
-        background: linear-gradient(135deg, #ff6a6a, #5f9ea0);
-    }
-
-    /* Back */
-    .action-btn:nth-child(2) {
-        background: linear-gradient(135deg, #00c6ff, #0072ff);
-    }
-
-    /* Print */
-    .action-btn:nth-child(3) {
-        background: linear-gradient(135deg, #fceabb, #f8b500);
-    }
-
-    /* PDF */
-    .action-btn:nth-child(4) {
-        background: linear-gradient(135deg, #ff758c, #ff7eb3);
-    }
-
-    /* Email */
-    .action-btn:nth-child(5) {
-        background: linear-gradient(135deg, #25D366, #128C7E);
-    }
-
-    /* WhatsApp */
-
-
-
 
     .company-name {
         font-size: 2rem;
@@ -262,22 +266,7 @@ $ceremonies = $eventData['get_ceremony_data'];
             display: none !important;
         }
 
-        /* .header-section {
-            color: transparent !important;
-        }
-
-        .header-section img {
-            visibility: hidden !important;
-        }
-
-        .header-section * {
-            color: transparent !important;
-        }
-
-        .header-section {
-            min-height: 120px;
-        } */
-
+       
         header,
         .header,
         .page-header {
@@ -468,12 +457,18 @@ $ceremonies = $eventData['get_ceremony_data'];
                     <div class="col-md-4 d-flex flex-column"> <!-- Added flex-column -->
                         <div class="p-3 h-100"> <!-- Added h-100 -->
                             <h6 class="text-primary mb-3 border-bottom pb-2">
-                                <i class="fas fa-tags me-2"></i>Additional Items
+                                <i class="fas fa-tags me-2"></i>Post Production Preferences
                             </h6>
                             <div class="additional-items">
                                 <ul class="list-unstyled mb-0 ps-3">
                                     @if(!empty($eventData['album_name']['name']))
                                     <li><strong class="text-muted small">Album Type:</strong> {{ $eventData['album_name']['name'] }}</li>
+                                    @endif
+                                    @if(!empty($eventData['cover_type_name']['name']))
+                                    <li><strong class=" text-muted small">Cover Type:</strong> {{ $eventData['cover_type_name']['name'] }}</li>
+                                    @endif
+                                    @if(!empty($eventData['media_print_name']['name']))
+                                    <li><strong class=" text-muted small">Media Print:</strong> {{ $eventData['media_print_name']['name'] }}</li>
                                     @endif
                                     @if(!empty($eventData['no_of_sheets']))
                                     <li><strong class=" text-muted small">No. of Sheets:</strong> {{ $eventData['no_of_sheets'] }}</li>
@@ -481,15 +476,11 @@ $ceremonies = $eventData['get_ceremony_data'];
                                     @if(!empty($eventData['photo_print_no']))
                                     <li><strong class=" text-muted small">Photo Per Sheet:</strong> {{ $eventData['photo_print_no'] }}</li>
                                     @endif
-                                    @if(!empty($eventData['media_print_name']['name']))
-                                    <li><strong class=" text-muted small">Media Print:</strong> {{ $eventData['media_print_name']['name'] }}</li>
-                                    @endif
+
                                     @if(!empty($eventData['no_of_photos']))
                                     <li><strong class=" text-muted small">No. of Photos:</strong> {{ $eventData['no_of_photos'] }}</li>
                                     @endif
-                                    @if(!empty($eventData['cover_type_name']['name']))
-                                    <li><strong class=" text-muted small">Cover Type:</strong> {{ $eventData['cover_type_name']['name'] }}</li>
-                                    @endif
+
                                     @if(!empty($eventData['photo_print_size_name']['name']))
                                     <li><strong class=" text-muted small">Photo Print Size:</strong> {{ $eventData['photo_print_size_name']['name'] }}</li>
                                     @endif
@@ -504,7 +495,7 @@ $ceremonies = $eventData['get_ceremony_data'];
                     <div class="col-md-4 d-flex flex-column"> <!-- Added flex-column -->
                         <div class="p-3 h-100"> <!-- Added h-100 -->
                             <h6 class="text-primary mb-3 border-bottom pb-2">
-                                <i class="fas fa-tags me-2"></i>Additional Items
+                                <i class="fas fa-tags me-2"></i> Post Production Preferences
                             </h6>
                             <div class="additional-items">
                                 <ul class="list-unstyled mb-0 ps-3">
@@ -543,25 +534,27 @@ $ceremonies = $eventData['get_ceremony_data'];
                     <tr>
                         <th scope="col" style="background-color:#f1f1f0 !important">
                             <h6>Event Id</h6>
-                            </td>
-                        <th scope="col" style="background-color:#f1f1f0 !important">
-                            </td>
+                        </th>
+                        <th scope="col" style="background-color:#f1f1f0 !important"></th>
                         <th scope="col" style="background-color:#f1f1f0 !important">
                             <h6>Event Name</h6>
-                            </td>
+                        </th>
+                        <th scope="col" style="background-color:#f1f1f0 !important"></th>
                         <th scope="col" class="text-end" style="background-color:#f1f1f0 !important">
                             <h6>AMOUNT (₹)</h6>
-                            </td>
+                        </th>
                     </tr>
                     <tr>
                         <td>{{ $eventData['event_id'] ?? ''}}</td>
                         <td></td>
                         <td>{{ $eventData['event_name']['name'] ??'' }}</td>
+                        <td></td>
                         <td class="text-end">{{ number_format($billAmount, 2) ?? '' }}</td>
                     </tr>
                     <tr>
                         <th scope="col">Date</th>
                         <th scope="col">Ceremony</th>
+                        <th scope="col">Ceremony Start Time</th>
                         <th scope="col">Description</th>
                         <td scope="col" class="text-end">
                             </th>
@@ -575,42 +568,84 @@ $ceremonies = $eventData['get_ceremony_data'];
                     ->filter()
                     ->unique()
                     ->implode(', ');
+
+
+                    // Build service details with qty
+                    $output = [];
+                    if (!empty($ceremony['service_booking_for_names']) || !empty($ceremony['service_qty'])) {
+                    $serviceIds = explode(',', $ceremony['service_booking_for'] ?? '');
+                    $serviceNames = explode(',', $ceremony['service_booking_for_names'] ?? '');
+                    $quantitiesRaw = $ceremony['service_qty'] ?? [];
+
+                    $quantities = is_string($quantitiesRaw) ? json_decode($quantitiesRaw, true) : $quantitiesRaw;
+
+                    $serviceNames = array_map('trim', $serviceNames);
+                    $serviceNames = array_reverse($serviceNames);
+                    $serviceMap = [];
+                    foreach ($serviceIds as $index => $id) {
+                    $id = trim($id);
+                    $serviceMap[$id] = $serviceNames[$index] ?? '-';
+                    }
+
+                    foreach ($quantities as $serviceId => $qty) {
+                    $name = $serviceMap[$serviceId] ?? '-';
+                    $output[] = $name . " ($qty)";
+                    }
+                    }
                     @endphp
+
+
                     <tr style="text-align: justify;">
                         <td>
                             {{ isset($ceremony['ceremony_start_date']) && $ceremony['ceremony_start_date'] 
                                 ? \Carbon\Carbon::parse($ceremony['ceremony_start_date'])->format('D, d-M-Y') 
-                                : '---' 
+                                : '-' 
                             }}
                         </td>
-                        <td>{{ $ceremony['ceremony']['name'] ?? '' }}</td>
                         <td>
-                            {{ $bookingNames ?: ($ceremony['service_booking_for_names'] ?? '') }}
+                            {{ $ceremony['ceremony']['name'] ?? '' }}
+
                         </td>
+                        <td>
+                            {{ !empty($ceremony['ceremony_start_time']) ? date('h:i A', strtotime($ceremony['ceremony_start_time'])) : '-' }}
+                        </td>
+                        <td>
+                            {{-- Booking names --}}
+                            <!-- {{ $bookingNames ?: ($ceremony['service_booking_for_names'] ?? '') }} -->
+
+                            {{-- Service details with qty --}}
+                            @if (!empty($output))
+                            <div class="ms-3">{{ implode(', ', $output) }}</div>
+                            @else
+                            <div class="ms-3 text-muted">-</div>
+                            @endif
+                        </td>
+
                         <td class="text-end"></td>
+
                     </tr>
                     @endforeach
 
                     <tr class="total-row">
-                        <td colspan="3" class="text-end"><strong>Total</strong></td>
+                        <td colspan="4" class="text-end"><strong>Total</strong></td>
                         <td class="text-end">{{ number_format($billAmount, 2) ?? '' }}</td>
                     </tr>
                     @if(($discount > 0))
                     <tr>
-                        <td colspan="3" class="text-end"><strong>Discount</strong></td>
+                        <td colspan="4" class="text-end"><strong>Discount</strong></td>
                         <td class="text-end">{{ number_format($discount, 2) ?? '' }}</td>
                     </tr>
                     @endif
 
                     @if(is_numeric($advancedTaken) && $advancedTaken > 0)
                     <tr>
-                        <td colspan="3" class="text-end"><strong>Advance Paid</strong></td>
+                        <td colspan="4" class="text-end"><strong>Advance Paid</strong></td>
                         <td class="text-end">{{ number_format($advancedTaken, 2) }}</td>
                     </tr>
                     @endif
 
                     <tr class="table-active">
-                        <td colspan="3" class="text-end"><strong>Balance Due</strong></td>
+                        <td colspan="4" class="text-end"><strong>Balance Due</strong></td>
                         <td class="text-end"><strong>{{ number_format($balanceAmount, 2) ?? '' }}</strong></td>
                     </tr>
                 </tbody>
@@ -703,39 +738,45 @@ $ceremonies = $eventData['get_ceremony_data'];
                 <div class="mt-2">Date ________________________ </div>
             </div>
         </div>
-        <div class="no-print text-center mt-5">
+
+
+
+
+        <div class="action-buttons no-print text-center mt-5">
             <div class="d-flex flex-wrap justify-content-center gap-2">
+
+                <!-- Back Button -->
+                <button onclick="window.history.back();" class="card-btn card-back">
+                    <i class="fas fa-arrow-left"></i> Back
+                </button>
+
                 <!-- Print With Header -->
-                <button onclick="printWithHeader()" class="action-btn btn btn-primary">
+                <button onclick="printWithHeader()" class="card-btn card-print">
                     <i class="fas fa-print"></i> Print With Header
                 </button>
 
                 <!-- Print Without Header -->
-                <button onclick="printWithoutHeader()" class="action-btn btn btn-warning">
+                <button onclick="printWithoutHeader()" class="card-btn card-print">
                     <i class="fas fa-print"></i> Print Without Header
-                </button>
-
-                <!-- Back Button -->
-                <button onclick="window.history.back();" class="action-btn btn btn-secondary">
-                    <i class="fas fa-arrow-left"></i> Back
                 </button>
 
 
 
                 <!-- Download PDF -->
-                <button onclick="downloadPDF()" class="action-btn btn btn-success">
+                <button onclick="downloadPDF()" class="card-btn card-download">
                     <i class="fas fa-download"></i> Download PDF
                 </button>
 
                 <!-- Email -->
-                <button onclick="emailQuotation()" class="action-btn btn btn-info text-white">
+                <button class="card-btn card-email">
                     <i class="fas fa-envelope"></i> Email
                 </button>
 
                 <!-- WhatsApp -->
-                <button onclick="shareWhatsApp()" class="action-btn btn btn-success">
+                <button onclick="shareWhatsApp()" class="card-btn card-whatsapp">
                     <i class="fab fa-whatsapp"></i> WhatsApp
                 </button>
+
             </div>
         </div>
     </div>
@@ -789,6 +830,13 @@ $ceremonies = $eventData['get_ceremony_data'];
 <script>
     function printWithHeader() {
         window.print(); // just print normally
+    }
+
+    function shareWhatsApp() {
+        const text = encodeURIComponent(
+            "Check out our photo studio services quotation! Professional photography at competitive rates."
+        );
+        window.open(`https://wa.me/?text=${text}`, "_blank");
     }
 
     function downloadPDF() {

@@ -324,7 +324,7 @@
                                                         </a>
                                                         @else
                                                         <a id="empDocPreviewLink"
-                                                            href="{{ $baseUrl . '/storage/' . $employeeDetails['attachmentDocument'] }}"
+                                                            href=" {{ $baseUrl . '/storage/' . $employeeDetails['attachmentDocument'] }}"
                                                             target="_blank"
                                                             class="btn btn-sm btn-outline-primary">
                                                             <i class="fa fa-file-alt"></i> View Document

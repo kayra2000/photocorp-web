@@ -72,6 +72,8 @@ class CustomerController extends BaseApiController
         $this->initToken($request);
         $response = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . '/customers');
         $customers = $response->json() ?? [];
+        // dd($customers);
+
         return view('api.customer.show', compact('customers'));
     }
 
@@ -90,8 +92,6 @@ class CustomerController extends BaseApiController
     {
         $this->initToken($request);
         $company_id = session('company_id');
-        // $response = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . "/event-ceremony-details/{$id}");
-        // $ceremonyDetails = $response->json();
         $ceremonyDetails = $this->eventDetailsCeremony($id);
         $customerAccountPay = MasterHelper::bookingReceiptReportForInvoice($company_id, $id);
         return view('api.customer.customerAccountPay', compact('customerAccountPay', 'ceremonyDetails'));
@@ -123,5 +123,35 @@ class CustomerController extends BaseApiController
             ->where('company_id', $company_id)
             ->orderBy('id', 'DESC')
             ->first();
+    }
+
+
+    public function eventList(Request $request, $customer_id)
+    {
+        $this->initToken($request);
+        $company_id = session('company_id');
+
+        $customerEventList = EventTable::with('customer', 'eventName', 'getCeremonyData.ceremony')
+            ->where('company_id', $company_id)
+            ->where('customer_id', $customer_id)
+            ->orderBy('id', 'DESC')
+            ->get();
+
+        $customer = $customerEventList->isNotEmpty()
+            ? $customerEventList->first()->customer
+            : null;
+
+        return view('api.customer.customerEventList', compact('customerEventList', 'customer'));
+    }
+
+
+    public function customerEventData(Request $request)
+    {
+        $this->initToken($request);
+        $response = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . '/customers');
+        $customers = $response->json() ?? [];
+        // dd($customers);
+
+        return view('api.customer.customerEvents', compact('customers'));
     }
 }

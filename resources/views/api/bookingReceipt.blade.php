@@ -40,11 +40,11 @@
       </div>
       <div class="col-md-5">
         <div class="d-flex justify-content-end align-items-center gap-2">
-            <button type="button"
-              class="btn btn-primary btn-sm btn-style"
-              onclick="window.location.href='{{ route('api.calendar.ceremonyCalendar') }}'">
-              Calendar
-            </button>
+          <button type="button"
+            class="btn btn-primary btn-sm btn-style"
+            onclick="window.location.href='{{ route('api.calendar.ceremonyCalendar') }}'">
+            Calendar
+          </button>
           <div class="column-toggle-wrapper">
             <button type="button" class="btn btn-outline-secondary btn-sm" id="toggleBtn">
               <i class="fas fa-columns"></i> Manage Columns
@@ -89,6 +89,22 @@
                 <th scope="col" draggable="true">
                   <div class="filter-container">
                     <div class="filter-header">
+                      <span>Event Id</span>
+                      <i class="fas fa-filter filter-icon" data-column="event-id"></i>
+                    </div>
+                    <div class="filter-dropdown" id="filter-event-id">
+                      <div class="filter-header">Filter Event Id</div>
+                      <div class="filter-options" id="options-event-id"></div>
+                      <div class="filter-actions">
+                        <button class="btn btn-primary btn-sm apply-filter" data-column="event-id">Apply</button>
+                        <button class="btn btn-secondary btn-sm clear-filter" data-column="event-id">Clear</button>
+                      </div>
+                    </div>
+                  </div>
+                </th>
+                <th scope="col" draggable="true">
+                  <div class="filter-container">
+                    <div class="filter-header">
                       <span>Event Name</span>
                       <i class="fas fa-filter filter-icon" data-column="eventname-id"></i>
                     </div>
@@ -102,22 +118,7 @@
                     </div>
                   </div>
                 </th>
-                <th scope="col" draggable="true">
-                  <div class="filter-container">
-                    <div class="filter-header">
-                      <span>Event For</span>
-                      <i class="fas fa-filter filter-icon" data-column="eventFor-id"></i>
-                    </div>
-                    <div class="filter-dropdown" id="filter-eventFor-id">
-                      <div class="filter-header">Filter Event For</div>
-                      <div class="filter-options" id="options-eventFor-id"></div>
-                      <div class="filter-actions">
-                        <button class="btn btn-primary btn-sm apply-filter" data-column="eventFor-id">Apply</button>
-                        <button class="btn btn-secondary btn-sm clear-filter" data-column="eventFor-id">Clear</button>
-                      </div>
-                    </div>
-                  </div>
-                </th>
+
                 <th scope="col" draggable="true">
                   <div class="filter-container">
                     <div class="filter-header">
@@ -198,6 +199,22 @@
                     </div>
                   </div>
                 </th>
+                <th scope="col" draggable="true">
+                  <div class="filter-container">
+                    <div class="filter-header">
+                      <span>Event For</span>
+                      <i class="fas fa-filter filter-icon" data-column="eventFor-id"></i>
+                    </div>
+                    <div class="filter-dropdown" id="filter-eventFor-id">
+                      <div class="filter-header">Filter Event For</div>
+                      <div class="filter-options" id="options-eventFor-id"></div>
+                      <div class="filter-actions">
+                        <button class="btn btn-primary btn-sm apply-filter" data-column="eventFor-id">Apply</button>
+                        <button class="btn btn-secondary btn-sm clear-filter" data-column="eventFor-id">Clear</button>
+                      </div>
+                    </div>
+                  </div>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -230,13 +247,15 @@
                         </ul>
                       </div> -->
                 </td>
+                <td>{{$row['event_id'] ?? '—'}}</td>
                 <td>{{$row['eventName']['name'] ?? '—'}}</td>
-                <td>{{$row['event_for'] ?? '—'}}</td>
                 <td>{{$row['customer']['customer_id'] ?? '—'}}</td>
                 <td>{{$row['customer']['customer_name'] ?? '—'}}</td>
                 <td>{{$row['customer']['customer_email'] ?? '—'}}</td>
                 <td>{{$row['customer']['mobile_no'] ?? '—'}}</td>
                 <td>{{date('d-m-Y',strtotime($row['created_at'] ?? ''))}}</td>
+                                <td>{{$row['event_for'] ?? '—'}}</td>
+
               </tr>
               @endforeach
             </tbody>
@@ -262,6 +281,7 @@
         "custPhone-id": "search",
         "eventFor-id": "search",
         "eventname-id": "checkbox",
+        "event-id": "checkbox",
 
 
       };
@@ -288,6 +308,7 @@
 
       // Generate checkboxes for each column
       Array.from(headerRow.children).forEach((th, index) => {
+       if (index === 0) return;// Skip Action column
         const label = document.createElement("label");
         const columnText = this.getCleanColumnText(th);
         label.innerHTML = `<input type="checkbox" class="col-toggle" data-col="${index}" checked> ${columnText}`;
@@ -525,11 +546,13 @@
       const headerRow = table.querySelector('thead tr');
       const dataRows = table.querySelectorAll('tbody tr:not(.filtered-out)');
 
-      // Get visible headers
+       // Get visible headers
       const headerCells = [];
       Array.from(headerRow.children).forEach((th, index) => {
-        if (!th.classList.contains('hidden')) {
-          headerCells.push(this.getCleanColumnText(th));
+        if (index === 0) return; // Skip Action column
+        const columnText = this.getCleanColumnText(th);
+        if (!th.classList.contains('hidden') && columnText.trim() !== '') {
+          headerCells.push(columnText);
         }
       });
       rows.push(headerCells);
@@ -538,6 +561,7 @@
       dataRows.forEach(row => {
         const rowCells = [];
         Array.from(row.children).forEach((td, index) => {
+          if (index === 0) return; // Skip Action column
           if (!td.classList.contains('hidden')) {
             rowCells.push(td.textContent.trim());
           }

@@ -581,38 +581,39 @@
   // Dummy datasets for each field
   const dataSets = {
     event: {
-      labels: ['Ring Ceremony', 'Marriage', 'Other'],
-      data: [50, 30, 20],
-      backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56']
+      labels: ['Marriage', 'Birthday Party', 'Farewell', 'Other'],
+      data: [25, 25, 35, 45],
+      backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0']
+
     },
     ceremony: {
-      labels: ['Birthday', 'Wedding', 'Anniversary'],
-      data: [60, 40, 30],
-      backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56']
+      labels: ['Ring Ceremony', 'Anniversary', 'Wedding', ' Birthday'],
+      data: [10, 30, 40, 60],
+      backgroundColor: ['#9966FF', '#FF6384', '#36A2EB', '#FFCE56']
     },
     state: {
-      labels: ['UP', 'MP', 'Hr'],
-      data: [70, 50, 40],
+      labels: ['UP', 'Delhi', 'HR'],
+      data: [40, 50, 70],
       backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56']
     },
     city: {
-      labels: ['Noida', 'Delhi', 'Aligarh'],
-      data: [80, 60, 50],
+      labels: ['Noida', 'Delhi', 'Gurugram'],
+      data: [50, 60, 80],
       backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56']
     },
     month: {
       labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-      data: [90, 70, 60, 48, 90, 30, 50, 80, 60, 10, 69, 40],
+      data: [20, 40, 45, 48, 90, 30, 50, 80, 60, 10, 79, 90],
       backgroundColor: ['#FF6384', '#008000', '#FFCE56', '#4682B4', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40', '#8B0000', '#4682B4', '#008000']
     },
     year: {
       labels: ['2022', '2023', '2024'],
-      data: [100, 80, 70],
+      data: [70, 80, 100],
       backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56']
     },
     status: {
-      labels: ['Pending', 'Completed', 'Cancelled'],
-      data: [110, 90, 60],
+      labels: ['Pending', 'Completed', 'Booked'],
+      data: [60, 90, 110],
       backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56']
     }
   };

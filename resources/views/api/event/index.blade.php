@@ -97,6 +97,14 @@
                                                     </div>
                                                 </div>
 
+                                                 <div class="mb-3 row align-items-center" id="Reference">
+                                                    <label for="event_for" class="col-sm-6 col-form-label fontweight">Reference By</label>
+                                                    <div class="col-sm-6">
+                                                        <input type="text" class="form-control input-design" name="refer_by" id="refer_by" placeholder="Reference By" value="{{ $eventName['refer_by'] ?? '' }}">
+                                                    </div>
+                                                </div>
+
+
                                             </div>
 
                                             <!-- Column 2 -->
@@ -154,7 +162,12 @@
 
                                                     </div>
                                                 </div>
-
+                                               <div class="mb-3 row align-items-center">
+                                                    <label for="remark" class="col-sm-6 col-form-label fontweight">Remarks</label>
+                                                    <div class="col-sm-6">
+                                                        <input type="text" class="form-control input-design" name="remark" id="remark" placeholder="Remarks" value="{{ $eventName['remark'] ?? '' }}">
+                                                    </div>
+                                                </div>
 
                                                 <div class="mb-3 row align-items-center" id="showBrideName" style="display:none;">
                                                     <label for="bride_name" class="col-sm-6 col-form-label fontweight">Bride Name</label>
@@ -182,9 +195,13 @@
                                                 <div class="mb-3 row align-items-center">
                                                     <label for="advanced_taken" class="col-sm-5 col-form-label fontweight">Advance</label>
                                                     <div class="col-sm-6">
-                                                        <input type="text" class="form-control input-design validate-numeric" name="advanced_taken" id="advanced_taken" value="{{ $eventName['advanced_taken'] ?? '0' }}" placeholder="Advance">
+                                                        <input type="text" class="form-control input-design validate-numeric" name="advanced_taken" id="advanced_taken" value="{{ $eventName['advanced_taken'] ?? '0' }}" placeholder="Advance" @if(!empty($eventName)) readonly @endif>
                                                     </div>
                                                 </div>
+
+
+
+
                                                 <div class="mb-3 row align-items-center">
                                                     <label for="discount" class="col-sm-5 col-form-label fontweight">Discount</label>
                                                     <div class="col-sm-6">
@@ -198,11 +215,12 @@
                                                     </div>
                                                 </div>
                                                 <div class="mb-3 row align-items-center">
-                                                    <label for="remark" class="col-sm-5 col-form-label fontweight">Remarks</label>
+                                                    <label for="payment_type" class="col-sm-5 col-form-label fontweight">Payment Mode</label>
                                                     <div class="col-sm-6">
-                                                        <input type="text" class="form-control input-design" name="remark" id="remark" placeholder="Remarks" value="{{ $eventName['remark'] ?? '' }}">
+                                                        <input type="text" class="form-control input-design" name="payment_type" id="payment_type" placeholder="Payment Mode" value="{{ $eventName['payment_type'] ?? '' }}">
                                                     </div>
                                                 </div>
+                                               
                                             </div>
                                         </div>
                                     </div>
@@ -265,15 +283,40 @@
                                     </div>
                                     <div class="row align-items-center px-3" id="postProductionPrefer" style="display: {{ isset($eventName['album_type']) && !empty($eventName['album_type']) ? 'flex' : 'none' }};">
                                         <label for="album_type"
-                                            class="mb-2 mt-3 col-md-2 col-lg-2  col-sm-2 col-form-label fontweight mb-3">Album
+                                            class="mt-3 col-md-2 col-lg-2  col-sm-2 col-form-label fontweight">Album
                                             Type</label>
-                                        <div class="mb-2  mt-3 col-md-2 col-lg-2  col-sm-2 mb-3">
+                                        <div class="mt-3 col-md-2 col-lg-2  col-sm-2">
                                             <select class="form-control input-design" name="album_type" id="albumType">
                                                 <option value="" disabled selected>Select</option>
                                                 @foreach($albumtypesData as $album)
                                                 <option value="{{ $album['id'] }}" {{ (isset($eventName['album_type']) && $eventName['album_type'] == $album['id']) ? 'selected' : '' }}>{{ $album['name'] }}</option>
                                                 @endforeach
 
+
+                                            </select>
+                                        </div>
+                                        <label for="cover_type"
+                                            class="mt-3 col-md-2 col-lg-2  col-sm-2 col-form-label fontweight">Cover
+                                            Type</label>
+                                        <div class="mt-3 col-md-2 col-lg-2  col-sm-2">
+                                            <select class="form-control input-design" name="cover_type" id="coverType">
+                                                <option value="" disabled selected>Select</option>
+                                                @foreach($covertypesData as $cover)
+                                                <option value="{{ $cover['id'] }}" {{ (isset($eventName['cover_type']) && $eventName['cover_type'] == $cover['id']) ? 'selected' : '' }}>{{ $cover['name'] }}</option>
+                                                @endforeach
+
+                                            </select>
+                                        </div>
+                                        <label for="media_print"
+                                            class="col-md-2 col-lg-2  col-sm-2 col-form-label fontweight">Media
+                                            Print</label>
+                                        <div class="col-md-2 col-lg-2  col-sm-2">
+                                            <select class="form-control input-design" name="media_print" id="mediaPrint">
+                                                <option value="" disabled selected>Select</option>
+
+                                                @foreach($mediaprintsData as $media)
+                                                <option value="{{ $media['id'] }}" {{ (isset($eventName['media_print']) && $eventName['media_print'] == $media['id']) ? 'selected' : '' }}>{{ $media['name'] }}</option>
+                                                @endforeach
 
                                             </select>
                                         </div>
@@ -293,19 +336,7 @@
                                             <input type="text" name="photo_print_no" class="form-control input-design validate-numeric" id="photo_print_no"
                                                 placeholder="Photo Per Sheet" value="{{ $eventName['photo_print_no'] ?? '' }}">
                                         </div>
-                                        <label for="media_print"
-                                            class="mb-2 col-md-2 col-lg-2  col-sm-2 col-form-label fontweight mb-3">Media
-                                            Print</label>
-                                        <div class="mb-2 col-md-2 col-lg-2  col-sm-2 mb-3">
-                                            <select class="form-control input-design" name="media_print" id="mediaPrint">
-                                                <option value="" disabled selected>Select</option>
 
-                                                @foreach($mediaprintsData as $media)
-                                                <option value="{{ $media['id'] }}" {{ (isset($eventName['media_print']) && $eventName['media_print'] == $media['id']) ? 'selected' : '' }}>{{ $media['name'] }}</option>
-                                                @endforeach
-
-                                            </select>
-                                        </div>
                                         <label for="no_of_photos"
                                             class="mb-2 col-md-2 col-lg-2  col-sm-2 col-form-label fontweight mb-3">No.
                                             of
@@ -315,18 +346,7 @@
                                                 placeholder="No. of Photos" value="{{ $eventName['no_of_photos'] ?? '' }}">
                                         </div>
 
-                                        <label for="cover_type"
-                                            class="col-md-2 col-lg-2  col-sm-2 col-form-label fontweight mb-3">Cover
-                                            Type</label>
-                                        <div class="col-md-2 col-lg-2  col-sm-2 mb-3">
-                                            <select class="form-control input-design" name="cover_type" id="coverType">
-                                                <option value="" disabled selected>Select</option>
-                                                @foreach($covertypesData as $cover)
-                                                <option value="{{ $cover['id'] }}" {{ (isset($eventName['cover_type']) && $eventName['cover_type'] == $cover['id']) ? 'selected' : '' }}>{{ $cover['name'] }}</option>
-                                                @endforeach
 
-                                            </select>
-                                        </div>
                                         <label for="photo_print_size"
                                             class="col-md-2 col-lg-2  col-sm-2 col-form-label fontweight mb-3">Photo
                                             Print Size</label>
@@ -613,6 +633,7 @@
 
                                                 // Get qty if available
                                                 $qty = $eventCeremony['qtys'][$serviceId] ?? null;
+                                                
                                                 @endphp
 
                                                 <div class="col-md-3 mb-2">
@@ -655,7 +676,7 @@
                         @else
                         <button type="submit" name="action" value="saveAddNew" class="btn btn-outline-dark btn-sm me-2"
                             style="border-radius: 10px;">Save & Add New</button>
-                        <button type="submit" name="action" value="save" class="btn btn-primary btn-sm btn-style">Save </button>
+                        <button type="submit" name="action" value="save" class="btn btn-primary btn-sm btn-style">Submit </button>
                         @endif
                     </div>
 
@@ -825,6 +846,11 @@
         formData.forEach((value, key) => {
             console.log(`${key}: ${value}`);
         });
+
+        formData.forEach((value, key) => {
+            console.log(`${key}:`, value);
+        });
+
 
         const isEdit = eventId !== null;
         // SweetAlert confirmation before submission

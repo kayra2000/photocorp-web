@@ -134,11 +134,23 @@
                                                 <div class="col-md-2 col-lg-2  col-sm-3">
                                                     <span>{{$eventData['remark'] ?? '—'}}</span>
                                                 </div>
-                                                <label for="name1"
+                                                 <label for="name1"
                                                     class="col-md-2 col-lg-2  col-sm-3 col-form-label fontweight">Balance
                                                     Amount :</label>
                                                 <div class="col-md-2 col-lg-2  col-sm-3">
                                                     <span>{{$eventData['balance_amount'] ?? '—'}}</span>
+                                                </div>
+                                                <label for="payment_type"
+                                                    class="col-md-2 col-lg-2 col-sm-3 col-form-label fontweight">
+                                                    Payment Mode :
+                                                </label>
+                                                <div class="col-md-2 col-lg-2 col-sm-3">
+                                                    <span>{{ $eventData['payment_type'] ?? '—' }}</span>
+                                                </div>
+                                                <label for="name1"
+                                                    class="col-md-2 col-lg-2  col-sm-3 col-form-label fontweight">Remarks :</label>
+                                                <div class="col-md-2 col-lg-2  col-sm-3">
+                                                    <span>{{$eventData['remark'] ?? '—'}}</span>
                                                 </div>
                                             </div>
 
@@ -156,45 +168,48 @@
                                                     Post Production Preferences
                                                 </label>
                                             </div>
-                                            @foreach($eventData as $post)
-                                            @if(
-                                            !empty($post['album_name']) ||
-                                            !empty($post['media_print_name']) ||
-                                            !empty($post['cover_type_name']) ||
-                                            !empty($post['photo_print_size_name'])
+                                             @if(
+                                            !empty($eventData['album_name']) ||
+                                            !empty($eventData['media_print_name']) ||
+                                            !empty($eventData['cover_type_name']) ||
+                                            !empty($eventData['photo_print_size_name'])
                                             )
                                             <div class="row align-items-center px-3" id="postProductionPrefer">
                                                 <label class="col-md-2 col-lg-2 col-sm-2 col-form-label fontweight">Album Type:</label>
                                                 <div class="col-md-2 col-lg-2 col-sm-2">
-                                                    <span>{{ $post['album_name']['name'] ?? '—' }}</span>
-                                                </div>
-                                                <label class="col-md-2 col-lg-2 col-sm-2 col-form-label fontweight">No. of Sheets:</label>
-                                                <div class="col-md-2 col-lg-2 col-sm-2">
-                                                    <span>{{ $post['no_of_sheets'] ?? '—' }}</span>
-                                                </div>
-                                                <label class="col-md-2 col-lg-2 col-sm-2 col-form-label fontweight">Photo Per Sheet.:</label>
-                                                <div class="col-md-2 col-lg-2 col-sm-2">
-                                                    <span>{{ $post['photo_print_no'] ?? '—' }}</span>
-                                                </div>
-                                                <label class="col-md-2 col-lg-2 col-sm-2 col-form-label fontweight">Media Print:</label>
-                                                <div class="col-md-2 col-lg-2 col-sm-2">
-                                                    <span>{{ $post['media_print_name']['name'] ?? '—' }}</span>
-                                                </div>
-                                                <label class="col-md-2 col-lg-2 col-sm-2 col-form-label fontweight">No. of Photos:</label>
-                                                <div class="col-md-2 col-lg-2 col-sm-2">
-                                                    <span>{{ $post['no_of_photos'] ?? '—' }}</span>
-                                                </div>
-                                                <label class="col-md-2 col-lg-2 col-sm-2 col-form-label fontweight">Remarks:</label>
-                                                <div class="col-md-2 col-lg-2 col-sm-2">
-                                                    <span>{{ $post['post_prodction_remarks'] ?? '—' }}</span>
+                                                    <span>{{ $eventData['album_name']['name'] ?? '—' }}</span>
                                                 </div>
                                                 <label class="col-md-2 col-lg-2 col-sm-2 col-form-label fontweight">Cover Type:</label>
                                                 <div class="col-md-2 col-lg-2 col-sm-2">
-                                                    <span>{{ $post['cover_type_name']['name'] ?? '—' }}</span>
+                                                    <span>{{ $eventData['cover_type_name']['name'] ?? '—' }}</span>
                                                 </div>
+                                                <label class="col-md-2 col-lg-2 col-sm-2 col-form-label fontweight">Media Print:</label>
+                                                <div class="col-md-2 col-lg-2 col-sm-2">
+                                                    <span>{{ $eventData['media_print_name']['name'] ?? '—' }}</span>
+                                                </div>
+
+                                                <label class="col-md-2 col-lg-2 col-sm-2 col-form-label fontweight">No. of Sheets:</label>
+                                                <div class="col-md-2 col-lg-2 col-sm-2">
+                                                    <span>{{ $eventData['no_of_sheets'] ?? '—' }}</span>
+                                                </div>
+                                                <label class="col-md-2 col-lg-2 col-sm-2 col-form-label fontweight">Photo Per Sheet.:</label>
+                                                <div class="col-md-2 col-lg-2 col-sm-2">
+                                                    <span>{{ $eventData['photo_print_no'] ?? '—' }}</span>
+                                                </div>
+
+                                                <label class="col-md-2 col-lg-2 col-sm-2 col-form-label fontweight">No. of Photos:</label>
+                                                <div class="col-md-2 col-lg-2 col-sm-2">
+                                                    <span>{{ $eventData['no_of_photos'] ?? '—' }}</span>
+                                                </div>
+                                               
+
                                                 <label class="col-md-2 col-lg-2 col-sm-2 col-form-label fontweight">Photo Print Size:</label>
                                                 <div class="col-md-2 col-lg-2 col-sm-2">
-                                                    <span>{{ $post['photo_print_size_name']['name'] ?? '—' }}</span>
+                                                    <span>{{ $eventData['photo_print_size_name']['name'] ?? '—' }}</span>
+                                                </div>
+                                                 <label class="col-md-2 col-lg-2 col-sm-2 col-form-label fontweight">Remarks:</label>
+                                                <div class="col-md-2 col-lg-2 col-sm-2">
+                                                    <span>{{ $eventData['post_prodction_remarks'] ?? '—' }}</span>
                                                 </div>
                                                 <label class="col-md-2 col-lg-2 col-sm-2 col-form-label fontweight"></label>
                                                 <div class="col-md-2 col-lg-2 col-sm-2"><span></span></div>
@@ -225,7 +240,7 @@
                                                 </div>
                                             </div>
                                             @endif
-                                            @endforeach
+                                         
                                         </div>
                                     </div>
                                 </div>
@@ -393,47 +408,36 @@
                                         <table class="table-bordered table-hover responsive fixed-header-table" id="myTable">
                                             <thead class="thead-red">
                                                 <tr>
-                                                    <th scope="col">Action</th>
+                                                    <!--<th scope="col">Action</th>-->
                                                     <th scope="col">Services</th>
                                                     <th scope="col">Crew Id</th>
                                                     <th scope="col">Crew Name</th>
                                                     <th scope="col">Camera Type</th>
                                                 </tr>
                                             </thead>
-                                            <tbody>
+                                             <tbody>
                                                 @if(!empty($ceremonyData['services']) && is_array($ceremonyData['services']))
-                                                @foreach($ceremonyData['services'] as $service)
+                                                @php
+
+                                                $validServices = array_filter($ceremonyData['services'], function($service) {
+                                                return !empty($service['crew']) || !empty($service['camera_type']);
+                                                });
+                                                @endphp
+
+                                                @if(count($validServices) > 0)
+                                                @foreach($validServices as $service)
                                                 <tr>
-                                                    <td>
-                                                        <i class="fa-solid fa-ellipsis-vertical actionButton"></i>
-                                                        <div class="actionMenu" id="actionMenu">
-                                                            <ul class="m-0 p-2">
-                                                                <li class="m-0 p-0"><a href="#"
-                                                                        class="view-option">
-                                                                        <i
-                                                                            class="fa fa-eye text-primary"></i>
-                                                                    </a>
-                                                                </li>
-                                                                <li class="m-0 p-0">
-                                                                    <a href="#"
-                                                                        class="edit-option1">
-                                                                        <i
-                                                                            class="fa fa-edit text-warning"></i>
-                                                                </li>
-                                                                <!-- <li class="m-0 p-0"><a href="#"
-                                                                        class="delete-option">
-                                                                        <i
-                                                                            class="fa fa-trash text-danger"></i>
-                                                                    </a></li> -->
-                                                            </ul>
-                                                        </div>
-                                                    </td>
                                                     <td>{{ $service['booking_for_name'] ?? '—' }}</td>
                                                     <td>{{ $service['crew']['id'] ?? '—' }}</td>
                                                     <td>{{ $service['crew']['crew_name'] ?? '—' }}</td>
                                                     <td>{{ $service['camera_type']['name'] ?? '—' }}</td>
                                                 </tr>
                                                 @endforeach
+                                                @else
+                                                <tr>
+                                                    <td colspan="5" class="text-center">No Crews available</td>
+                                                </tr>
+                                                @endif
                                                 @else
                                                 <tr>
                                                     <td colspan="5" class="text-center">No services available</td>
@@ -481,6 +485,16 @@
                                                     <input type="date" name="ceremony_start_date" class="form-control input-design" id="ceremony_start_date"
                                                         placeholder="Ceremony Start Date">
                                                 </div>
+                                                  <label for="ceremony_start_time"
+                                                    class="col-md-2 col-lg-2  col-sm-3 col-form-label fontweight mb-3">Ceremony
+                                                    Start
+                                                    Time</label>
+                                                <div class="col-md-2 col-lg-2  col-sm-3 mb-3">
+                                                    <input type="time" name="ceremony_start_time" class="form-control input-design" id="ceremony_start_time"
+                                                        placeholder="Ceremony Start Time">
+                                                </div>
+                                                 <label for=""
+                                                    class="col-md-4 col-lg-4  col-sm-6"></label>
                                                 <label for="ceremony_end_date"
                                                     class="col-md-2 col-lg-2  col-sm-3 col-form-label fontweight mb-3">Ceremony
                                                     End
@@ -490,14 +504,7 @@
                                                         placeholder="Ceremony End Date">
                                                 </div>
                                                
-                                                <label for="ceremony_start_time"
-                                                    class="col-md-2 col-lg-2  col-sm-3 col-form-label fontweight mb-3">Ceremony
-                                                    Start
-                                                    Time</label>
-                                                <div class="col-md-2 col-lg-2  col-sm-3 mb-3">
-                                                    <input type="time" name="ceremony_start_time" class="form-control input-design" id="ceremony_start_time"
-                                                        placeholder="Ceremony Start Time">
-                                                </div>
+                                              
                                                 <label for="ceremony_end_time"
                                                     class="col-md-2 col-lg-2  col-sm-3 col-form-label fontweight mb-3">Ceremony
                                                     End
@@ -578,7 +585,7 @@
                         <div class="d-flex align-items-center justify-content-center mb-3">
                             <button type="submit" name="submit_action" value="save_add_new" class="btn btn-outline-dark btn-sm me-2"
                                 style="border-radius: 10px;">Save & Add New</button>
-                            <button type="submit" name="submit_action" value="save" class="btn btn-primary btn-sm btn-style">Save</button>
+                            <button type="submit" name="submit_action" value="save" class="btn btn-primary btn-sm btn-style">Submit</button>
                         </div>
                     </form>
                 </div>

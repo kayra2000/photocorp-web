@@ -1,6 +1,40 @@
 <!-- header Start -->
 @extends('api.layout.app')
 @section('content')
+
+<style>
+    .drop-zone {
+        position: relative;
+        cursor: pointer;
+        padding: 4px 12px;
+        border: 1px dashed #ccc;
+        border-radius: 5px;
+        background-color: #f8f9fa;
+    }
+
+
+    .drop-zone input[type="file"] {
+        top: 0;
+        left: 0;
+        height: 100%;
+        width: 100%;
+        opacity: 0;
+        cursor: pointer;
+        z-index: 2;
+        pointer-events: auto;
+    }
+
+    .drop-zone.dragover {
+        background-color: #f0f8ff;
+        border-color: #007bff;
+    }
+
+    .file-name {
+        margin-left: 10px;
+        font-size: 0.85rem;
+        color: #666;
+    }
+</style>
 <style>
     .fontweight {
         font-weight: 600;
@@ -82,6 +116,14 @@
     }
 
     .font-size-select {
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+        padding: 6px 8px;
+        font-size: 14px;
+        width: 60px;
+    }
+
+    .font-family-select {
         border: 1px solid #dee2e6;
         border-radius: 6px;
         padding: 6px 8px;
@@ -340,33 +382,55 @@
                                     </div>
 
                                     <div class="col-12">
-                                        <div class="container-design">
-                                            <div class="row align-items-center px-3 pb-3">
-                                                <!-- Quotation Format Label + Dropdown -->
-                                                <div class="col-md-6 col-12 d-flex align-items-center">
-                                                    <!-- Label with fixed width to keep in line -->
-                                                    <label class="col-form-label me-3 fontweight"
-                                                        style="min-width: 150px;">Quotation Valid Date*</label>
-                                                    <input type="date" name="quotation_valid_date"
-                                                        class="form-control input-design" style="width: 250px;"
-                                                        id="quotation_valid_date" placeholder="Quotation Valid Date"
-                                                        autocomplete="off" required
-                                                        value="{{ $enquiry['quotation_valid_date']?? \Carbon\Carbon::now()->addDays(30)->format('Y-m-d') }}">
+                                        <div class="container-design p-3">
+                                            <div class="row gx-3 gy-3">
+
+                                                <!-- Quotation Valid Upto -->
+                                                <div class="col-md-3 col-sm-12 d-flex flex-column">
+                                                    <label for="quotation_valid_date" class="col-form-label fontweight mb-1">
+                                                        Quotation Valid Upto*
+                                                    </label>
+                                                    <input type="date" name="quotation_valid_date" id="quotation_valid_date"
+                                                        class="form-control input-design"
+                                                        placeholder="Quotation Valid Upto" autocomplete="off" required
+                                                        value="{{ $enquiry['quotation_valid_date'] ?? \Carbon\Carbon::now()->addDays(30)->format('Y-m-d') }}">
                                                 </div>
 
+                                                <!-- Function Start Date -->
+                                                <div class="col-md-3 col-sm-12 d-flex flex-column">
+                                                    <label for="event_tentative_date" class="col-form-label fontweight mb-1">
+                                                        Function Start Date
+                                                    </label>
+                                                    <input type="date" name="function_start_date" id="function_start_date"
+                                                        class="form-control input-design"
+                                                        placeholder="Function Start Date"
+                                                        value="{{ old('function_start_date', $enquiry['function_start_date'] ?? '') }}">
+                                                </div>
+
+                                                <!-- Function End Date -->
+                                                <div class="col-md-3 col-sm-12 d-flex flex-column">
+                                                    <label for="function_end_date" class="col-form-label fontweight mb-1">
+                                                        Function End Date
+                                                    </label>
+                                                    <input type="date" name="function_end_date" id="function_end_date"
+                                                        class="form-control input-design"
+                                                        placeholder="Function End Date"
+                                                        value="{{ old('function_end_date', $enquiry['function_end_date'] ?? '') }}">
+                                                </div>
 
                                             </div>
                                         </div>
                                     </div>
 
+
                                     <div class="col-md-12">
-                                        <div class="container-design">
+                                        <div class="container-design p-3">
                                             <!-- Quotation Format & Studio Billing Address -->
                                             <div class="row align-items-center mb-3">
                                                 <!-- Quotation Format Label + Dropdown -->
                                                 <div class="col-md-6 col-12 d-flex align-items-center">
                                                     <!-- Label with fixed width to keep in line -->
-                                                    <label class="col-form-label me-3 fontweight" style="min-width: 150px;">Quotation Title*</label>
+                                                    <label class="col-form-label me-3 fontweight" style="min-width: 150px;">Quotation Template Title*</label>
 
                                                     <!-- Select box with controlled width -->
                                                     <select class="form-control input-design" style="width: 250px;" name="title" id="quotationTitleSelect" required>
@@ -412,10 +476,90 @@
                                                         </label>
                                                     </div>
                                                     @endforeach
-                                                   
+
                                                 </div>
                                             </div>
 
+ <div class="row align-items-center mb-3">
+                                                <!-- Quotation Format Label + Dropdown -->
+                                                <!-- Pre Quotation Image -->
+                                                <div class="col-md-6">
+                                                    <div class="row">
+                                                        <label for="pre_pro_image" class="col-sm-6 col-form-label fontweight">Pre Quotation Image/File</label>
+                                                        <div class="col-sm-6">
+                                                            <div class="drop-zone d-flex align-items-center gap-2 position-relative" id="dropZonePreProduction">
+                                                                <i class="fa fa-upload"></i>
+                                                                <span>Upload</span>
+                                                                <input type="file" id="pre_pro_image" name="pre_pro_image" accept="image/*,application/pdf">
+                                                                <input type="hidden" id="pre_pro_image_hidden" name="pre_pro_image">
+                                                                <input type="hidden" id="post_pro_images_hidden" name="post_pro_images">
+                                                            </div>
+
+                                                            <div class="mt-2">
+                                                                @if (!empty($crew['pre_pro_image']))
+                                                                @php
+                                                                $ext = pathinfo($crew['pre_pro_image'], PATHINFO_EXTENSION);
+                                                                $isImage = in_array(strtolower($ext), ['jpg', 'jpeg', 'png', 'gif', 'webp']);
+                                                                @endphp
+                                                                @if ($isImage)
+                                                                <a id="preProductionPreviewLink" href="{{ $baseUrl . '/storage/' . $crew['pre_pro_image'] }}" target="_blank">
+                                                                    <img id="preProductionPreview" src="{{ $baseUrl . '/storage/' . $crew['pre_pro_image'] }}" class="img-thumbnail doc-preview" style="max-height: 40px;">
+                                                                </a>
+                                                                @else
+                                                                <a id="preProductionPreviewLink" href="{{ $baseUrl . '/storage/' . $crew['pre_pro_image'] }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                                                    <i class="fa fa-file-alt"></i> View Document
+                                                                </a>
+                                                                <img id="preProductionPreview" class="d-none" />
+                                                                @endif
+                                                                @else
+                                                                <a id="preProductionPreviewLink" href="#" class="d-none" target="_blank">
+                                                                    <img id="preProductionPreview" src="#" class="img-thumbnail d-none" width="40">
+                                                                </a>
+                                                                @endif
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <!-- Post Quotation Image -->
+                                                <div class="col-md-6">
+                                                    <div class="row">
+                                                        <label for="post_pro_images" class="col-sm-6 col-form-label fontweight">Post Quotation Image/File</label>
+                                                        <div class="col-sm-6">
+                                                            <div class="drop-zone d-flex align-items-center gap-2" id="dropZonePostProduction">
+                                                                <i class="fa fa-upload"></i>
+                                                                <span>Upload</span>
+                                                                <input type="file" id="post_pro_images" name="post_pro_images" accept="image/*,application/pdf">
+                                                            </div>
+                                                            <div class="mt-2">
+                                                                @if (!empty($crew['post_pro_images']))
+                                                                @php
+                                                                $ext = pathinfo($crew['post_pro_images'], PATHINFO_EXTENSION);
+                                                                $isImage = in_array(strtolower($ext), ['jpg', 'jpeg', 'png', 'gif', 'webp']);
+                                                                @endphp
+                                                                @if ($isImage)
+                                                                <a id="postProductionPreviewLink" href="{{ $baseUrl . '/storage/' . $crew['post_pro_images'] }}" target="_blank">
+                                                                    <img id="postProductionPreview" src="{{ $baseUrl . '/storage/' . $crew['post_pro_images'] }}" class="img-thumbnail doc-preview" style="max-height: 40px;">
+                                                                </a>
+                                                                @else
+                                                                <a id="postProductionPreviewLink" href="{{ $baseUrl . '/storage/' . $crew['post_pro_images'] }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                                                    <i class="fa fa-file-alt"></i> View Document
+                                                                </a>
+                                                                <img id="postProductionPreview" class="d-none" />
+                                                                @endif
+                                                                @else
+                                                                <a id="postProductionPreviewLink" href="#" class="d-none" target="_blank">
+                                                                    <img id="postProductionPreview" src="#" class="img-thumbnail d-none" width="40">
+                                                                </a>
+                                                                @endif
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <!-- Studio Billing Address + Radios -->
+
+                                            </div>
 
 
 
@@ -471,6 +615,74 @@
                                                                 <i class="fas fa-align-right"></i>
                                                             </button>
                                                             <div class="toolbar-divider"></div>
+                                                            <!-- Font Family Dropdown -->
+                                                            <select class="font-family-select" data-editor="header" data-command="fontName" id="fontFamilySelect">
+                                                                <optgroup label="System Fonts">
+                                                                    <option value="Arial" selected style="font-family: Arial;">Arial</option>
+                                                                    <option value="Times New Roman" style="font-family: 'Times New Roman';">Times New Roman</option>
+                                                                    <option value="Verdana" style="font-family: Verdana;">Verdana</option>
+                                                                    <option value="Tahoma" style="font-family: Tahoma;">Tahoma</option>
+                                                                    <option value="Courier New" style="font-family: 'Courier New';">Courier New</option>
+                                                                    <option value="Georgia" style="font-family: Georgia;">Georgia</option>
+                                                                </optgroup>
+
+                                                                <optgroup label="Google Fonts - Professional">
+                                                                    <option value="Roboto" style="font-family: Roboto;">Roboto</option>
+                                                                    <option value="Open Sans" style="font-family: 'Open Sans';">Open Sans</option>
+                                                                    <option value="Lato" style="font-family: Lato;">Lato</option>
+                                                                    <option value="Poppins" style="font-family: Poppins;">Poppins</option>
+                                                                    <option value="Montserrat" style="font-family: Montserrat;">Montserrat</option>
+                                                                    <option value="Nunito" style="font-family: Nunito;">Nunito</option>
+                                                                    <option value="Raleway" style="font-family: Raleway;">Raleway</option>
+                                                                    <option value="Ubuntu" style="font-family: Ubuntu;">Ubuntu</option>
+                                                                    <option value="Inter" style="font-family: Inter;">Inter</option>
+                                                                    <option value="Work Sans" style="font-family: 'Work Sans';">Work Sans</option>
+                                                                    <option value="Source Sans Pro" style="font-family: 'Source Sans Pro';">Source Sans Pro</option>
+                                                                    <option value="IBM Plex Sans" style="font-family: 'IBM Plex Sans';">IBM Plex Sans</option>
+                                                                    <option value="Fira Sans" style="font-family: 'Fira Sans';">Fira Sans</option>
+                                                                    <option value="Rubik" style="font-family: Rubik;">Rubik</option>
+                                                                    <option value="DM Sans" style="font-family: 'DM Sans';">DM Sans</option>
+                                                                </optgroup>
+
+                                                                <optgroup label="Google Fonts - Elegant">
+                                                                    <option value="Merriweather" style="font-family: Merriweather;">Merriweather</option>
+                                                                    <option value="Playfair Display" style="font-family: 'Playfair Display';">Playfair Display</option>
+                                                                    <option value="Roboto Slab" style="font-family: 'Roboto Slab';">Roboto Slab</option>
+                                                                    <option value="Cormorant Garamond" style="font-family: 'Cormorant Garamond';">Cormorant Garamond</option>
+                                                                    <option value="Bitter" style="font-family: Bitter;">Bitter</option>
+                                                                    <option value="Spectral" style="font-family: Spectral;">Spectral</option>
+                                                                    <option value="Crimson Text" style="font-family: 'Crimson Text';">Crimson Text</option>
+                                                                    <option value="Libre Baskerville" style="font-family: 'Libre Baskerville';">Libre Baskerville</option>
+                                                                    <option value="PT Serif" style="font-family: 'PT Serif';">PT Serif</option>
+                                                                </optgroup>
+
+                                                                <optgroup label="Google Fonts - Creative / Handwriting">
+                                                                    <option value="Pacifico" style="font-family: Pacifico;">Pacifico</option>
+                                                                    <option value="Dancing Script" style="font-family: 'Dancing Script';">Dancing Script</option>
+                                                                    <option value="Great Vibes" style="font-family: 'Great Vibes';">Great Vibes</option>
+                                                                    <option value="Satisfy" style="font-family: Satisfy;">Satisfy</option>
+                                                                    <option value="Shadows Into Light" style="font-family: 'Shadows Into Light';">Shadows Into Light</option>
+                                                                    <option value="Amatic SC" style="font-family: 'Amatic SC';">Amatic SC</option>
+                                                                    <option value="Kaushan Script" style="font-family: 'Kaushan Script';">Kaushan Script</option>
+                                                                    <option value="Caveat" style="font-family: Caveat;">Caveat</option>
+                                                                    <option value="Patrick Hand" style="font-family: 'Patrick Hand';">Patrick Hand</option>
+                                                                    <option value="Indie Flower" style="font-family: 'Indie Flower';">Indie Flower</option>
+                                                                </optgroup>
+
+                                                                <optgroup label="Google Fonts - Fun / Display">
+                                                                    <option value="Oswald" style="font-family: Oswald;">Oswald</option>
+                                                                    <option value="Anton" style="font-family: Anton;">Anton</option>
+                                                                    <option value="Bebas Neue" style="font-family: 'Bebas Neue';">Bebas Neue</option>
+                                                                    <option value="Lobster" style="font-family: Lobster;">Lobster</option>
+                                                                    <option value="Fredoka" style="font-family: Fredoka;">Fredoka</option>
+                                                                    <option value="Baloo 2" style="font-family: 'Baloo 2';">Baloo 2</option>
+                                                                    <option value="Chewy" style="font-family: Chewy;">Chewy</option>
+                                                                    <option value="Luckiest Guy" style="font-family: 'Luckiest Guy';">Luckiest Guy</option>
+
+                                                                </optgroup>
+                                                            </select>
+
+                                                            <!-- Font Size -->
                                                             <select class="font-size-select" data-editor="header"
                                                                 data-command="fontSize">
                                                                 <option value="1">10px</option>
@@ -544,6 +756,75 @@
                                                                 <i class="fas fa-align-right"></i>
                                                             </button>
                                                             <div class="toolbar-divider"></div>
+
+                                                            <!-- Font Family Dropdown -->
+                                                            <select class="font-family-select" data-editor="header" data-command="fontName" id="fontFamilySelect">
+                                                                <optgroup label="System Fonts">
+                                                                    <option value="Arial" selected style="font-family: Arial;">Arial</option>
+                                                                    <option value="Times New Roman" style="font-family: 'Times New Roman';">Times New Roman</option>
+                                                                    <option value="Verdana" style="font-family: Verdana;">Verdana</option>
+                                                                    <option value="Tahoma" style="font-family: Tahoma;">Tahoma</option>
+                                                                    <option value="Courier New" style="font-family: 'Courier New';">Courier New</option>
+                                                                    <option value="Georgia" style="font-family: Georgia;">Georgia</option>
+                                                                </optgroup>
+
+                                                                <optgroup label="Google Fonts - Professional">
+                                                                    <option value="Roboto" style="font-family: Roboto;">Roboto</option>
+                                                                    <option value="Open Sans" style="font-family: 'Open Sans';">Open Sans</option>
+                                                                    <option value="Lato" style="font-family: Lato;">Lato</option>
+                                                                    <option value="Poppins" style="font-family: Poppins;">Poppins</option>
+                                                                    <option value="Montserrat" style="font-family: Montserrat;">Montserrat</option>
+                                                                    <option value="Nunito" style="font-family: Nunito;">Nunito</option>
+                                                                    <option value="Raleway" style="font-family: Raleway;">Raleway</option>
+                                                                    <option value="Ubuntu" style="font-family: Ubuntu;">Ubuntu</option>
+                                                                    <option value="Inter" style="font-family: Inter;">Inter</option>
+                                                                    <option value="Work Sans" style="font-family: 'Work Sans';">Work Sans</option>
+                                                                    <option value="Source Sans Pro" style="font-family: 'Source Sans Pro';">Source Sans Pro</option>
+                                                                    <option value="IBM Plex Sans" style="font-family: 'IBM Plex Sans';">IBM Plex Sans</option>
+                                                                    <option value="Fira Sans" style="font-family: 'Fira Sans';">Fira Sans</option>
+                                                                    <option value="Rubik" style="font-family: Rubik;">Rubik</option>
+                                                                    <option value="DM Sans" style="font-family: 'DM Sans';">DM Sans</option>
+                                                                </optgroup>
+
+                                                                <optgroup label="Google Fonts - Elegant">
+                                                                    <option value="Merriweather" style="font-family: Merriweather;">Merriweather</option>
+                                                                    <option value="Playfair Display" style="font-family: 'Playfair Display';">Playfair Display</option>
+                                                                    <option value="Roboto Slab" style="font-family: 'Roboto Slab';">Roboto Slab</option>
+                                                                    <option value="Cormorant Garamond" style="font-family: 'Cormorant Garamond';">Cormorant Garamond</option>
+                                                                    <option value="Bitter" style="font-family: Bitter;">Bitter</option>
+                                                                    <option value="Spectral" style="font-family: Spectral;">Spectral</option>
+                                                                    <option value="Crimson Text" style="font-family: 'Crimson Text';">Crimson Text</option>
+                                                                    <option value="Libre Baskerville" style="font-family: 'Libre Baskerville';">Libre Baskerville</option>
+                                                                    <option value="PT Serif" style="font-family: 'PT Serif';">PT Serif</option>
+                                                                </optgroup>
+
+                                                                <optgroup label="Google Fonts - Creative / Handwriting">
+                                                                    <option value="Pacifico" style="font-family: Pacifico;">Pacifico</option>
+                                                                    <option value="Dancing Script" style="font-family: 'Dancing Script';">Dancing Script</option>
+                                                                    <option value="Great Vibes" style="font-family: 'Great Vibes';">Great Vibes</option>
+                                                                    <option value="Satisfy" style="font-family: Satisfy;">Satisfy</option>
+                                                                    <option value="Shadows Into Light" style="font-family: 'Shadows Into Light';">Shadows Into Light</option>
+                                                                    <option value="Amatic SC" style="font-family: 'Amatic SC';">Amatic SC</option>
+                                                                    <option value="Kaushan Script" style="font-family: 'Kaushan Script';">Kaushan Script</option>
+                                                                    <option value="Caveat" style="font-family: Caveat;">Caveat</option>
+                                                                    <option value="Patrick Hand" style="font-family: 'Patrick Hand';">Patrick Hand</option>
+                                                                    <option value="Indie Flower" style="font-family: 'Indie Flower';">Indie Flower</option>
+                                                                </optgroup>
+
+                                                                <optgroup label="Google Fonts - Fun / Display">
+                                                                    <option value="Oswald" style="font-family: Oswald;">Oswald</option>
+                                                                    <option value="Anton" style="font-family: Anton;">Anton</option>
+                                                                    <option value="Bebas Neue" style="font-family: 'Bebas Neue';">Bebas Neue</option>
+                                                                    <option value="Lobster" style="font-family: Lobster;">Lobster</option>
+                                                                    <option value="Fredoka" style="font-family: Fredoka;">Fredoka</option>
+                                                                    <option value="Baloo 2" style="font-family: 'Baloo 2';">Baloo 2</option>
+                                                                    <option value="Chewy" style="font-family: Chewy;">Chewy</option>
+                                                                    <option value="Luckiest Guy" style="font-family: 'Luckiest Guy';">Luckiest Guy</option>
+
+                                                                </optgroup>
+                                                            </select>
+
+                                                            <!-- Font Size -->
                                                             <select class="font-size-select" data-editor="footer"
                                                                 data-command="fontSize">
                                                                 <option value="1">10px</option>
@@ -652,7 +933,7 @@
                                                         <!-- Event and Charges Section -->
                                                         <div class="col-12">
                                                             <div class="row d-flex align-items-center m-3">
-                                                                <input type="hidden" name="company_id" id="company_id" value="1">
+                                                                <input type="hidden" name="company_id" id="company_id" value="{{ $company_id }}">
                                                                 <input type="hidden" name="q_id" id="company_id" value="{{$max_quotation_id}}">
                                                                 <div class="col-md-2 col-12 col-form-label">
                                                                     <label class="fontweight"
@@ -679,7 +960,8 @@
                                                                 <div class="col-md-2 col-12">
                                                                     <input type="text"
                                                                         class="form-control input-design validate-numeric"
-                                                                        id="charges" name="charges" placeholder="Charges">
+                                                                        id="charges" name="charges" placeholder="Charges" value="{{ $enquiry['quotation']['charges'] ?? '' }}">
+                 
                                                                 </div>
                                                                 <div class="col-md-2 col-12 col-form-label">
                                                                     <label class="fontweight" for="remarks">Remarks</label>
@@ -752,7 +1034,7 @@
                                                                     <th scope="col">Ceremony Name</th>
                                                                     <th scope="col">Service Name</th>
                                                                     <th scope="col">Price</th>
-                                                                    <th scope="col">Quantity</th>
+                                                                    <th scope="col">Team Members</th>
                                                                     <th scope="col">Total</th>
                                                                     <th scope="col" class="text-center">
                                                                         Action
@@ -789,7 +1071,7 @@
                                                                     <td>
                                                                         <input type="text" name="qty[]"
                                                                             class="form-control input-design validate-numeric qty-input"
-                                                                            placeholder="Enter Quantity">
+                                                                            placeholder="Enter Team Members">
                                                                     </td>
                                                                     <td>
                                                                         <input type="text" name="total[]"
@@ -828,19 +1110,19 @@
 
                                 <!-- post producntion section  -->
                                 <!-- Post Production Preferences Section -->
-                                <div class="row">
+                             <div class="row">
                                     <div class="col-md-12 mb-3">
                                         <div class="container-design">
                                             <div class="p-3 pb-0">
                                                 <label class="form-check-label fs-5 mx-2 fw-bold fontweight">
-                                                    Post Production Preferences
+                                                    Post Quotation Preferences
                                                 </label>
                                             </div>
                                             <div class="row align-items-center px-3" id="postProductionPrefer">
 
                                                 <!-- Album Type -->
-                                                <label for="album_type" class="mb-2 mt-3 col-md-2 col-form-label fontweight">Album Type</label>
-                                                <div class="mb-2 mt-3 col-md-2">
+                                                <label for="album_type" class="mt-3 col-md-2 col-form-label fontweight">Album Type</label>
+                                                <div class="mt-3 col-md-2">
                                                     <select class="form-control input-design" name="album_type" id="albumType">
                                                         <option value="" disabled selected>Select</option>
                                                         @foreach($albumtypesData as $album)
@@ -849,17 +1131,18 @@
                                                     </select>
                                                 </div>
 
-                                                <!-- No. of Sheets -->
-                                                <label for="no_of_sheets" class="mb-2 mt-3 col-md-2 col-form-label fontweight">No. of Sheets</label>
-                                                <div class="mb-2 mt-3 col-md-2">
-                                                    <input type="text" name="no_of_sheets" class="form-control input-design validate-numeric" id="no_of_sheets" placeholder="No. of Sheets">
+
+                                                <!-- Cover Type -->
+                                                <label for="cover_type" class="mt-3 col-md-2 col-form-label fontweight">Cover Type</label>
+                                                <div class="mt-3 col-md-2">
+                                                    <select class="form-control input-design" name="cover_type" id="coverType">
+                                                        <option value="" disabled selected>Select</option>
+                                                        @foreach($covertypesData as $cover)
+                                                        <option value="{{ $cover['id'] }}">{{ $cover['name'] }}</option>
+                                                        @endforeach
+                                                    </select>
                                                 </div>
 
-                                                <!-- Photo Per Sheet. -->
-                                                <label for="photo_print_no" class="mb-2 mt-3 col-md-2 col-form-label fontweight">Photo Per Sheet</label>
-                                                <div class="mb-2 mt-3 col-md-2">
-                                                    <input type="text" name="photo_print_no" class="form-control input-design validate-numeric" id="photo_print_no" placeholder="Photo Per Sheet">
-                                                </div>
 
                                                 <!-- Media Print -->
                                                 <label for="media_print" class="mb-2 col-md-2 col-form-label fontweight">Media Print</label>
@@ -872,6 +1155,19 @@
                                                     </select>
                                                 </div>
 
+
+                                                <!-- No. of Sheets -->
+                                                <label for="no_of_sheets" class="mb-2 mt-2 col-md-2 col-form-label fontweight">No. of Sheets</label>
+                                                <div class="mb-2 mt-2 col-md-2">
+                                                    <input type="text" name="no_of_sheets" class="form-control input-design validate-numeric" id="no_of_sheets" placeholder="No. of Sheets">
+                                                </div>
+
+                                                <!-- Photo Per Sheet. -->
+                                                <label for="photo_print_no" class="mb-2 col-md-2 col-form-label fontweight">Photo Per Sheet</label>
+                                                <div class="mb-2 mt-2 col-md-2">
+                                                    <input type="text" name="photo_print_no" class="form-control input-design validate-numeric" id="photo_print_no" placeholder="Photo Per Sheet">
+                                                </div>
+
                                                 <!-- No. of Photos -->
                                                 <label for="no_of_photos" class="mb-2 col-md-2 col-form-label fontweight">No. of Photos</label>
                                                 <div class="mb-2 col-md-2">
@@ -879,17 +1175,6 @@
                                                 </div>
 
 
-
-                                                <!-- Cover Type -->
-                                                <label for="cover_type" class="col-md-2 col-form-label fontweight">Cover Type</label>
-                                                <div class="col-md-2">
-                                                    <select class="form-control input-design" name="cover_type" id="coverType">
-                                                        <option value="" disabled selected>Select</option>
-                                                        @foreach($covertypesData as $cover)
-                                                        <option value="{{ $cover['id'] }}">{{ $cover['name'] }}</option>
-                                                        @endforeach
-                                                    </select>
-                                                </div>
 
                                                 <!-- Photo Print Size -->
                                                 <label for="photo_print_size" class="col-md-2 col-form-label fontweight">Photo Print Size</label>
@@ -912,7 +1197,7 @@
                                                 <div class="mb-2 col-md-2 col-lg-2  col-sm-2 mb-3"></div>
 
                                                 <label for="highlight"
-                                                    class="mb-2 col-md-2 col-lg-2  col-sm-2 col-form-label fontweight mb-3">Highlight</label>
+                                                    class="mt-2 col-md-2 col-lg-2  col-sm-2 col-form-label fontweight mb-3">Highlight</label>
                                                 <div class="mb-2 col-md-2 col-lg-2  col-sm-2 mb-3">
                                                     <input type="text" name="highlight" class="form-control input-design" id="highlight"
                                                         placeholder="Highlight" value="{{ $eventName['highlight'] ?? '' }}">
@@ -957,7 +1242,6 @@
                                         </div>
                                     </div>
                                 </div>
-
                                 <div class="d-flex align-items-center justify-content-center mb-2">
                                     <button type="button" class="btn btn-outline-dark btn-sm me-2"
                                         style="border-radius: 10px;">Cancel</button>
@@ -1315,6 +1599,10 @@
             return;
         }
 
+        // PREPOST PRODUCTION IMAGES Reset image previews
+        resetImagePreview('preProduction');
+        resetImagePreview('postProduction');
+
         if (selectedId) {
             try {
                 const response = await fetch(`${API_BASE_URL}/getOneQuotationFormat/${selectedId}`, {
@@ -1329,17 +1617,89 @@
 
                 if (data.header_text !== undefined && data.footer_text !== undefined) {
                     editorInstance.setEditorContents(data.header_text, data.footer_text);
+
+                    // Handle pre-production image
+                    if (data.pre_pro_image) {
+                        updateImagePreview('preProduction', data.pre_pro_image, '{{ $baseUrl }}/storage/');
+                    }
+
+                    // Handle post-production image
+                    if (data.post_pro_images) {
+                        updateImagePreview('postProduction', data.post_pro_images, '{{ $baseUrl }}/storage/');
+                    }
+
+
                 } else {
                     editorInstance.setEditorContents('', '');
                 }
             } catch (error) {
                 console.error('Error fetching quotation data:', error);
                 editorInstance.setEditorContents('', '');
+                resetImagePreview('preProduction');
+                resetImagePreview('postProduction');
             }
         } else {
             editorInstance.setEditorContents('', '');
+            resetImagePreview('preProduction');
+            resetImagePreview('postProduction');
         }
     });
+
+
+    // PRE POST Quotation IMAGES Helper function to update image preview
+    function updateImagePreview(type, filePath, baseUrl) {
+        if (!filePath) {
+            console.warn(`No file path provided for ${type}`);
+            return;
+        }
+        const previewLink = document.getElementById(`${type}PreviewLink`);
+        const previewImg = document.getElementById(`${type}Preview`);
+        const ext = filePath.split('.').pop().toLowerCase();
+        const isImage = ['jpg', 'jpeg', 'png', 'gif', 'webp'].includes(ext);
+
+        if (isImage) {
+            const fullPath = baseUrl + filePath;
+            previewLink.href = fullPath;
+            previewImg.src = fullPath;
+            previewImg.classList.remove('d-none');
+            previewLink.classList.remove('d-none');
+            previewLink.innerHTML = `<img id="${type}Preview" src="${fullPath}" class="img-thumbnail doc-preview" style="max-height: 40px;">`;
+
+            // Set the relative path in the hidden input
+            const hiddenInput = document.getElementById(`${type === 'preProduction' ? 'pre_pro_image_hidden' : 'post_pro_images_hidden'}`);
+            if (hiddenInput) {
+                hiddenInput.value = filePath; // Store only the relative path
+            }
+        } else {
+            previewLink.href = baseUrl + filePath;
+            previewLink.classList.remove('d-none');
+            previewLink.innerHTML = '<i class="fa fa-file-alt"></i> View Document';
+            previewImg.classList.add('d-none');
+
+            // Set the relative path in the hidden input for non-image files
+            const hiddenInput = document.getElementById(`${type === 'preProduction' ? 'pre_pro_image_hidden' : 'post_pro_images_hidden'}`);
+            if (hiddenInput) {
+                hiddenInput.value = filePath;
+            }
+        }
+    }
+
+    // Helper function to reset image preview
+    function resetImagePreview(type) {
+        const previewLink = document.getElementById(`${type}PreviewLink`);
+        const previewImg = document.getElementById(`${type}Preview`);
+
+        if (previewLink) {
+            previewLink.href = '#';
+            previewLink.classList.add('d-none');
+            previewLink.innerHTML = `<img id="${type}Preview" src="#" class="img-thumbnail d-none" width="40">`;
+        }
+
+        if (previewImg) {
+            previewImg.src = '#';
+            previewImg.classList.add('d-none');
+        }
+    }
 </script>
 
 
@@ -1402,6 +1762,7 @@
         }
     });
 </script>
+
 <script>
     document.getElementById('ceremonyTableBody').addEventListener('click', function(e) {
         const target = e.target;
@@ -1441,7 +1802,7 @@
    <td>
        <input type="text" name="qty[]" 
               class="form-control input-design validate-numeric qty-input"
-              placeholder="Enter Quantity">
+              placeholder="Enter Team Members">
    </td>
    <td>
        <input type="text" name="total[]" 
@@ -1527,7 +1888,55 @@
             return false;
         }
 
-        async function confirmSwitch(currentRadio, checkTableBody) {
+        // Function to update visibility based on selected radio
+        function updateVisibility(selectedType) {
+            const isEvent = selectedType === "Event";
+            const isPackage = selectedType === "Package";
+            const eventSection = document.getElementById("eventRadio");
+            const ceremonySection = document.getElementById("ceremonyRadio");
+            const packageSection = document.getElementById("packageRadio");
+
+            // Show/hide sections
+            if (eventSection) eventSection.style.display = isEvent ? "block" : "none";
+            if (ceremonySection) ceremonySection.style.display = isEvent || isPackage ? "none" : "block";
+            if (packageSection) packageSection.style.display = isPackage ? "block" : "block"; // Package dropdown always visible
+
+            // Show/hide tables
+            const servicesTable = servicesTableBody.closest('table');
+            const ceremonyTable = ceremonyTableBody.closest('table');
+            if (servicesTable) servicesTable.style.display = isEvent ? "table" : "none";
+            if (ceremonyTable) ceremonyTable.style.display = isEvent || isPackage ? "none" : "table";
+
+            // Disable/enable inputs in sections
+            document.querySelectorAll("#eventRadio input:not([type=radio]), #eventRadio select").forEach(el => {
+                el.disabled = !isEvent;
+                if (!isEvent) el.value = '';
+            });
+            document.querySelectorAll("#ceremonyRadio input:not([type=radio]), #ceremonyRadio select").forEach(el => {
+                el.disabled = isEvent || isPackage;
+                if (isEvent || isPackage) el.value = '';
+            });
+
+            // Clear opposite table and reset fields if switching
+            if (isEvent) {
+                ceremonyTableBody.innerHTML = '';
+                packageNameDropdown.value = '';
+                packageDetailsDiv.style.display = 'none';
+                packageContent.innerHTML = '';
+            } else if (!isEvent && !isPackage) {
+                servicesTableBody.innerHTML = '';
+                packageNameDropdown.value = '';
+                packageDetailsDiv.style.display = 'none';
+                packageContent.innerHTML = '';
+            }
+
+            // Update grand total for Ceremony mode
+            if (!isEvent && !isPackage) {
+                updateGrandTotal();
+            }
+        }
+
+        async function confirmSwitch(currentRadio, checkTableBody, oppositeRadio) {
             if (hasFilledFields(checkTableBody)) {
                 const result = await Swal.fire({
                     title: 'Are you sure?',
@@ -1539,15 +1948,38 @@
                     reverseButtons: true
                 });
 
-                if (result.isConfirmed) {
-                    checkTableBody.innerHTML = '';
-                } else {
-                    lastSelectedRadio.checked = true;
+                if (!result.isConfirmed) {
+                    if (lastSelectedRadio) {
+                        lastSelectedRadio.checked = true;
+                    }
                     currentRadio.checked = false;
+                    return false;
                 }
             }
-        }
 
+            // Clear the opposite table and reset package selection
+            checkTableBody.innerHTML = '';
+            packageNameDropdown.value = '';
+            packageDetailsDiv.style.display = 'none';
+            packageContent.innerHTML = '';
+
+            // If switching to Ceremony, add a single row with all ceremonies only if the table is empty
+            // if (currentRadio === ceremonyRadio && ceremonyTableBody.innerHTML === '') {
+            //     addCeremonyRow();
+            // }
+
+            if (currentRadio === ceremonyRadio && ceremonyTableBody.innerHTML === '') {
+                if (!Array.isArray(ceremonies)) {
+                    console.error('Ceremonies data not available.');
+                    return false;
+                }
+                addCeremonyRow();
+            }
+
+
+            lastSelectedRadio = currentRadio;
+            return true;
+        }
         eventRadio.addEventListener('change', function() {
             confirmSwitch(this, ceremonyTableBody);
         });
@@ -1555,6 +1987,8 @@
         ceremonyRadio.addEventListener('change', function() {
             confirmSwitch(this, servicesTableBody);
         });
+
+
 
         const addMoreBtn1 = document.getElementById('addMoreBtn1');
         const addMoreBtn2 = document.getElementById('addMoreBtn2');
@@ -1565,16 +1999,21 @@
         let ceremonyCounter1 = 1;
         let ceremonyCounter2 = 1;
 
+        
+
         function getCeremonyOptions(selectedId = null) {
             let options = `<option value="" disabled ${selectedId === null ? 'selected' : ''}>Select Ceremony</option>`;
-
-            options += ceremonies.map(c => {
-                const selected = selectedId == c.id ? 'selected' : '';
-                return `<option value="${c.id}" ${selected}>${c.name}</option>`;
-            }).join('');
-
+            if (Array.isArray(ceremonies)) {
+                options += ceremonies.map(c => {
+                    const selected = selectedId == c.id ? 'selected' : '';
+                    return `<option value="${c.id}" ${selected}>${c.name}</option>`;
+                }).join('');
+            } else {
+                options += `<option disabled>No ceremonies available</option>`;
+            }
             return options;
         }
+
 
 
         function getServiceOptions(selectedId = null) {
@@ -1596,7 +2035,7 @@
 
             newRow.innerHTML = `
    <td>
-      <select class="form-control input-design" name="ceremony_name[]" id="${ceremonyId}" data-ceremony-id="${ceremonyId}">
+      <select class="form-control input-design" name="ceremony_name[]" id="${ceremonyId}" data-ceremony-id="${ceremonyId}" >
           ${getCeremonyOptions()}
       </select>
    </td>
@@ -1615,11 +2054,13 @@
    `;
 
             servicesTableBody.appendChild(newRow);
-
             const eventId = document.getElementById('event_name').value;
-
             const dropdown = document.getElementById(ceremonyId);
+            // if (eventId) {
             fetchCeremoniesByEventId(eventId, dropdown);
+            // }
+
+            // fetchCeremoniesByEventId(eventId, dropdown);
 
             addRemoveEvent(newRow);
         }
@@ -1638,7 +2079,7 @@
 
             newRow.innerHTML = `
    <td>
-      <select class="form-control input-design" name="ceremony_name[]">
+      <select class="form-control input-design" name="ceremony_name[]" >
           ${getCeremonyOptions()}
       </select>
    </td>
@@ -1651,7 +2092,7 @@
       <input type="text" name="price[]" class="form-control input-design validate-numeric price-input" placeholder="Enter Price">
    </td>
    <td>
-      <input type="text" name="qty[]" class="form-control input-design validate-numeric  qty-input" placeholder="Enter Quantity">
+      <input type="text" name="qty[]" class="form-control input-design validate-numeric  qty-input" placeholder="Enter Team Members">
    </td>
    <td>
       <input type="text" name="total[]" class="form-control input-design total-input validate-numeric" placeholder="Enter Total">
@@ -1723,24 +2164,89 @@
             addRemoveEvent(initialCeremonyRemoveBtn.closest('tr'));
             addCeremonyTotalEvent(initialCeremonyRemoveBtn.closest('tr'));
         }
+
+
+        async function fetchCeremoniesByEventId(eventId, dropdown) {
+            if (!eventId || !dropdown) {
+                console.warn('fetchCeremoniesByEventId: Missing eventId or dropdown');
+                return;
+            }
+            const jwtToken = await fetchJwtToken();
+            if (!jwtToken) {
+                console.warn('fetchCeremoniesByEventId: No JWT token');
+                return;
+            }
+
+            fetch(`${API_BASE_URL}/ceremonies/getCeremonyByEventId/${eventId}`, {
+                    headers: {
+                        'Authorization': 'Bearer ' + jwtToken,
+                        'Accept': 'application/json',
+                        'X-Company-Id': sessionStorage.getItem('company_id') ?? ''
+                    },
+                })
+                .then(response => response.json())
+                .then(data => {
+                    dropdown.innerHTML = '';
+                    console.log('fetchCeremoniesByEventId data:', data);
+
+                    if (!data || data.length === 0) {
+                        const option = document.createElement('option');
+                        option.textContent = 'No ceremonies available for this event';
+                        option.disabled = true;
+                        option.selected = true;
+                        dropdown.appendChild(option);
+                        return;
+                    }
+
+                    const placeholderOption = document.createElement('option');
+                    placeholderOption.textContent = 'Select';
+                    placeholderOption.disabled = true;
+                    placeholderOption.selected = true;
+                    dropdown.appendChild(placeholderOption);
+
+                    data.forEach(ceremony => {
+                        const option = document.createElement('option');
+                        option.value = ceremony.id;
+                        option.textContent = ceremony.name;
+                        const ceremonyValue = dropdown.closest('tr').dataset.ceremonyValue || '';
+                        if (ceremonyValue == ceremony.id) {
+                            option.selected = true;
+                        }
+                        dropdown.appendChild(option);
+                    });
+                })
+                .catch(error => {
+                    console.error('Error fetching ceremonies:', error);
+                    dropdown.outerHTML = `<span class="text-danger">Error loading ceremonies</span>`;
+                });
+        }
+
     });
 </script>
 
 
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const eventSelect = document.getElementById('event_name');
-        const chargesInput = document.getElementById('charges');
+   document.addEventListener('DOMContentLoaded', function() {
+    const eventSelect = document.getElementById('event_name');
+    const chargesInput = document.getElementById('charges');
 
-        function updateCharges() {
-            const selectedOption = eventSelect.options[eventSelect.selectedIndex];
-            const charges = selectedOption.getAttribute('data-charges');
-            chargesInput.value = charges || '';
-        }
+    function updateCharges() {
+        const selectedOption = eventSelect.options[eventSelect.selectedIndex];
+        const charges = selectedOption.getAttribute('data-charges');
+        chargesInput.value = charges || '';
+    }
 
+    // Set initial charges based on enquiry['charges'] if it exists, otherwise use the selected option's data-charges
+    const initialCharges = '{{ $enquiry['quotation']['charges'] ?? '' }}';
+    if (initialCharges) {
+        chargesInput.value = initialCharges;
+    } else {
         updateCharges();
-        eventSelect.addEventListener('change', updateCharges);
-    });
+    }
+
+    // Remove the problematic alert and add event listener
+    eventSelect.addEventListener('change', updateCharges);
+});
 </script>
 
 
@@ -1768,115 +2274,32 @@
     const selectedCeremonies = @json($selectedCeremonies ?? []);
 </script>
 
-<script>
-    const eventIdSelect = document.getElementById('event_name');
-    const ceremonyDropdown = document.getElementById('ceremony-0');
-
-    async function fetchCeremoniesByEventId(eventId, dropdown = ceremonyDropdown) {
-        if (!eventId || !dropdown) return;
-        const jwtToken = await fetchJwtToken();
-        if (!jwtToken) return;
-
-        dropdown.innerHTML = '';
-        const placeholderOption = document.createElement('option');
-        placeholderOption.textContent = 'Select';
-        placeholderOption.disabled = true;
-        placeholderOption.selected = true;
-        dropdown.appendChild(placeholderOption);
-
-        fetch(`${API_BASE_URL}/ceremonies/getCeremonyByEventId/${eventId}`, {
-                headers: {
-                    'Authorization': 'Bearer ' + jwtToken,
-                    'Accept': 'application/json',
-                    'X-Company-Id': sessionStorage.getItem("company_id") ?? ""
-                },
-            })
-
-            .then(response => response.json())
-            .then(data => {
-                dropdown.innerHTML = '';
-
-                if (!data || data.length === 0) {
-                    const option = document.createElement('option');
-                    option.textContent = 'No ceremonies available for this event';
-                    option.disabled = true;
-                    option.selected = true;
-                    dropdown.appendChild(option);
-                    return;
-                }
-                data.forEach(ceremony => {
-                    const option = document.createElement('option');
-                    option.value = ceremony.id;
-                    option.textContent = ceremony.name;
-
-                    if (selectedCeremonies.includes(String(ceremony.id)) || selectedCeremonies.includes(Number(ceremony.id))) {
-                        option.selected = true;
-                    }
-
-                    dropdown.appendChild(option);
-                });
-            })
-            .catch(error => {
-                console.error('Error fetching ceremonies:', error);
-            });
-    }
-
-
-
-    eventIdSelect.addEventListener('change', function() {
-        const selectedEventId = this.value;
-        fetchCeremoniesByEventId(selectedEventId, document.getElementById('ceremony-0'));
-        document.querySelectorAll('.ceremony-row select[name="ceremony_name[]"]').forEach((dropdown) => {
-            if (dropdown.id !== 'ceremony-0') {
-                fetchCeremoniesByEventId(selectedEventId, dropdown);
-            }
-        });
-    });
-
-
-    window.addEventListener('DOMContentLoaded', function() {
-        const selectedEventId = eventIdSelect.value;
-        if (selectedEventId) {
-            fetchCeremoniesByEventId(selectedEventId, document.getElementById('ceremony-0'));
-        }
-    });
-
-
-    async function getCeremonyOptionsHTML(eventId, selectedId = null) {
-        const jwtToken = await fetchJwtToken();
-        if (!jwtToken) return '';
-
-        try {
-            const response = await fetch(`${API_BASE_URL}/ceremonies/getCeremonyByEventId/${eventId}`, {
-                headers: {
-                    'Authorization': 'Bearer ' + jwtToken,
-                    'Accept': 'application/json',
-                    'X-Company-Id': sessionStorage.getItem("company_id") ?? ""
-                }
-            });
-
-            const data = await response.json();
-
-            return data.map(c => {
-                const selected = selectedId == c.id ? 'selected' : '';
-                return `<option value="${c.id}" ${selected}>${c.name}</option>`;
-            }).join('');
-        } catch (err) {
-            console.error('Error loading ceremonies:', err);
-            return '';
-        }
-    }
-</script>
 
 <script>
     const qId = @json($quotation['id'] ?? null);
 </script>
+
 <script>
     document.getElementById('quotationForm').addEventListener('submit', async function(e) {
         e.preventDefault();
 
         const form = e.target;
+        const formData = new FormData(form);
+
+        
+         // Use values from hidden inputs instead of file inputs or dynamic src checks
+        const preProHidden = document.getElementById('pre_pro_image_hidden').value;
+        const postProHidden = document.getElementById('post_pro_images_hidden').value;
+
+        if (preProHidden) {
+            formData.set('pre_pro_image', preProHidden);
+        }
+        if (postProHidden) {
+            formData.set('post_pro_images', postProHidden);
+        }
         const type = form.querySelector('input[name="quotation_type"]:checked').value;
+        
+        
         // First confirm with Swal
         const willSave = await Swal.fire({
             title: 'Are you sure?',
@@ -1910,7 +2333,6 @@
             document.querySelector('#servicesTableBody').innerHTML = '';
         }
 
-        const formData = new FormData(form);
         for (let [key, val] of formData.entries()) {
             console.log(`${key}:`, val);
         }
@@ -1957,8 +2379,31 @@
 
             const result = await response.json();
 
-            if (response.ok) {
+           if (response.ok) {
                 const qIdGenerated = formData.get('q_id');
+
+                // Update image previews based on server response
+                const baseUrl = '{{ $baseUrl }}';
+                if (result.data) {
+                    // Update pre-Quotation preview
+                    if (result.data.pre_pro_image) {
+                        const prePreviewImg = document.getElementById('preProductionPreview');
+                        const prePreviewLink = document.getElementById('preProductionPreviewLink');
+                        if (prePreviewImg && prePreviewLink) {
+                            initializePreview(prePreviewImg, prePreviewLink, result.data.pre_pro_image);
+                            console.log('Updated pre-production preview with:', result.data.pre_pro_image);
+                        }
+                    }
+                    // Update post-Quotation preview
+                    if (result.data.post_pro_images) {
+                        const postPreviewImg = document.getElementById('postProductionPreview');
+                        const postPreviewLink = document.getElementById('postProductionPreviewLink');
+                        if (postPreviewImg && postPreviewLink) {
+                            initializePreview(postPreviewImg, postPreviewLink, result.data.post_pro_images);
+                            console.log('Updated post-production preview with:', result.data.post_pro_images);
+                        }
+                    }
+                }
 
                 // Final success message after save
                 await Swal.fire({
@@ -1970,6 +2415,9 @@
 
                 if (!isEdit) {
                     form.reset();
+                    resetImagePreview('preProduction');
+                    resetImagePreview('postProduction');
+                    editorInstance.setEditorContents('', '');
                     window.location.href = "/api/quotation-report";
                 } else {
                     setTimeout(() => {
@@ -1989,7 +2437,6 @@
                     title: 'Validation Error!',
                     html: `<div style="text-align: left;"><strong class="d-block">Please fix the following issues:</strong>${errorHtml}</div>`,
                 });
-
             } else if (response.status === 401) {
                 const errorMsg = result.error || result.message || '';
                 if (errorMsg.toLowerCase().includes("token has expired")) {
@@ -2026,13 +2473,11 @@
 </script>
 
 
-
 <script>
     document.addEventListener("DOMContentLoaded", function() {
         const packageNameDropdown = document.getElementById("packageNameDropdown");
         const packageDetailsDiv = document.getElementById("packageDetails");
         const packageContent = document.getElementById("packageContent");
-        const allPackages = @json($allPackages);
 
         const fields = {
             album_type: document.getElementById("albumType"),
@@ -2043,12 +2488,35 @@
             post_production_remarks: document.getElementById("post_production_remarks"),
             cover_type: document.getElementById("coverType"),
             photo_print_size: document.getElementById("photo_print_size"),
+            pen_drive: document.getElementById("pen_drive"),
+            e_invitation_card: document.getElementById("e_invitation_card"),
+            reel: document.getElementById("reel"),
+            full_movie: document.getElementById("full_movie"),
+            teaser: document.getElementById("teaser"),
+            highlight: document.getElementById("highlight"),
         };
 
         packageNameDropdown.addEventListener("change", async function() {
             const selectedPackageName = this.value;
+
+            // If no package is selected, clear fields and hide details
+            if (!selectedPackageName) {
+                Object.values(fields).forEach(field => (field.value = ""));
+                packageDetailsDiv.style.display = "none";
+                packageContent.innerHTML = "";
+                resetEventNameSelect();
+                return;
+            }
+
             const jwtToken = await fetchJwtToken();
-            if (!jwtToken) return;
+            if (!jwtToken) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: 'Authentication token missing. Please log in again.',
+                });
+                return;
+            }
 
             try {
                 const response = await fetch(`${API_BASE_URL}/packages/get-package-details/${selectedPackageName}`, {
@@ -2064,23 +2532,43 @@
                 if (!data.success || !Array.isArray(data.package) || data.package.length === 0) {
                     packageContent.innerHTML = `<p>No package details found.</p>`;
                     packageDetailsDiv.style.display = 'block';
+                    Object.values(fields).forEach(field => (field.value = ""));
                     return;
                 }
 
                 const pkg = data.package[0];
-                packageDetailsDiv.style.display = 'block';
-                document.getElementById("charges").value = pkg.charges;
+                packageDetailsDiv.style.display = "block";
 
-                const htmlInput = `
-                <input type="hidden" name="package_name" id="selected_package_name" value="${pkg.package_name || ''}">
-                <input type="hidden" name="package_type" value="${pkg.package_type || ''}">
-            `;
+                // Update post-Quotation fields
+                fields.album_type.value = pkg.album_type?.id ? String(pkg.album_type.id) : "";
+                fields.media_print.value = pkg.media_print?.id ? String(pkg.media_print.id) : "";
+                fields.cover_type.value = pkg.cover_type?.id ? String(pkg.cover_type.id) : "";
+                fields.photo_print_size.value = pkg.photo_print_size?.id ? String(pkg.photo_print_size.id) : "";
+                fields.no_of_sheets.value = pkg.no_of_sheets || "";
+                fields.photo_print_no.value = pkg.photo_print_no || "";
+                fields.no_of_photos.value = pkg.no_of_photos || "";
+                fields.post_production_remarks.value = pkg.post_production_remarks || "";
+                fields.pen_drive.value = pkg.pen_drive || "";
+                fields.e_invitation_card.value = pkg.e_invitation_card || "";
+                fields.reel.value = pkg.reel || "";
+                fields.full_movie.value = pkg.full_movie || "";
+                fields.teaser.value = pkg.teaser || "";
+                fields.highlight.value = pkg.highlight || "";
 
-                // Fill fields
-                for (const key in fields) {
-                    fields[key].value = pkg[key] || "";
+                // Update charges if applicable
+                if (document.getElementById("charges")) {
+                    document.getElementById("charges").value = pkg.charges || "";
                 }
 
+                // Add hidden inputs for package name and type
+                document.getElementById("selected_package_name")?.remove();
+                document.getElementById("hidden_package_type")?.remove();
+                packageContent.insertAdjacentHTML("beforeend", `
+                <input type="hidden" name="package_name" id="selected_package_name" value="${pkg.package_name || ''}">
+                <input type="hidden" name="package_type" id="hidden_package_type" value="${pkg.package_type || ''}">
+            `);
+
+                // Handle Event or Ceremony type
                 if (pkg.package_type === "Event") {
                     document.querySelector('input[value="Event"]').checked = true;
                     toggleSections();
@@ -2088,46 +2576,35 @@
                     document.getElementById("ceremonyRadio").style.display = "none";
 
                     const eventSelect = document.getElementById("event_name");
-                    const selectedEvent = pkg.event_name;
-                    eventSelect.value = selectedEvent;
-
+                    eventSelect.value = pkg.event_name || "";
                     Array.from(eventSelect.options).forEach(option => {
-                        option.disabled = option.value !== selectedEvent;
+                        option.disabled = option.value !== pkg.event_name;
                     });
-
                     eventSelect.disabled = false;
 
                     const tbody = document.getElementById("servicesTableBody");
                     tbody.innerHTML = "";
-
-                    let lastCeremony = null; // track last ceremony
+                    let lastCeremony = null;
 
                     for (let index = 0; index < pkg.get_package_services.length; index++) {
                         const service = pkg.get_package_services[index];
                         const ceremonySelectId = `ceremony-${index}`;
-
                         const ceremonyOptions = await getCeremonyOptionsHTML(pkg.event_name, service.ceremony_name);
 
-                        // ✅ Only show ceremony dropdown if it's a new ceremony
-                        const ceremonyCell = (lastCeremony !== service.ceremony_name) ?
-                            `<select class="form-control input-design ceremonyDropdown" name="ceremony_name[]" id="${ceremonySelectId}">
-                ${ceremonyOptions}
-           </select>` :
-                            ""; // leave blank for duplicate ceremonies
+                        const ceremonyCell = lastCeremony !== service.ceremony_name ?
+                            `<select class="form-control input-design ceremonyDropdown" name="ceremony_name[]" id="${ceremonySelectId}">${ceremonyOptions}</select>` :
+                            `<input type="hidden" name="ceremony_name[]" value="${service.ceremony_name || ''}">`;
 
                         const row = `
-                        <tr class="ceremony-row">
-                            ${htmlInput}
-                            <td>
-                    ${ceremonyCell}
-                            </td>
+                        <tr class="ceremony-row" data-ceremony-id="${ceremonySelectId}">
+                            <td>${ceremonyCell}</td>
                             <td>
                                 <select class="form-control input-design" name="services[]">
                                     ${getServiceName(service.services)}
                                 </select>
                             </td>
                             <td>
-                                <input type="text" name="qty[]" class="form-control input-design" value="${service.qty !== undefined ? service.qty : 1}" placeholder="Enter Team Members">
+                                <input type="text" name="qty[]" class="form-control input-design validate-numeric" value="${service.qty || 1}" placeholder="Enter Team Members">
                             </td>
                             <td>
                                 <button type="button" class="btn btn-sm btn-outline-success add-service-btn">+</button>
@@ -2135,12 +2612,9 @@
                             </td>
                         </tr>
                     `;
-
                         tbody.insertAdjacentHTML("beforeend", row);
-                        lastCeremony = service.ceremony_name; // update tracker
-
+                        lastCeremony = service.ceremony_name;
                     }
-
                 } else if (pkg.package_type === "Ceremony") {
                     document.querySelector('input[value="Ceremony"]').checked = true;
                     toggleSections();
@@ -2149,35 +2623,30 @@
 
                     const tbody = document.getElementById("ceremonyTableBody");
                     tbody.innerHTML = "";
-
                     let grandTotal = 0;
                     let lastCeremony = null;
-                    pkg.get_package_services.forEach(service => {
-                        console.log(service.ceremony_name);
-                        const ceremonyCell = (lastCeremony !== service.ceremony_name) ?
-                            `<select class="form-control input-design" name="ceremony_name[]">
-                ${getCeremonyName(service.ceremony_name)}
-           </select>` :
-                            "";
 
+                    pkg.get_package_services.forEach(service => {
+                        const ceremonyCell = lastCeremony !== service.ceremony_name ?
+                            `<select class="form-control input-design" name="ceremony_name[]">${getCeremonyName(service.ceremony_name)}</select>` :
+                            `<input type="hidden" name="ceremony_name[]" value="${service.ceremony_name || ''}">`;
 
                         const row = `
                         <tr class="ceremony-row">
-                            ${htmlInput}
-                           <td>${ceremonyCell}</td>
+                            <td>${ceremonyCell}</td>
                             <td>
-                                <select class="form-control input-design" name="services[]">
+                                <select class="form-control input-design service-select" name="services[]">
                                     ${getServiceName(service.services)}
                                 </select>
                             </td>
                             <td>
-                                <input type="text" name="price[]" class="form-control input-design validate-numeric" value="${service.price || ''}" placeholder="Enter Price" >
+                                <input type="text" name="price[]" class="form-control input-design validate-numeric price-input" value="${service.price || ''}" placeholder="Enter Price">
                             </td>
                             <td>
-                                <input type="text" name="qty[]" class="form-control input-design validate-numeric" value="${service.qty || ''}" placeholder="Enter Quantity" >
+                                <input type="text" name="qty[]" class="form-control input-design validate-numeric qty-input" value="${service.qty || ''}" placeholder="Enter Team Members">
                             </td>
                             <td>
-                                <input type="text" name="total[]" class="form-control input-design validate-numeric" value="${service.total || ''}" placeholder="Enter Total">
+                                <input type="text" name="total[]" class="form-control input-design validate-numeric total-input" value="${service.total || ''}" placeholder="Enter Total">
                             </td>
                             <td>
                                 <button type="button" class="btn btn-sm btn-outline-success add-service-btn">+</button>
@@ -2193,10 +2662,17 @@
                     document.getElementById("grandTotal").value = grandTotal.toFixed(2);
                 }
 
+                // Trigger toggleSections to ensure correct visibility
+                toggleSections();
             } catch (error) {
                 console.error('Error fetching package:', error);
                 packageContent.innerHTML = `<p>Error fetching package details.</p>`;
                 packageDetailsDiv.style.display = 'block';
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: 'Failed to load package details. Please try again.',
+                });
             }
         });
 
@@ -2210,8 +2686,32 @@
         function getServiceName(selectedId = null) {
             return services.map(s => {
                 const selected = selectedId == s.id ? 'selected' : '';
-                return `<option value="${s.id}" ${selected}>${s.name}</option>`;
+                return `<option value="${s.id}" data-prices="${s.charges ?? ''}" ${selected}>${s.name}</option>`;
             }).join('');
+        }
+
+        // Ensure toggleSections is defined globally
+        function toggleSections() {
+            const selectedOption = document.getElementById("packageNameDropdown").selectedOptions[0];
+            const selectedType = selectedOption?.getAttribute("data-type") || "";
+
+            const isEvent = selectedType === "Event";
+            if (selectedType && selectedType.trim() !== "") {
+                document.getElementById("package").checked = true;
+            }
+
+            document.getElementById("eventRadio").style.display = isEvent ? "block" : "none";
+            document.getElementById("ceremonyRadio").style.display = isEvent ? "none" : "block";
+
+            document.querySelectorAll("#eventRadio input, #eventRadio select").forEach(el => {
+                el.disabled = !isEvent;
+                if (!isEvent) el.value = '';
+            });
+
+            document.querySelectorAll("#ceremonyRadio input, #ceremonyRadio select").forEach(el => {
+                el.disabled = isEvent;
+                if (isEvent) el.value = '';
+            });
         }
     });
 </script>
@@ -2247,64 +2747,134 @@
 </script>
 
 <script>
-    document.addEventListener("DOMContentLoaded", function() {
-        const typeDropdown = document.getElementById("packageTypeDropdown");
-        const nameDropdown = document.getElementById("packageNameDropdown");
+    // Cache for ceremony data by eventId
+    const ceremonyCache = new Map();
+    const eventIdSelect = document.getElementById('event_name');
+    const ceremonyDropdown = document.getElementById('ceremony-0');
+    let jwtToken = null;
 
-        const postProductionSection = document.getElementById("postProductionPrefer");
-        const packageDetailsWrapper = document.getElementById("packageDetails");
+    // Fetch JWT token once and cache it
+    async function fetchJwtToken() {
+        if (jwtToken) return jwtToken; // reuse cached token
+        try {
+            const tokenRes = await fetch('/get-token');
+            const tokenJson = await tokenRes.json();
 
-        const allPackages = @json($allPackages);
+            if (tokenJson.token) {
+                jwtToken = tokenJson.token; // cache it
+                return jwtToken;
+            } else {
+                throw new Error("Token not found");
+            }
+        } catch (err) {
+            handleSessionExpiry(); // make sure this function exists
+            return null;
+        }
+    }
 
-        const fields = {
-            album_type: document.getElementById("albumType"),
-            no_of_sheets: document.getElementById("no_of_sheets"),
-            photo_print_no: document.getElementById("photo_print_no"),
-            media_print: document.getElementById("mediaPrint"),
-            no_of_photos: document.getElementById("no_of_photos"),
-            post_production_remarks: document.getElementById("post_production_remarks"),
-            cover_type: document.getElementById("coverType"),
-            photo_print_size: document.getElementById("photo_print_size"),
+    // Fetch ceremonies and cache the result
+    async function fetchCeremoniesByEventId(eventId) {
+        if (!eventId) return [];
+        if (ceremonyCache.has(eventId)) {
+            return ceremonyCache.get(eventId);
         }
 
-        typeDropdown.addEventListener("change", function() {
-            const selectedType = this.value;
+        const token = await fetchJwtToken();
+        if (!token) return [];
 
-            nameDropdown.innerHTML = '<option value="" disabled selected>Select Package</option>';
+        try {
+            const response = await fetch(`${API_BASE_URL}/ceremonies/getCeremonyByEventId/${eventId}`, {
+                headers: {
+                    'Authorization': 'Bearer ' + token,
+                    'Accept': 'application/json',
+                    'X-Company-Id': sessionStorage.getItem("company_id") ?? ""
+                }
+            });
+            const data = await response.json();
+            ceremonyCache.set(eventId, data || []);
+            return data;
+        } catch (error) {
+            console.error('Error fetching ceremonies:', error);
+            return [];
+        }
+    }
 
-            if (selectedType) {
-                const filteredPackages = allPackages.filter(pkg => pkg.package_type === selectedType);
+    // Populate a single dropdown with ceremony options
+    function populateCeremonyDropdown(dropdown, ceremonies, selectedCeremonies = []) {
+        if (!dropdown) return;
 
-                filteredPackages.forEach(pkg => {
-                    const option = document.createElement("option");
-                    option.value = pkg.package_name;
-                    option.textContent = pkg.package_name;
-                    nameDropdown.appendChild(option);
-                });
+        const fragment = document.createDocumentFragment();
 
-                nameDropdown.disabled = false;
-            } else {
-                nameDropdown.disabled = true;
-            }
-        });
+        if (!ceremonies || ceremonies.length === 0) {
+            const option = document.createElement('option');
+            option.textContent = 'No ceremonies available for this event';
+            option.disabled = true;
+            option.selected = true;
+            fragment.appendChild(option);
+        } else {
+            ceremonies.forEach((ceremony, index) => {
+                const option = document.createElement('option');
+                option.value = ceremony.id;
+                option.textContent = ceremony.name;
 
-        nameDropdown.addEventListener("changes", function() {
-            const selectedPackage = allPackages.find(pkg => pkg.package_name === this.value);
-            if (selectedPackage) {
-                packageDetailsWrapper.style.display = "block";
+                // select if in selectedCeremonies OR if it's the first one
+                if (
+                    selectedCeremonies.includes(String(ceremony.id)) ||
+                    selectedCeremonies.includes(Number(ceremony.id)) ||
+                    (selectedCeremonies.length === 0 && index === 0)
+                ) {
+                    option.selected = true;
+                }
 
-                Object.keys(fields).forEach(key => {
-                    if (selectedPackage[field]) {
-                        fields[field].value = selectedPackage[field];
-                    } else {
-                        fields[field].value = "";
-                    }
-                });
-            }
-        });
+                fragment.appendChild(option);
+            });
+        }
 
+        dropdown.innerHTML = '';
+        dropdown.appendChild(fragment);
+    }
+
+    // Update all ceremony dropdowns
+    async function updateAllCeremonyDropdowns(eventId, selectedCeremonies = []) {
+        const ceremonies = await fetchCeremoniesByEventId(eventId);
+        const dropdowns = document.querySelectorAll('.ceremony-row select[name="ceremony_name[]"]');
+        dropdowns.forEach(dropdown =>
+            populateCeremonyDropdown(dropdown, ceremonies, selectedCeremonies)
+        );
+    }
+
+    // Event listener for event selection change
+    eventIdSelect.addEventListener('change', async function() {
+        const selectedEventId = this.value;
+        await updateAllCeremonyDropdowns(selectedEventId, selectedCeremonies);
     });
+
+    // Initialize on page load
+    window.addEventListener('DOMContentLoaded', async function() {
+        const selectedEventId = eventIdSelect.value;
+        if (selectedEventId) {
+            await updateAllCeremonyDropdowns(selectedEventId, selectedCeremonies);
+        }
+    });
+
+    // Optimized getCeremonyOptionsHTML for dynamic row addition
+    async function getCeremonyOptionsHTML(eventId, selectedId = null) {
+        const ceremonies = await fetchCeremoniesByEventId(eventId);
+        if (!ceremonies || ceremonies.length === 0) {
+            return '<option value="" disabled selected>No ceremonies available</option>';
+        }
+        return ceremonies
+            .map((c, index) => {
+                const selected =
+                    selectedId == c.id || (selectedId == null && index === 0) ?
+                    'selected' :
+                    '';
+                return `<option value="${c.id}" ${selected}>${c.name}</option>`;
+            })
+            .join('');
+    }
 </script>
+
 
 <script>
     function resetEventNameSelect() {
@@ -2373,6 +2943,90 @@
             }
         });
     });
+</script>
+
+
+
+
+
+<script>
+    //font family
+    function loadGoogleFont(fontName) {
+        const linkId = "google-font-" + fontName.replace(/\s+/g, '-');
+        if (!document.getElementById(linkId)) {
+            const link = document.createElement("link");
+            link.id = linkId;
+            link.rel = "stylesheet";
+            link.href = "https://fonts.googleapis.com/css2?family=" + fontName.replace(/\s+/g, '+') + ":wght@400;700&display=swap";
+            document.head.appendChild(link);
+        }
+    }
+
+    document.querySelectorAll('.font-family-select').forEach(select => {
+        select.addEventListener('change', function() {
+            const fontName = this.value;
+            loadGoogleFont(fontName);
+            document.execCommand("fontName", false, fontName);
+        });
+
+        Array.from(select.options).forEach(option => {
+            loadGoogleFont(option.value);
+        });
+    });
+</script>
+
+
+<script>
+    // Initialize preview for image or document
+    function initializePreview(previewImg, previewLink, initialSrc) {
+        if (!previewImg) {
+            previewImg = document.getElementById('preProductionPreview') ||
+                document.getElementById('postProductionPreview');
+        }
+
+        if (!previewLink) {
+            previewLink = document.getElementById('preProductionPreviewLink') ||
+                document.getElementById('postProductionPreviewLink');
+        }
+
+        if (!previewImg || !previewLink) {
+            console.warn('Preview elements not found, creating fallback');
+            // Create fallback elements or return early
+            return;
+        }
+
+
+        const type = previewImg.id.replace('Preview', '');
+
+        if (initialSrc && initialSrc !== '#' && initialSrc !== '') {
+            const isImage = /\.(jpg|jpeg|png|gif|webp)$/i.test(initialSrc);
+            const baseUrl = '{{ $baseUrl }}/storage/';
+
+            previewLink.href = baseUrl + initialSrc;
+
+            if (isImage) {
+                previewImg.src = baseUrl + initialSrc;
+                previewImg.classList.remove('d-none');
+                previewLink.classList.remove('d-none');
+                previewLink.innerHTML = `<img id="${type}Preview" src="${baseUrl + initialSrc}" class="img-thumbnail doc-preview" style="max-height: 40px;">`;
+            } else {
+                previewImg.classList.add('d-none');
+                previewLink.classList.remove('d-none');
+                previewLink.innerHTML = '<i class="fa fa-file-alt"></i> View Document';
+            }
+        } else {
+            // Reset to default state
+            if (previewImg) {
+                previewImg.src = '#';
+                previewImg.classList.add('d-none');
+            }
+            if (previewLink) {
+                previewLink.href = '#';
+                previewLink.classList.add('d-none');
+                previewLink.innerHTML = `<img id="${type}Preview" src="#" class="img-thumbnail d-none" width="40">`;
+            }
+        }
+    }
 </script>
 
 <!-- Footer Start -->

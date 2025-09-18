@@ -5,6 +5,71 @@
 
 <!-- Content Wrapper. Contains page content -->
 <style>
+    /* Responsive */
+    @media (max-width: 768px) {
+        .action-buttons {
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .action-buttons>* {
+            width: 200px;
+            max-width: 90%;
+        }
+    }
+
+    .action-buttons {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    /* Style 5: Floating Cards */
+    .card-btn {
+        padding: 9px 15px;
+        border: none;
+        border-radius: 12px;
+        background: white;
+        color: #374151;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 500;
+        min-width: 120px;
+        justify-content: center;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        border-left: 4px solid;
+    }
+
+    .card-btn:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+    }
+
+    .card-back {
+        border-left-color: #8b5cf6;
+    }
+
+    .card-print {
+        border-left-color: #ec4899;
+    }
+
+    .card-download {
+        border-left-color: #06b6d4;
+    }
+
+    .card-email {
+        border-left-color: #10b981;
+    }
+
+    .card-whatsapp {
+        border-left-color: #f59e0b;
+    }
+
     /* page[size="A4"] {
         width: 100%;
         height: auto;
@@ -272,14 +337,14 @@
             <div class="fw-bold fs-5">{{ strtoupper($invoicesFormat['studio']['company_name'] ?? '') }}</div>
             <div class="detail-item">
                 <i class="fas fa-map-marker-alt"></i>
-               <span>
+                <span>
                     {{ strtoupper($invoicesFormat['companyBillingAddress']['business_address'] ?? '') }},
                     {{ strtoupper($invoicesFormat['companyBillingAddress']['business_city'] ?? '') }},
                     {{ strtoupper($invoicesFormat['companyBillingAddress']['business_state'] ?? '') }},
                     {{ strtoupper($invoicesFormat['companyBillingAddress']['business_pincode'] ?? '') }}
                 </span>
             </div>
-             @if (($invoicesFormat['invoice_type'] ?? '') != 'Without GST')
+            @if (($invoicesFormat['invoice_type'] ?? '') != 'Without GST')
             <div class="detail-item">
                 <i class="fas fa-id-card"></i>
                 <span>GSTIN: {{ strtoupper($invoicesFormat['companyBillingAddress']['gst_no'] ?? '') }}</span>
@@ -398,7 +463,7 @@
     </div> -->
 
     <div class="amount-in-words">
-        
+
         @php
         if (!function_exists('convertToIndianCurrency')) {
         function convertToIndianCurrency($number)
@@ -462,14 +527,14 @@
                 @endphp
 
                 <p> <strong>Amount in words : </strong> {{ convertToIndianCurrency($invoicesFormat['total_amount']) ?? ''}}</p>
-               
+
                 {{-- <b>INR - Eleven Thousands
                                                 Eight Hundred
                                                 Only.
                                             </b> --}}
-           @if (!empty($invoicesFormat['remarks']))
-          <p><strong>Remarks :</strong> {{ $invoicesFormat['remarks'] ?? '' }}</p>
-        @endif
+                @if (!empty($invoicesFormat['remarks']))
+                <p><strong>Remarks :</strong> {{ $invoicesFormat['remarks'] ?? '' }}</p>
+                @endif
     </div>
 
     <div class="footer-section">
@@ -484,17 +549,23 @@
         </div>
     </div>
 
-    <div class="action-buttons no-print">
-        <button onclick="window.print()" class="btn btn-primary">
-            <i class="fas fa-print"></i> Print Invoice
+
+
+    <div class="action-buttons no-print pb-3">
+        <button onclick="window.history.back();" class="card-btn card-back">
+            <i class="fas fa-arrow-left"></i>Back
         </button>
-        <a href="#"><button class="btn btn-primary" id="emailbutton"><i
-                    class="fa fa-envelope fa-lg" aria-hidden="true"></i></button></a>
-        <a href="#"><button class="btn btn-success" id="whatsappbutton"><i
-                    class="fa fa-whatsapp fa-lg" aria-hidden="true"></i></button></a>
-        <button onclick="window.history.back()" class="btn btn-primary">
-            <i class="fas fa-arrow-left"></i> Back
+        <button onclick="window.print()" class="card-btn card-print">
+            <i class="fas fa-print"></i>Print
         </button>
+
+        <button class="card-btn card-email">
+            <i class="fas fa-envelope"></i>Email
+        </button>
+        <button onclick="shareWhatsApp()" class="card-btn card-whatsapp">
+            <i class="fab fa-whatsapp"></i>WhatsApp
+        </button>
+
     </div>
 </div>
 
@@ -502,17 +573,11 @@
 
 
 <script>
-    function printpage() {
-        //Get the print button and put it into a variable
-        var printButton = document.getElementById("printpagebutton");
-        var backbutton = document.getElementById("backbutton");
-        //Set the print button visibility to 'hidden' 
-        printButton.style.visibility = 'hidden';
-        backbutton.style.visibility = 'hidden';
-        //Print the page content
-        window.print()
-        printButton.style.visibility = 'visible';
-        backbutton.style.visibility = 'visible';
+    function shareWhatsApp() {
+        const text = encodeURIComponent(
+            "Check out our photo studio services quotation! Professional photography at competitive rates."
+        );
+        window.open(`https://wa.me/?text=${text}`, "_blank");
     }
 </script>
 <script>

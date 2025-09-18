@@ -1507,8 +1507,8 @@
                  console.log(data)
                  const tableBody = document.getElementById('remarksTableBody');
                  tableBody.innerHTML = '';
-                 
-                  if (Array.isArray(data) && data.length > 0) {
+
+                 if (Array.isArray(data) && data.length > 0) {
                      let displayEnqId = data[0].get_enquire_id?.enquiry_id ?
                          `${data[0].get_enquire_id.enquiry_id} ` :
                          data[0].enquiry_id;
@@ -2420,7 +2420,18 @@
              $(document).on("change", ".crew-count-select", function() {
                  const serviceId = $(this).data("service-id");
                  const container = $(`#crewInputs_${serviceId}`);
-                 container.empty();
+                 const newCount = parseInt($(this).val());
+                 const currentCount = container.find(".row.mb-2").length;
+
+                  if (newCount > currentCount) {
+                    for (let i = currentCount + 1; i <= newCount; i++) {
+                        container.append(generateCrewInputs(serviceId, i));
+                    }
+                    initializeAutocomplete(container, serviceId, jwtToken);
+                } else if (newCount < currentCount) {
+                    container.find(".row.mb-2:gt(" + (newCount - 1) + ")").remove();
+                }
+    
              });
 
              // Add crew inputs
@@ -2428,15 +2439,14 @@
                  const serviceId = $(this).data("service-id");
                  const crewCount = parseInt($(`.crew-count-select[data-service-id="${serviceId}"]`).val());
                  const container = $(`#crewInputs_${serviceId}`);
-                 container.empty();
+                  const currentCount = container.find(".row.mb-2").length;
 
-                 if (crewCount > 0) {
-                     for (let i = 1; i <= crewCount; i++) {
-                         container.append(generateCrewInputs(serviceId, i));
-                     }
-
-                     initializeAutocomplete(container, serviceId, jwtToken);
-                 }
+                    if (crewCount > currentCount) {
+                            for (let i = currentCount + 1; i <= crewCount; i++) {
+                                container.append(generateCrewInputs(serviceId, i));
+                            }
+                            initializeAutocomplete(container, serviceId, jwtToken);
+                        }
              });
 
              // Initialize autocomplete logic
@@ -2456,7 +2466,8 @@
                              url: API_BASE_URL + "/event-ceremonyData/check-crew-availability",
                              headers: {
                                  'Authorization': 'Bearer ' + token,
-                                 'Accept': 'application/json'
+                                 'Accept': 'application/json',
+                                 'X-Company-Id': sessionStorage.getItem("company_id") ?? ""
                              },
                              type: "POST",
                              data: {
@@ -2471,17 +2482,19 @@
                                  hiddenInput.val(crew.id);
 
                                  if (response.available) {
-                                     $input.removeClass("is-invalid").addClass("input-warning");
-                                     errorDiv.removeClass("text-warning").text("");
+                                     // Crew is available: clear error
+                                     $input.removeClass("is-invalid").addClass("is-valid");
+                                     errorDiv.removeClass("text-danger").text("");
                                  } else {
-                                     $input.removeClass("is-invalid").addClass("input-warning");
+                                     // Crew is already assigned: show error in red text
+                                     $input.removeClass("is-valid").addClass("is-invalid");
 
-                                     if (response.ceremony_name !== 'N/A' && response.ceremony_no !== 'N/A') {
-                                         errorDiv.addClass("text-warning")
-                                             .removeClass("text-danger")
-                                             .text(`This crew is already assigned to (Ceremony No: ${response.ceremony_no}).`);
+                                     if (response.ceremony_name && response.ceremony_no) {
+                                         errorDiv.addClass("text-danger").text(
+                                             `This crew is already assigned to (Ceremony No: ${response.ceremony_no}).`
+                                         );
                                      } else {
-                                         errorDiv.removeClass("text-warning text-danger").text('');
+                                         errorDiv.addClass("text-danger").text("This crew is already assigned to another ceremony.");
                                      }
                                  }
                              },
@@ -2490,6 +2503,7 @@
                              }
                          });
                      }
+
 
                      $input.autocomplete({
                          source: window.crewsData.map(crew => ({

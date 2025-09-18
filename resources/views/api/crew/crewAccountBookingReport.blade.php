@@ -92,9 +92,9 @@
     </a>
     @endif
 
-    <a href="{{ route('api.crew.crewAccountBookingReport', $crewAccount['id']) }}">
+    
         <button class="btn btn-custom-tab {{ $currentRoute == 'api.crew.crewAccountBookingReport' ? 'active' : '' }}">Feedback</button>
-    </a>
+    
 </div>
 <div class="content">
     <div class="card">
@@ -1073,7 +1073,7 @@
                 const rows = table.querySelectorAll("tbody tr");
 
                 headers.forEach((header, index) => {
-                    if (index === 0) return; // Skip Action column
+                    // if (index === 0) return; // Skip Action column
 
                     const filterIcon = header.querySelector(".filter-icon");
                     if (!filterIcon) return;

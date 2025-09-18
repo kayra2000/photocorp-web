@@ -19,7 +19,7 @@
             <div class="col-md-12">
                 <ul class="breadcrumb mb-3">
                     <li class="breadcrumb-item"><a href="{{ route('api.dashboard') }}">Home</a></li>
-                    
+
                     <li class="breadcrumb-item" aria-current="page">Invoices Creation</li>
                 </ul>
             </div>
@@ -79,6 +79,38 @@
                         <thead class="thead-red">
                             <tr id="headerRow">
                                 <th scope="col">Action</th>
+
+                                <th>
+                                    <div class="filter-container">
+                                        <div class="filter-header">
+                                            <span>Event Id</span>
+                                            <i
+                                                class="fas fa-filter filter-icon"
+                                                data-column="event-id"></i>
+                                        </div>
+                                        
+
+                                        <div class="filter-dropdown" id="filter-event-id">
+                                            <div class="filter-header">Filter Event Id</div>
+                                            <div class="filter-options" id="options-event-id"></div>
+                                            <div class="filter-actions">
+                                                <button
+                                                    class="btn btn-primary btn-sm apply-filter"
+                                                    data-column="event-id">
+                                                    Apply
+                                                </button>
+                                                <button
+                                                    class="btn btn-secondary btn-sm clear-filter"
+                                                    data-column="event-id">
+                                                    Clear
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </th>
+
+
+
                                 <th>
                                     <div class="filter-container">
                                         <div class="filter-header">
@@ -87,6 +119,7 @@
                                                 class="fas fa-filter filter-icon"
                                                 data-column="eventName-id"></i>
                                         </div>
+                                        
 
                                         <div class="filter-dropdown" id="filter-eventName-id">
                                             <div class="filter-header">Filter Event Name</div>
@@ -361,6 +394,7 @@
                                     </a>
 
                                 </td>
+                                <td>{{$row['event_id'] ?? '—'}}</td>
                                 <td>{{$row['event_name']['name'] ?? '—'}}</td>
                                 <td>{{$row['event_for'] ?? '—'}}</td>
                                 <td>{{$row['customer']['customer_id'] ?? '—'}}</td>
@@ -394,6 +428,7 @@
             this.sortableInstance = null;
             this.filterTypes = {
                 "eventName-id": "checkbox",
+                "event-id": "search",
                 "eventFor-id": "search",
                 "cust-id": "search",
                 "custname-id": "search",
@@ -428,6 +463,7 @@
 
             // Generate checkboxes for each column
             Array.from(headerRow.children).forEach((th, index) => {
+                if (index === 0) return; // Skip Action column
                 const label = document.createElement("label");
                 const columnText = this.getCleanColumnText(th);
                 label.innerHTML = `<input type="checkbox" class="col-toggle" data-col="${index}" checked> ${columnText}`;
@@ -668,8 +704,10 @@
             // Get visible headers
             const headerCells = [];
             Array.from(headerRow.children).forEach((th, index) => {
-                if (!th.classList.contains('hidden')) {
-                    headerCells.push(this.getCleanColumnText(th));
+                if (index === 0) return; // Skip Action column
+                const columnText = this.getCleanColumnText(th);
+                if (!th.classList.contains('hidden') && columnText.trim() !== '') {
+                    headerCells.push(columnText);
                 }
             });
             rows.push(headerCells);
@@ -678,6 +716,7 @@
             dataRows.forEach(row => {
                 const rowCells = [];
                 Array.from(row.children).forEach((td, index) => {
+                    if (index === 0) return; // Skip Action column
                     if (!td.classList.contains('hidden')) {
                         rowCells.push(td.textContent.trim());
                     }

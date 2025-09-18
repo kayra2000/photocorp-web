@@ -214,7 +214,7 @@
                 <div class="row mb-3 card-header">
                   <label class="col-md-2 col-form-label font-weight-bold">User Registration</label>
                   <div class="col-md-10 d-flex flex-wrap">
-                    <div class="form-check me-3 mt-2">
+                    <!-- <div class="form-check me-3 mt-2">
                       <input class="form-check-input" type="checkbox" name="user_access[]" value="13" {{ in_array('13', $menuIds) ? 'checked' : '' }}>
                       <label class="form-check-label" for="user_view">Register</label>
                     </div>
@@ -229,7 +229,7 @@
                     <div class="form-check me-3 mt-2">
                       <input class="form-check-input" type="checkbox" name="user_access[]" value="13.3" {{ in_array('13.3', $menuIds) ? 'checked' : '' }}>
                       <label class="form-check-label" for="user_add">Studio Report</label>
-                    </div>
+                    </div> -->
                     <div class="form-check me-3 mt-2">
                       <input class="form-check-input" type="checkbox" name="user_access[]" value="13.4" {{ in_array('13.4', $menuIds) ? 'checked' : '' }}>
                       <label class="form-check-label" for="user_view">Employee</label>

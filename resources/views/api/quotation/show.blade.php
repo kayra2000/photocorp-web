@@ -18,7 +18,7 @@
       <div class="col-md-12 col-sm-12 col-lg-12">
         <ul class="breadcrumb mb-3">
           <li class="breadcrumb-item"><a href="{{ route('api.dashboard') }}">Home</a></li>
-          
+
           <li class="breadcrumb-item" aria-current="page">Reports</li>
           <li class="breadcrumb-item" aria-current="page">Quotation Report</li>
         </ul>
@@ -81,18 +81,18 @@
             <thead class="thead-red">
               <tr id="headerRow">
                 <th>Action</th>
-                
-                 <th scope="col" draggable="true">
+
+                <th scope="col" draggable="true">
                   <div class="filter-container">
                     <div class="filter-header">
                       <span>Quotation Id </span>
                       <i class="fas fa-filter filter-icon" data-column="quotation-id"></i>
                     </div>
-                    
+
                     <div class="filter-dropdown" id="filter-quotation-id">
                       <div class="filter-header">Filter Quotation Id</div>
                       <div class="filter-options" id="options-quotation-id"></div>
-                      
+
                       <div class="filter-actions">
                         <button class="btn btn-primary btn-sm apply-filter" data-column="quotation-id">Apply</button>
                         <button class="btn btn-secondary btn-sm clear-filter" data-column="quotation-id">Clear</button>
@@ -100,17 +100,17 @@
                     </div>
                   </div>
                 </th>
-                  <th scope="col" draggable="true">
+                <th scope="col" draggable="true">
                   <div class="filter-container">
                     <div class="filter-header">
                       <span>Quotation Date </span>
                       <i class="fas fa-filter filter-icon" data-column="quotation-date"></i>
                     </div>
-                    
+
                     <div class="filter-dropdown" id="filter-quotation-date">
                       <div class="filter-header">Filter Quotation Date</div>
                       <div class="filter-options" id="options-quotation-date"></div>
-                      
+
                       <div class="filter-actions">
                         <button class="btn btn-primary btn-sm apply-filter" data-column="quotation-date">Apply</button>
                         <button class="btn btn-secondary btn-sm clear-filter" data-column="quotation-date">Clear</button>
@@ -118,18 +118,18 @@
                     </div>
                   </div>
                 </th>
-                
-                  <th scope="col" draggable="true">
+
+                <th scope="col" draggable="true">
                   <div class="filter-container">
                     <div class="filter-header">
-                      <span>Quotation Valid Date </span>
+                      <span>Quotation Valid Upto </span>
                       <i class="fas fa-filter filter-icon" data-column="quotation-valid-date"></i>
                     </div>
-                    
+
                     <div class="filter-dropdown" id="filter-quotation-valid-date">
-                      <div class="filter-header">Filter Quotation Valid Date</div>
+                      <div class="filter-header">Filter Quotation Valid Upto</div>
                       <div class="filter-options" id="options-quotation-valid-date"></div>
-                      
+
                       <div class="filter-actions">
                         <button class="btn btn-primary btn-sm apply-filter" data-column="quotation-valid-date">Apply</button>
                         <button class="btn btn-secondary btn-sm clear-filter" data-column="quotation-valid-date">Clear</button>
@@ -137,18 +137,20 @@
                     </div>
                   </div>
                 </th>
-                
+
+
+
                 <th scope="col" draggable="true">
                   <div class="filter-container">
                     <div class="filter-header">
                       <span>Customer Name</span>
                       <i class="fas fa-filter filter-icon" data-column="quotcustomer-id"></i>
                     </div>
-                    
+
                     <div class="filter-dropdown" id="filter-quotcustomer-id">
                       <div class="filter-header">Filter Customer Name</div>
                       <div class="filter-options" id="options-quotcustomer-id"></div>
-                      
+
                       <div class="filter-actions">
                         <button class="btn btn-primary btn-sm apply-filter" data-column="quotcustomer-id">Apply</button>
                         <button class="btn btn-secondary btn-sm clear-filter" data-column="quotcustomer-id">Clear</button>
@@ -156,6 +158,9 @@
                     </div>
                   </div>
                 </th>
+
+
+
                 <th scope="col" draggable="true">
                   <div class="filter-container">
                     <div class="filter-header">
@@ -172,6 +177,72 @@
                     </div>
                   </div>
                 </th>
+
+
+                <th>
+                  <div class="filter-container">
+                    <div class="filter-header">
+                      <span> Function Start Date
+                      </span>
+                      <i
+                        class="fas fa-filter filter-icon"
+                        data-column="function-start-date"></i>
+                    </div>
+                    <div class="filter-dropdown" id="filter-function-start-date">
+                      <div class="filter-header">Filter Function Start Date
+                      </div>
+                      <div
+                        class="filter-options"
+                        id="options-function-start-date"></div>
+                      <div class="filter-actions">
+                        <button
+                          class="btn btn-primary btn-sm apply-filter"
+                          data-column="function-start-date">
+                          Apply
+                        </button>
+                        <button
+                          class="btn btn-secondary btn-sm clear-filter"
+                          data-column="function-start-date">
+                          Clear
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </th>
+
+
+                <th>
+                  <div class="filter-container">
+                    <div class="filter-header">
+                      <span> Function End Date
+                      </span>
+                      <i
+                        class="fas fa-filter filter-icon"
+                        data-column="function-end-date"></i>
+                    </div>
+                    <div class="filter-dropdown" id="filter-function-end-date">
+                      <div class="filter-header">Filter Function End Date
+                      </div>
+                      <div
+                        class="filter-options"
+                        id="options-function-end-date"></div>
+                      <div class="filter-actions">
+                        <button
+                          class="btn btn-primary btn-sm apply-filter"
+                          data-column="function-end-date">
+                          Apply
+                        </button>
+                        <button
+                          class="btn btn-secondary btn-sm clear-filter"
+                          data-column="function-end-date">
+                          Clear
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </th>
+
+
                 <th scope="col" draggable="true">
                   <div class="filter-container">
                     <div class="filter-header">
@@ -261,6 +332,11 @@
               <tr>
                 <td>
                   <a href="#" class="view-option" data-id="{{ $quotation['id'] ?? '' }}"><i class="fas fa-print text-primary"></i></a>
+                   @if(empty($quotation['enquiry_id']))
+                  <a href="#" class="edit-option" data-id="{{ $quotation['id'] ?? '' }}" data-url="{{ route('api.quotation.edit', ['id' => $quotation['id']]) }}"><i class="fa fa-edit text-warning"></i></a>
+                  @endif
+
+
                   <!-- <i class="fa-solid fa-ellipsis-vertical actionButton"></i>
                     <div class="actionMenu" style="display: none;">
                       <ul class="m-0 p-2">
@@ -279,6 +355,8 @@
                 </td>
                 <td>{{ $quotation['customer_name'] ?? '—' }}</td>
                 <td>{{ $quotation['customer_phone'] ?? '—' }}</td>
+                <td>{{ $quotation['function_start_date'] ?? '—' }}</td>
+                <td>{{ $quotation['function_end_date'] ?? '—' }}</td>
                 <td>{{ $quotation['customer_email'] ?? '—' }}</td>
                 <td>{{ $quotation['quotation_type'] ?? '—' }}</td>
                 <td>{{ $quotation['package_name'] ?? '—' }}</td>
@@ -301,49 +379,6 @@
 
         <!-- Modal for Filter -->
 
-
-
-        <!-- Bootstrap Modal -->
-        <div class="modal fade" id="remarksModal" tabindex="-1"
-          aria-labelledby="remarksModalLabel" aria-hidden="true">
-          <div class="modal-dialog">
-            <div class="modal-content">
-              <div class="modal-header pt-0">
-                <h5 class="modal-title" id="remarksModalLabel">Enquiry ID :- <span
-                    id="queryId">-</span></h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"
-                  aria-label="Close"></button>
-              </div>
-              <div class="modal-body">
-                <table class="table table-striped table-hover responsive">
-                  <thead>
-                    <tr>
-                      <th scope="col">Created On</th>
-                      <th scope="col">Created By</th>
-                      <th scope="col">Remarks</th>
-
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-
-                      <td>Wedding Shoot</td>
-                      <td>Nik</td>
-                      <td>call Back</td>
-
-
-                    </tr>
-
-
-                  </tbody>
-                </table>
-                <button type="reset" class="btn btn-secondary float-end"
-                  data-bs-dismiss="modal">Close</button>
-
-              </div>
-            </div>
-          </div>
-        </div>
 
 
       </div>
@@ -379,12 +414,14 @@
       this.columnData = {};
       this.sortableInstance = null;
       this.filterTypes = {
-         "quotation-id" : "search",
-         "quotation-date" : "search",
-         "quotation-valid-date" : "search",
+        "quotation-id": "search",
+        "quotation-date": "search",
+        "quotation-valid-date": "search",
         "quotcustomer-id": "search",
         "name-id": "search",
         "quotphone-id": "search",
+        "function-start-date": "date-range",
+        "function-end-date": "date-range",
         "quotemail-id": "checkbox",
         "quotetype-id": "checkbox",
         "quopackage-id": "checkbox",
@@ -414,12 +451,12 @@
 
       // Generate checkboxes for each column
       Array.from(headerRow.children).forEach((th, index) => {
+       if (index === 0) return;// Skip Action column
         const label = document.createElement("label");
         const columnText = this.getCleanColumnText(th);
         label.innerHTML = `<input type="checkbox" class="col-toggle" data-col="${index}" checked> ${columnText}`;
         dropdown.appendChild(label);
       });
-
       // Handle column hide/show toggles
       document.querySelectorAll(".col-toggle").forEach(toggle => {
         toggle.addEventListener("change", () => {
@@ -653,10 +690,12 @@
       const dataRows = table.querySelectorAll('tbody tr:not(.filtered-out)');
 
       // Get visible headers
-      const headerCells = [];
+       const headerCells = [];
       Array.from(headerRow.children).forEach((th, index) => {
-        if (!th.classList.contains('hidden')) {
-          headerCells.push(this.getCleanColumnText(th));
+        if (index === 0) return; // Skip Action column
+        const columnText = this.getCleanColumnText(th);
+        if (!th.classList.contains('hidden') && columnText.trim() !== '') {
+          headerCells.push(columnText);
         }
       });
       rows.push(headerCells);
@@ -665,6 +704,7 @@
       dataRows.forEach(row => {
         const rowCells = [];
         Array.from(row.children).forEach((td, index) => {
+          if (index === 0) return; // Skip Action column
           if (!td.classList.contains('hidden')) {
             rowCells.push(td.textContent.trim());
           }

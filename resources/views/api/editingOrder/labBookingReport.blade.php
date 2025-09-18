@@ -14,7 +14,7 @@
             <div class="col-md-12 col-sm-12 col-lg-12">
                 <ul class="breadcrumb my-2">
                     <li class="breadcrumb-item"><a href="{{ route('api.dashboard') }}">Home</a></li>
-                    
+
                     <li class="breadcrumb-item" aria-current="page">Editing</li>
                     <li class="breadcrumb-item" aria-current="page">Lab Booking Payment Report</li>
                 </ul>
@@ -364,7 +364,7 @@
                                         </div>
                                     </div>
                                 </th>
-                                
+
                                 <th scope="col" draggable="true">
                                     <div class="filter-container">
                                         <div class="filter-header">
@@ -429,7 +429,7 @@
                                         </div>
                                     </div>
                                 </th>
-                                 <th scope="col" draggable="true">
+                                <th scope="col" draggable="true">
                                     <div class="filter-container">
                                         <div class="filter-header">
                                             <span>Retention(In Days)</span>
@@ -669,6 +669,7 @@
 
             // Generate checkboxes for each column
             Array.from(headerRow.children).forEach((th, index) => {
+                if (index === 0) return; // Skip Action column
                 const label = document.createElement("label");
                 const columnText = this.getCleanColumnText(th);
                 label.innerHTML = `<input type="checkbox" class="col-toggle" data-col="${index}" checked> ${columnText}`;
@@ -909,8 +910,10 @@
             // Get visible headers
             const headerCells = [];
             Array.from(headerRow.children).forEach((th, index) => {
-                if (!th.classList.contains('hidden')) {
-                    headerCells.push(this.getCleanColumnText(th));
+                if (index === 0) return; // Skip Action column
+                const columnText = this.getCleanColumnText(th);
+                if (!th.classList.contains('hidden') && columnText.trim() !== '') {
+                    headerCells.push(columnText);
                 }
             });
             rows.push(headerCells);
@@ -919,12 +922,14 @@
             dataRows.forEach(row => {
                 const rowCells = [];
                 Array.from(row.children).forEach((td, index) => {
+                    if (index === 0) return; // Skip Action column
                     if (!td.classList.contains('hidden')) {
                         rowCells.push(td.textContent.trim());
                     }
                 });
                 rows.push(rowCells);
             });
+
 
             return rows;
         }

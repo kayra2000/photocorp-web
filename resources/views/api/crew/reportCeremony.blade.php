@@ -71,18 +71,19 @@
                     <table class="table table-hover customPersistTable fixed-header-table" id="crewCeremonyTable">
                         <thead class="thead-red">
                             <tr id="headerRow">
+                               
                                 <th scope="col" draggable="true">
                                     <div class="filter-container">
                                         <div class="filter-header">
                                             <span>Ceremony Start Date</span>
-                                            <i class="fas fa-filter filter-icon" data-column="date-id"></i>
+                                            <i class="fas fa-filter filter-icon" data-column="cerdate-id"></i>
                                         </div>
-                                        <div class="filter-dropdown" id="filter-date-id">
+                                        <div class="filter-dropdown" id="filter-cerdate-id">
                                             <div class="filter-header">Filter Ceremony Start Time</div>
-                                            <div class="filter-options" id="options-date-id"></div>
+                                            <div class="filter-options" id="options-cerdate-id"></div>
                                             <div class="filter-actions">
-                                                <button class="btn btn-primary btn-sm apply-filter" data-column="date-id">Apply</button>
-                                                <button class="btn btn-secondary btn-sm clear-filter" data-column="date-id">Clear</button>
+                                                <button class="btn btn-primary btn-sm apply-filter" data-column="cerdate-id">Apply</button>
+                                                <button class="btn btn-secondary btn-sm clear-filter" data-column="cerdate-id">Clear</button>
                                             </div>
                                         </div>
                                     </div>
@@ -280,7 +281,7 @@
                                 <td>{{ $ceremony_detail['customer_phone'] ?? '—' }}</td>
                                 <td>{{ $ceremony_detail['event_for'] ?? '—' }}</td>
                                 <td>{{ $ceremony_detail['booking_for_name'] ?? '—' }}</td>
-                                <td>{{ $ceremony_detail['crew_skill'] ?? '—' }}</td>
+                                <td>{{ $ceremony_detail['crew_name'] ?? '—' }}</td>
                                 <td>{{ $ceremony_detail['booking_for_name'] ?? '—' }}</td>
 
                             </tr>
@@ -301,7 +302,7 @@
             this.columnData = {};
             this.sortableInstance = null;
             this.filterTypes = {
-                "date-id": "search",
+                "cerdate-id": "search",
                 "cerStarttime-id": "search",
                 "cerName-id": "checkbox",
                 "cerEvent-id": "search",
@@ -614,7 +615,7 @@
             const rows = table.querySelectorAll("tbody tr");
 
             headers.forEach((header, index) => {
-                if (index === 0) return; // Skip Action column
+                // if (index === 0) return; // Skip Action column
 
                 const filterIcon = header.querySelector(".filter-icon");
                 if (!filterIcon) return;
@@ -635,40 +636,42 @@
         }
 
         populateFilterOptions() {
-            Object.keys(this.columnData).forEach((columnId) => {
-                const optionsContainer = document.getElementById(`options-${columnId}`);
-                if (!optionsContainer) return;
+    Object.keys(this.columnData).forEach((columnId) => {
+        const optionsContainer = document.getElementById(`options-${columnId}`);
+        if (!optionsContainer) return;
 
-                optionsContainer.innerHTML = "";
-                const filterType = this.filterTypes[columnId] || "checkbox";
+        optionsContainer.innerHTML = "";
+        const filterType = this.filterTypes[columnId] || "checkbox";
 
-                if (filterType === "search") {
-                    optionsContainer.innerHTML = `
-                            <div class="search-filter">
-                                <input type="text" class="form-control search-input" 
-                                       placeholder="Search..." 
-                                       data-column="${columnId}">
-                            </div>
-                        `;
-
-                    // Add search input event listener (but don't auto-apply)
-                    const searchInput = optionsContainer.querySelector('.search-input');
-                    // Remove auto-search - now only applies when Apply button is clicked
-
-                } else {
-                    // Checkbox filter
-                    this.columnData[columnId].forEach((value) => {
-                        const option = document.createElement("div");
-                        option.className = "filter-option";
-                        option.innerHTML = `
-                                <input type="checkbox" value="${value}" id="${columnId}-${value}">
-                                <label for="${columnId}-${value}">${value}</label>
-                            `;
-                        optionsContainer.appendChild(option);
-                    });
-                }
-            });
+        if (filterType === "search") {
+            optionsContainer.innerHTML = `
+                <div class="search-filter">
+                    <input type="text" class="form-control search-input" 
+                           placeholder="Search..." 
+                           data-column="${columnId}">
+                </div>
+            `;
+        } else {
+            if (this.columnData[columnId].length === 0) {
+                const option = document.createElement("div");
+                option.className = "filter-option text-muted";
+                option.innerHTML = "No options available";
+                optionsContainer.appendChild(option);
+            } else {
+                this.columnData[columnId].forEach((value) => {
+                    const option = document.createElement("div");
+                    option.className = "filter-option";
+                    option.innerHTML = `
+                        <input type="checkbox" value="${value}" id="${columnId}-${value}">
+                        <label for="${columnId}-${value}">${value}</label>
+                    `;
+                    optionsContainer.appendChild(option);
+                });
+            }
         }
+    });
+}
+
 
         toggleFilterDropdown(columnId) {
             const dropdown = document.getElementById(`filter-${columnId}`);

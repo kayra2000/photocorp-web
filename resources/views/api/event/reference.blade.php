@@ -8,6 +8,33 @@
     }
 </style>
 
+<style>
+  /* Apply styles only to this specific table */
+  .quotation-ceremony-table th, .quotation-ceremony-table td {
+    vertical-align: top;
+  }
+
+  /* Prevent wrapping for Ceremony Name column */
+  .quotation-ceremony-table td:nth-child(1),
+  .quotation-ceremony-table th:nth-child(1) {
+    white-space: nowrap;
+  }
+
+  /* Allow wrapping only in Services (with Qty) column */
+  .quotation-ceremony-table td:nth-child(2),
+  .quotation-ceremony-table th:nth-child(2) {
+    word-break: break-word;
+    overflow-wrap: break-word;
+    white-space: normal;
+  }
+
+  /* Optional: prevent horizontal scroll in the modal */
+  #quotationDetailsModal .table-responsive {
+    overflow-x: hidden;
+  }
+</style>
+
+
 <!-- [ breadcrumb ] start -->
 <div class="page-header">
     <div class="page-block">
@@ -15,7 +42,7 @@
             <div class="col-md-12 col-lg-12  col-sm-12">
                 <ul class="breadcrumb mb-3">
                     <li class="breadcrumb-item"><a href="{{ route('api.dashboard') }}">Home</a></li>
-                    
+
                     <li class="breadcrumb-item" aria-current="page">Event Booking</li>
                     <li class="breadcrumb-item" aria-current="page">{{$breadcrumbEventTitle}}</li>
 
@@ -67,37 +94,39 @@
 
 
                                 <div class="modal fade" id="enquiryDetailsModal" tabindex="-1" aria-hidden="true">
-                                    <div class="modal-dialog modal-sm modal-dialog-centered">
+                                    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
                                         <div class="modal-content p-3">
                                             <div class="modal-header">
                                                 <h5 class="modal-title">Enquiry Ceremony Details</h5>
                                                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                                             </div>
                                             <div class="modal-body">
-                                                <div class="row">
-                                                    <!-- Ceremonies Table -->
-                                                    <div class="col-md-12">
-                                                        <h6>Ceremonies</h6>
-                                                        <table class="table table-bordered">
-                                                            <thead>
-                                                                <tr>
-                                                                    <th>Name</th>
-                                                                </tr>
-                                                            </thead>
-                                                            <tbody id="ceremonyTableBody" style="font-size: 14px;">
-                                                                @if (!empty($enquiry['getEnquiryCeremony']))
-                                                                @foreach ($enquiry['getEnquiryCeremony'] as $ceremony)
-                                                                <tr>
-                                                                    <td>{{ $ceremony['ceremony']['name'] ?? '—' }}</td>
-                                                                </tr>
-                                                                @endforeach
-                                                                @else
-                                                                <tr>
-                                                                    <td colspan="2" class="text-center text-muted">No ceremony data available.</td>
-                                                                </tr>
-                                                                @endif
-                                                            </tbody>
-                                                        </table>
+                                                <div class="table-responsive">
+                                                    <div class="row">
+                                                        <!-- Ceremonies Table -->
+                                                        <div class="col-md-12">
+                                                            <h6>Ceremonies</h6>
+                                                            <table class="table table-bordered">
+                                                                <thead>
+                                                                    <tr>
+                                                                        <th>Name</th>
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody id="ceremonyTableBody" style="font-size: 14px;">
+                                                                    @if (!empty($enquiry['getEnquiryCeremony']))
+                                                                    @foreach ($enquiry['getEnquiryCeremony'] as $ceremony)
+                                                                    <tr>
+                                                                        <td>{{ $ceremony['ceremony']['name'] ?? '—' }}</td>
+                                                                    </tr>
+                                                                    @endforeach
+                                                                    @else
+                                                                    <tr>
+                                                                        <td colspan="2" class="text-center text-muted">No ceremony data available.</td>
+                                                                    </tr>
+                                                                    @endif
+                                                                </tbody>
+                                                            </table>
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </div>
@@ -118,55 +147,57 @@
                                 </a>
 
                                 <div class="modal fade" id="quotationDetailsModal" tabindex="-1" aria-hidden="true">
-                                    <div class="modal-dialog modal-xl modal-dialog-centered">
+                                    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
                                         <div class="modal-content p-3">
                                             <div class="modal-header">
                                                 <h5 class="modal-title">Quotation Ceremony Details</h5>
                                                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                                             </div>
                                             <div class="modal-body">
-                                                <div class="row">
-                                                    @php
-                                                    $groupedCeremonies = [];
+                                                <div class="table-responsive">
+                                                    <div class="row">
+                                                        @php
+                                                        $groupedCeremonies = [];
 
-                                                    foreach ($quotations['getQuotationCeremony'] ?? [] as $item) {
-                                                    $ceremonyName = $item['ceremony']['name'] ?? 'Unknown Ceremony';
-                                                    $serviceName = $item['servicesData']['name'] ?? 'Unnamed Service';
-                                                    $qty = $item['qty'] ?? 1;
+                                                        foreach ($quotations['getQuotationCeremony'] ?? [] as $item) {
+                                                        $ceremonyName = $item['ceremony']['name'] ?? 'Unknown Ceremony';
+                                                        $serviceName = $item['servicesData']['name'] ?? 'Unnamed Service';
+                                                        $qty = $item['qty'] ?? 1;
 
-                                                    if (!isset($groupedCeremonies[$ceremonyName])) {
-                                                    $groupedCeremonies[$ceremonyName] = [];
-                                                    }
+                                                        if (!isset($groupedCeremonies[$ceremonyName])) {
+                                                        $groupedCeremonies[$ceremonyName] = [];
+                                                        }
 
-                                                    $groupedCeremonies[$ceremonyName][] = "{$serviceName} ({$qty})";
-                                                    }
-                                                    @endphp
+                                                        $groupedCeremonies[$ceremonyName][] = "{$serviceName} ({$qty})";
+                                                        }
+                                                        @endphp
 
 
-                                                    <!-- Ceremonies Table -->
-                                                    <div class="col-md-12">
-                                                        <h6>Ceremonies</h6>
-                                                        <table class="table table-bordered">
-                                                            <thead>
-                                                                <tr>
-                                                                    <th>Ceremony Name</th>
-                                                                    <th>Services (with Qty)</th>
-                                                                </tr>
-                                                            </thead>
-                                                            <tbody>
-                                                                @forelse ($groupedCeremonies as $ceremony => $services)
-                                                                <tr>
-                                                                    <td>{{ $ceremony }}</td>
-                                                                    <td>{{ implode(', ', $services) }}</td>
-                                                                </tr>
-                                                                @empty
-                                                                <tr>
-                                                                    <td colspan="2" class="text-center text-muted">No ceremony data available.</td>
-                                                                </tr>
-                                                                @endforelse
-                                                            </tbody>
-                                                        </table>
+                                                        <!-- Ceremonies Table -->
+                                                        <div class="col-md-12">
+                                                            <h6>Ceremonies</h6>
+                                                            <table class="table table-bordered quotation-ceremony-table">
+                                                                <thead>
+                                                                    <tr>
+                                                                        <th>Ceremony Name</th>
+                                                                        <th>Services (with Qty)</th>
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody>
+                                                                    @forelse ($groupedCeremonies as $ceremony => $services)
+                                                                    <tr>
+                                                                        <td>{{ $ceremony }}</td>
+                                                                        <td>{{ implode(', ', $services) }}</td>
+                                                                    </tr>
+                                                                    @empty
+                                                                    <tr>
+                                                                        <td colspan="2" class="text-center text-muted">No ceremony data available.</td>
+                                                                    </tr>
+                                                                    @endforelse
+                                                                </tbody>
+                                                            </table>
 
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </div>
@@ -181,7 +212,7 @@
 
                             <div class="d-flex align-items-center">
                                 <label for="event_id" class="mb-0 fontweight">Event ID:</label>
-                                <span class="ms-2">{{ $lastEventIdR['event_id'] ?? '' }}</span>
+                                <span class="ms-2">{{ $max_event_id ?? '—' }}</span>
                             </div>
                         </div>
                         <div class="card-body">
@@ -342,6 +373,13 @@
                                                     </div>
                                                 </div>
                                                 <div class="mb-3 row align-items-center">
+                                                    <label for="payment_type" class="col-sm-5 col-form-label fontweight">Payment Mode</label>
+                                                    <div class="col-sm-6">
+                                                        <input type="text" class="form-control input-design" name="payment_type" id="payment_type" placeholder="Payment Mode" value="{{ $eventName['payment_type'] ?? ($quotations['charges'] ?? '' )}}">
+                                                    </div>
+                                                </div>
+
+                                                <div class="mb-3 row align-items-center">
                                                     <label for="remark" class="col-sm-5 col-form-label fontweight">Remarks</label>
                                                     <div class="col-sm-6">
                                                         <input type="text" class="form-control input-design" name="remark" id="remark" placeholder="Remarks" value="{{ $eventName['remark'] ?? '' }}">
@@ -363,8 +401,12 @@
 
                                     @foreach($quotationAddressResponse ?? [] as $index => $address)
                                     @php
-                                    $fullAddress = "{$address['business_address']}, {$address['business_city']}, {$address['business_state']} - {$address['business_pincode']}";
-                                    $gstInfo = $address['gst_no'] ? "GST - {$address['gst_no']}" : "Without GST";
+                                    $fullAddress = ($address['business_address'] ?? '') .
+                                    (!empty($address['business_city']) ? ", {$address['business_city']}" : '') .
+                                    (!empty($address['business_state']) ? ", {$address['business_state']}" : '') .
+                                    (!empty($address['business_pincode']) ? " - {$address['business_pincode']}" : '');
+
+                                    $gstInfo = !empty($address['gst_no']) ? "GST - {$address['gst_no']}" : "Without GST";
                                     $tooltipHtml = $fullAddress . "<br>" . $gstInfo;
                                     @endphp
 
@@ -378,12 +420,11 @@
                                             type="radio"
                                             name="com_business_address_id"
                                             id="quotationAddressRadio{{ $index }}"
-                                            value="{{ $address['id'] }}"
+                                            value="{{ $address['id'] ?? '' }}"
                                             {{ $index === 0 ? 'checked' : '' }}>
 
                                         <label class="form-check-label fw-semibold" for="quotationAddressRadio{{ $index }}">
-                                            {{ $address['address_title'] }}
-                                            <!-- Address {{ $index + 1 }} -->
+                                            {{ $address['address_title'] ?? ''}}
                                         </label>
                                     </div>
                                     @endforeach
@@ -419,13 +460,37 @@
                                         <div class="row align-items-center px-3" id="postProductionPrefer"
                                             style="display: {{ (isset($quotations['album_type']) && !empty($quotations['album_type'])) ? 'flex' : 'none' }};">
                                             {{-- Album Type --}}
-                                            <label for="album_type" class="mb-2 mt-3 col-md-2 col-lg-2 col-sm-2 col-form-label fontweight mb-3">Album Type</label>
-                                            <div class="mb-2 mt-3 col-md-2 col-lg-2 col-sm-2 mb-3">
+                                            <label for="album_type" class="mt-3 col-md-2 col-lg-2 col-sm-2 col-form-label fontweight">Album Type</label>
+                                            <div class="mt-3 col-md-2 col-lg-2 col-sm-2">
                                                 <select class="form-control input-design" name="album_type" id="albumType">
                                                     <option value="" disabled selected>Select</option>
                                                     @foreach($albumtypesData as $album)
                                                     <option value="{{ $album['id'] }}" {{ ($quotations['albumType']['id'] ?? '') == $album['id'] ? 'selected' : '' }}>
                                                         {{ $album['name'] }}
+                                                    </option>
+                                                    @endforeach
+                                                </select>
+                                            </div>
+                                             {{-- Cover Type --}}
+                                            <label for="cover_type" class="mt-3 col-md-2 col-lg-2 col-sm-2 col-form-label fontweight">Cover Type</label>
+                                            <div class="col-md-2 col-lg-2 col-sm-2 mt-3">
+                                                <select class="form-control input-design" name="cover_type" id="coverType">
+                                                    <option value="" disabled selected>Select</option>
+                                                    @foreach($covertypesData as $cover)
+                                                    <option value="{{ $cover['id'] }}" {{ ($quotations['cover_type'] ?? '') == $cover['id'] ? 'selected' : '' }}>
+                                                        {{ $cover['name'] }}
+                                                    </option>
+                                                    @endforeach
+                                                </select>
+                                            </div>
+                                            {{-- Media Print --}}
+                                            <label for="media_print" class="col-md-2 col-lg-2 col-sm-2 col-form-label fontweight ">Media Print</label>
+                                            <div class="col-md-2 col-lg-2 col-sm-2">
+                                                <select class="form-control input-design" name="media_print" id="mediaPrint">
+                                                    <option value="" disabled selected>Select</option>
+                                                    @foreach($mediaprintsData as $media)
+                                                    <option value="{{ $media['id'] }}" {{ ($quotations['media_print'] ?? '') == $media['id'] ? 'selected' : '' }}>
+                                                        {{ $media['name'] }}
                                                     </option>
                                                     @endforeach
                                                 </select>
@@ -443,18 +508,7 @@
                                                 <input type="text" name="photo_print_no" class="form-control input-design validate-numeric" id="photo_print_no"
                                                     placeholder="Photo Per Sheet" value="{{ $quotations['photo_print_no'] ?? '' }}">
                                             </div>
-                                            {{-- Media Print --}}
-                                            <label for="media_print" class="mb-2 col-md-2 col-lg-2 col-sm-2 col-form-label fontweight mb-3">Media Print</label>
-                                            <div class="mb-2 col-md-2 col-lg-2 col-sm-2 mb-3">
-                                                <select class="form-control input-design" name="media_print" id="mediaPrint">
-                                                    <option value="" disabled selected>Select</option>
-                                                    @foreach($mediaprintsData as $media)
-                                                    <option value="{{ $media['id'] }}" {{ ($quotations['media_print'] ?? '') == $media['id'] ? 'selected' : '' }}>
-                                                        {{ $media['name'] }}
-                                                    </option>
-                                                    @endforeach
-                                                </select>
-                                            </div>
+                                            
                                             {{-- No of Photos --}}
                                             <label for="no_of_photos" class="mb-2 col-md-2 col-lg-2 col-sm-2 col-form-label fontweight mb-3">No. of Photos</label>
                                             <div class="mb-2 col-md-2 col-lg-2 col-sm-2 mb-3">
@@ -462,18 +516,7 @@
                                                     placeholder="No. of Photos" value="{{ $quotations['no_of_photos'] ?? '' }}">
                                             </div>
 
-                                            {{-- Cover Type --}}
-                                            <label for="cover_type" class="col-md-2 col-lg-2 col-sm-2 col-form-label fontweight mb-3">Cover Type</label>
-                                            <div class="col-md-2 col-lg-2 col-sm-2 mb-3">
-                                                <select class="form-control input-design" name="cover_type" id="coverType">
-                                                    <option value="" disabled selected>Select</option>
-                                                    @foreach($covertypesData as $cover)
-                                                    <option value="{{ $cover['id'] }}" {{ ($quotations['cover_type'] ?? '') == $cover['id'] ? 'selected' : '' }}>
-                                                        {{ $cover['name'] }}
-                                                    </option>
-                                                    @endforeach
-                                                </select>
-                                            </div>
+                                           
                                             {{-- Photo Print Size --}}
                                             <label for="photo_print_size" class="col-md-2 col-lg-2 col-sm-2 col-form-label fontweight mb-3">Photo Print Size</label>
                                             <div class="col-md-2 col-lg-2 col-sm-2 mb-3">
@@ -500,42 +543,42 @@
                                                 class="mb-2 col-md-2 col-lg-2  col-sm-2 col-form-label fontweight mb-3">Highlight</label>
                                             <div class="mb-2 col-md-2 col-lg-2  col-sm-2 mb-3">
                                                 <input type="text" name="highlight" class="form-control input-design" id="highlight"
-                                                    placeholder="Highlight" value="{{ $eventName['highlight'] ?? '' }}">
+                                                    placeholder="Highlight" value="{{ $quotations['highlight'] ?? '' }}">
                                             </div>
 
                                             <label for="teaser"
                                                 class="mb-2 col-md-2 col-lg-2  col-sm-2 col-form-label fontweight mb-3">Teaser</label>
                                             <div class="mb-2 col-md-2 col-lg-2  col-sm-2 mb-3">
                                                 <input type="text" name="teaser" class="form-control input-design" id="teaser"
-                                                    placeholder="Teaser" value="{{ $eventName['teaser'] ?? '' }}">
+                                                    placeholder="Teaser" value="{{ $quotations['teaser'] ?? '' }}">
                                             </div>
 
                                             <label for="full_movie"
                                                 class="mb-2 col-md-2 col-lg-2  col-sm-2 col-form-label fontweight mb-3">Full Movie</label>
                                             <div class="mb-2 col-md-2 col-lg-2  col-sm-2 mb-3">
                                                 <input type="text" name="full_movie" class="form-control input-design" id="full_movie"
-                                                    placeholder="Full Movie" value="{{ $eventName['full_movie'] ?? '' }}">
+                                                    placeholder="Full Movie" value="{{ $quotations['full_movie'] ?? '' }}">
                                             </div>
 
                                             <label for="reel"
                                                 class="mb-2 col-md-2 col-lg-2  col-sm-2 col-form-label fontweight mb-3">Reel</label>
                                             <div class="mb-2 col-md-2 col-lg-2  col-sm-2 mb-3">
                                                 <input type="text" name="reel" class="form-control input-design" id="reel"
-                                                    placeholder="Reel" value="{{ $eventName['reel'] ?? '' }}">
+                                                    placeholder="Reel" value="{{ $quotations['reel'] ?? '' }}">
                                             </div>
 
                                             <label for="e_invitation_card"
                                                 class="mb-2 col-md-2 col-lg-2  col-sm-2 col-form-label fontweight mb-3">E Invitation Card</label>
                                             <div class="mb-2 col-md-2 col-lg-2  col-sm-2 mb-3">
                                                 <input type="text" name="e_invitation_card" class="form-control input-design" id="e_invitation_card"
-                                                    placeholder="E Invitation Card" value="{{ $eventName['e_invitation_card'] ?? '' }}">
+                                                    placeholder="E Invitation Card" value="{{ $quotations['e_invitation_card'] ?? '' }}">
                                             </div>
 
                                             <label for="pen_drive"
                                                 class="mb-2 col-md-2 col-lg-2  col-sm-2 col-form-label fontweight mb-3">Pen Drive</label>
                                             <div class="mb-2 col-md-2 col-lg-2  col-sm-2 mb-3">
                                                 <input type="text" name="pen_drive" class="form-control input-design validate-numeric" id="pen_drive"
-                                                    placeholder="Pen Drive" value="{{ $eventName['pen_drive'] ?? '' }}">
+                                                    placeholder="Pen Drive" value="{{ $quotations['pen_drive'] ?? '' }}">
                                             </div>
 
                                         </div>
@@ -577,12 +620,12 @@
                                             </select>
                                         </div>
 
-                                         <input type="hidden" name="ceremony_no" class="form-control input-design" id="ceremony_no"
-                                                placeholder="Ceremony No." value="{{ $max_ceremony_id }}" readonly>
+                                        <input type="hidden" name="ceremony_no" class="form-control input-design" id="ceremony_no"
+                                            placeholder="Ceremony No." value="{{ $max_ceremony_id }}" readonly>
 
 
                                         <div class="row align-items-center px-3">
-                                          
+
                                             <label for="ceremony_start_date"
                                                 class="col-md-2 col-lg-2  col-sm-3 col-form-label fontweight mb-3">Ceremony
                                                 Start Date
@@ -649,7 +692,7 @@
 
                                         @else
                                         <div class="row align-items-center px-3">
-                                             <input type="hidden" name="ceremony_no" class="form-control input-design" id="ceremony_no"
+                                            <input type="hidden" name="ceremony_no" class="form-control input-design" id="ceremony_no"
                                                 placeholder="Ceremony No." value="{{ $max_ceremony_id }}" readonly>
 
                                             <label for="ceremony_name"
@@ -798,7 +841,7 @@
                         @else
                         @endif
 
-                        <button type="submit" name="action" value="save" class="btn btn-primary btn-sm btn-style">{{ isset($eventName) ? 'Update' : 'Save' }} </button>
+                        <button type="submit" name="action" value="save" class="btn btn-primary btn-sm btn-style">{{ isset($eventName) ? 'Update' : 'Submit' }} </button>
                     </div>
 
 
@@ -837,8 +880,8 @@
             .then(response => response.json())
             .then(data => {
                 ceremonyDropdown.innerHTML = '';
-                
-                  if (!data || data.length === 0) {
+
+                if (!data || data.length === 0) {
                     const option = document.createElement('option');
                     option.textContent = 'No ceremonies available';
                     option.disabled = true;
@@ -1025,7 +1068,7 @@
                             window.location.href = addMoreEventsBaseUrl + result.last_inserted_event_id;
                         } else {
                             form.reset();
-                            window.location.href = '/api/eventData/enqReference';
+                            window.location.href = '/api/event/show';
                         }
                     }
                 });
@@ -1054,7 +1097,7 @@
         } finally {
             if (submitBtn) {
                 submitBtn.disabled = false;
-                submitBtn.innerHTML = isEdit ? 'Update' : 'Save';
+                submitBtn.innerHTML = isEdit ? 'Update' : 'Submit';
             }
         }
     });

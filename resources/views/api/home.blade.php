@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{$companyLogoData['company_name']}} - Welcome</title>
+    <link rel="icon" href="{{ asset('assets/images/crop_logo.png')}}" type="image/x-icon">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+    <style>
+        /* Full-screen background */
+        body {
+            height: 100vh;
+            width: 100%;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-image: url("{{ $baseUrl }}/storage/homepage-bg-image.jpeg");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .main-container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .landing-container {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+        }
+
+        /* Welcome card */
+        .welcome-card {
+            background: linear-gradient(135deg, rgba(222, 246, 249, 0.95) 0%, rgba(245, 245, 255, 0.95) 100%);
+            backdrop-filter: blur(12px);
+            border-radius: 24px;
+            padding: 3rem 2rem;
+            text-align: center;
+            box-shadow: 0 25px 50px rgba(102, 126, 234, 0.2), 0 0 0 1px rgba(255, 255, 255, 0.3) inset;
+            min-width: 420px;
+            max-width: 500px;
+            width: 90%;
+            box-sizing: border-box;
+            animation: zoomInCard 1.5s ease-out forwards;
+        }
+
+        @keyframes zoomInCard {
+            0% {
+                transform: scale(0.5);
+                opacity: 0;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* Logo */
+        .logo {
+            margin: 0 auto 20px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: logoFloat 3s ease-in-out infinite;
+        }
+
+        .logo img {
+            max-height: 130px;
+            min-width: 100px;
+            width: auto;
+        }
+
+        @keyframes logoFloat {
+
+            0%,
+            100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        /* Texts */
+        .welcome-title {
+            color: #2c3e50;
+            font-size: 2rem;
+            font-weight: 300;
+            margin-bottom: 1rem;
+        }
+
+        .user-name {
+            color: #667eea;
+            font-weight: 600;
+            font-size: 2.2rem;
+        }
+
+        .studio-info {
+            color: #34495e;
+            font-size: 1.3rem;
+            margin: 1.5rem 0;
+            font-weight: 500;
+        }
+
+        .location {
+            color: #7f8c8d;
+            font-size: 1rem;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Button */
+        .continue-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .continue-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(102, 126, 234, 0.4);
+            color: white;
+        }
+
+        .continue-btn::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .continue-btn:hover::before {
+            left: 100%;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .welcome-card {
+                min-width: 450px;
+                padding: 2.5rem 1.5rem;
+            }
+
+            .logo img {
+                max-height: 120px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .welcome-card {
+                min-width: 380px;
+                width: 90%;
+                padding: 2rem 1rem;
+            }
+
+            .logo img {
+                max-height: 100px;
+            }
+
+            .welcome-title {
+                font-size: 1.6rem;
+            }
+
+            .user-name {
+                font-size: 1.8rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .welcome-card {
+                width: 90%;
+                padding: 1.5rem 1rem;
+            }
+
+            .logo img {
+                max-height: 80px;
+            }
+
+            .welcome-title {
+                font-size: 1.4rem;
+            }
+
+            .user-name {
+                font-size: 1.5rem;
+            }
+
+            .studio-info {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="main-container">
+        <div class="landing-container">
+            <div class="welcome-card">
+                <div class="logo">
+                    <img src="{{ $baseUrl . '/storage/' . $companyLogoData['logo_image'] }}" alt="Studio Logo" />
+                </div>
+                <h1 class="welcome-title">
+                    Dear <span class="user-name">{{$user_name}}</span>
+                </h1>
+                <div class="studio-info">Welcome to the {{$companyLogoData['company_name']}}</div>
+                <div class="location">
+                    <i class="fas fa-map-marker-alt"></i>
+                    {{$companyLogoData['city']}}, {{$companyLogoData['state']}}
+                </div>
+                <a href="{{route('api.dashboard')}}">
+                    <button class="btn continue-btn">
+                        <i class="fas fa-arrow-right me-2"></i>
+                        Continue
+                    </button>
+                </a>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

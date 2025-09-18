@@ -6,13 +6,12 @@
     .is-invalid {
         border-color: #dc3545;
     }
-    
-    td .d-flex {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-}
 
+    td .d-flex {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
 </style>
 <!-- header End -->
 <!-- [ Main Content ] start -->
@@ -24,7 +23,7 @@
             <div class="col-md-12 col-lg-12  col-sm-12">
                 <ul class="breadcrumb mb-3">
                     <li class="breadcrumb-item"><a href="{{ route('api.dashboard') }}">Home</a></li>
-                    
+
                     <li class="breadcrumb-item" aria-current="page">Event Booking</li>
                     <li class="breadcrumb-item" aria-current="page">View Events</li>
                 </ul>
@@ -156,16 +155,26 @@
                                                     <span>{{$eventData['event_status'] ?? '—'}}</span>
                                                 </div>
                                                 <label for="name1"
-                                                    class="col-md-2 col-lg-2  col-sm-3 col-form-label fontweight">Remarks :</label>
-                                                <div class="col-md-2 col-lg-2  col-sm-3">
-                                                    <span>{{$eventData['remark'] ?? '—'}}</span>
-                                                </div>
-                                                <label for="name1"
                                                     class="col-md-2 col-lg-2  col-sm-3 col-form-label fontweight">Balance
                                                     Amount :</label>
                                                 <div class="col-md-2 col-lg-2  col-sm-3">
                                                     <span>{{$eventData['balance_amount'] ?? '—'}}</span>
                                                 </div>
+                                                <label for="payment_type"
+                                                    class="col-md-2 col-lg-2 col-sm-3 col-form-label fontweight">
+                                                    Payment Mode :
+                                                </label>
+                                                <div class="col-md-2 col-lg-2 col-sm-3">
+                                                    <span>{{ $eventData['payment_type'] ?? '—' }}</span>
+                                                </div>
+                                                <label for="name1"
+                                                    class="col-md-2 col-lg-2  col-sm-3 col-form-label fontweight">Remarks :</label>
+                                                <div class="col-md-2 col-lg-2  col-sm-3">
+                                                    <span>{{$eventData['remark'] ?? '—'}}</span>
+                                                </div>
+
+
+
                                             </div>
 
                                         </div>
@@ -186,6 +195,14 @@
                                                 <div class="col-md-2 col-lg-2 col-sm-2">
                                                     <span>{{ $eventData['album_name']['name'] ?? '—' }}</span>
                                                 </div>
+                                                <label class="col-md-2 col-lg-2 col-sm-2 col-form-label fontweight">Cover Type:</label>
+                                                <div class="col-md-2 col-lg-2 col-sm-2">
+                                                    <span>{{ $eventData['cover_type_name']['name'] ?? '—' }}</span>
+                                                </div>
+                                                <label class="col-md-2 col-lg-2 col-sm-2 col-form-label fontweight">Media Print:</label>
+                                                <div class="col-md-2 col-lg-2 col-sm-2">
+                                                    <span>{{ $eventData['media_print_name']['name'] ?? '—' }}</span>
+                                                </div>
                                                 <label class="col-md-2 col-lg-2 col-sm-2 col-form-label fontweight">No. of Sheets:</label>
                                                 <div class="col-md-2 col-lg-2 col-sm-2">
                                                     <span>{{ $eventData['no_of_sheets'] ?? '—' }}</span>
@@ -194,26 +211,24 @@
                                                 <div class="col-md-2 col-lg-2 col-sm-2">
                                                     <span>{{ $eventData['photo_print_no'] ?? '—' }}</span>
                                                 </div>
-                                                <label class="col-md-2 col-lg-2 col-sm-2 col-form-label fontweight">Media Print:</label>
-                                                <div class="col-md-2 col-lg-2 col-sm-2">
-                                                    <span>{{ $eventData['media_print_name']['name'] ?? '—' }}</span>
-                                                </div>
+
                                                 <label class="col-md-2 col-lg-2 col-sm-2 col-form-label fontweight">No. of Photos:</label>
                                                 <div class="col-md-2 col-lg-2 col-sm-2">
                                                     <span>{{ $eventData['no_of_photos'] ?? '—' }}</span>
                                                 </div>
-                                                <label class="col-md-2 col-lg-2 col-sm-2 col-form-label fontweight">Remarks:</label>
-                                                <div class="col-md-2 col-lg-2 col-sm-2">
-                                                    <span>{{ $eventData['post_prodction_remarks'] ?? '—' }}</span>
-                                                </div>
-                                                <label class="col-md-2 col-lg-2 col-sm-2 col-form-label fontweight">Cover Type:</label>
-                                                <div class="col-md-2 col-lg-2 col-sm-2">
-                                                    <span>{{ $eventData['cover_type_name']['name'] ?? '—' }}</span>
-                                                </div>
+
                                                 <label class="col-md-2 col-lg-2 col-sm-2 col-form-label fontweight">Photo Print Size:</label>
                                                 <div class="col-md-2 col-lg-2 col-sm-2">
                                                     <span>{{ $eventData['photo_print_size_name']['name'] ?? '—' }}</span>
                                                 </div>
+
+
+                                                <label class="col-md-2 col-lg-2 col-sm-2 col-form-label fontweight">Remarks:</label>
+                                                <div class="col-md-2 col-lg-2 col-sm-2">
+                                                    <span>{{ $eventData['post_prodction_remarks'] ?? '—' }}</span>
+                                                </div>
+
+
                                                 <label class="col-md-2 col-lg-2 col-sm-2 col-form-label fontweight"></label>
                                                 <div class="col-md-2 col-lg-2 col-sm-2"><span></span></div>
 
@@ -266,17 +281,17 @@
                                         No:</label>
                                     <span class="ms-2">{{$ceremonyData['ceremony_no'] ?? '—'}}</span>
                                 </div>
-                               <div class="d-flex gap-2">
-                            
-                                 <!-- Edit Button -->
-                                                                <button type="button"
-                                                                    class="btn btn-sm btn-outline-warning edit-option"
-                                                                    title="Edit"
-                                                                    data-id="{{ $ceremonyData['ceremony_no'] ?? '' }}"
-                                                                    data-url="{{ url('/api/event/' . $eventData['id'] . '/' . $ceremonyData['ceremony_name']) }}">
-                                                                    <i class="fa fa-edit"></i>
-                                                                </button>
-                           
+                                <div class="d-flex gap-2">
+
+                                    <!-- Edit Button -->
+                                    <button type="button"
+                                        class="btn btn-sm btn-outline-warning edit-option"
+                                        title="Edit"
+                                        data-id="{{ $ceremonyData['ceremony_no'] ?? '' }}"
+                                        data-url="{{ url('/api/event/' . $eventData['id'] . '/' . $ceremonyData['ceremony_name']) }}">
+                                        <i class="fa fa-edit"></i>
+                                    </button>
+
 
                                     <!-- Delete Button -->
                                     <!-- <button type="button"
@@ -417,38 +432,27 @@
                                             </thead>
                                             <tbody>
                                                 @if(!empty($ceremonyData['services']) && is_array($ceremonyData['services']))
-                                                @foreach($ceremonyData['services'] as $service)
+                                                @php
+
+                                                $validServices = array_filter($ceremonyData['services'], function($service) {
+                                                return !empty($service['crew']) || !empty($service['camera_type']);
+                                                });
+                                                @endphp
+
+                                                @if(count($validServices) > 0)
+                                                @foreach($validServices as $service)
                                                 <tr>
-                                                    <!--<td>-->
-                                                    <!--    <i class="fa-solid fa-ellipsis-vertical actionButton"></i>-->
-                                                    <!--    <div class="actionMenu" id="actionMenu">-->
-                                                    <!--        <ul class="m-0 p-2">-->
-                                                    <!--            <li class="m-0 p-0"><a href="#"-->
-                                                    <!--                    class="view-option">-->
-                                                    <!--                    <i-->
-                                                    <!--                        class="fa fa-eye text-primary"></i>-->
-                                                    <!--                </a>-->
-                                                    <!--            </li>-->
-                                                    <!--            <li class="m-0 p-0">-->
-                                                    <!--                <a href="#"-->
-                                                    <!--                    class="edit-option1">-->
-                                                    <!--                    <i-->
-                                                    <!--                        class="fa fa-edit text-warning"></i>-->
-                                                    <!--            </li>-->
-                                                    <!--          <li class="m-0 p-0"><a href="#"-->
-                                                    <!--                    class="delete-option">-->
-                                                    <!--                    <i-->
-                                                    <!--                        class="fa fa-trash text-danger"></i>-->
-                                                    <!--                </a></li>-->
-                                                    <!--        </ul>-->
-                                                    <!--    </div>-->
-                                                    <!--</td>-->
                                                     <td>{{ $service['booking_for_name'] ?? '—' }}</td>
                                                     <td>{{ $service['crew']['id'] ?? '—' }}</td>
                                                     <td>{{ $service['crew']['crew_name'] ?? '—' }}</td>
                                                     <td>{{ $service['camera_type']['name'] ?? '—' }}</td>
                                                 </tr>
                                                 @endforeach
+                                                @else
+                                                <tr>
+                                                    <td colspan="5" class="text-center">No Crews available</td>
+                                                </tr>
+                                                @endif
                                                 @else
                                                 <tr>
                                                     <td colspan="5" class="text-center">No services available</td>

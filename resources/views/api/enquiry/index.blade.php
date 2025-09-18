@@ -16,7 +16,7 @@
       <div class="col-md-12 col-sm-12 col-lg-12">
         <ul class="breadcrumb mb-3">
           <li class="breadcrumb-item"><a href="{{ route('api.dashboard') }}">Home</a></li>
-          
+
           <li class="breadcrumb-item" aria-current="page">{{$breadcrumbTitle}}</li>
         </ul>
       </div>
@@ -235,7 +235,7 @@
                         <option value="other" {{ old('event_id', $enquiry['event_id'] ?? '') == 'other' ? 'selected' : '' }}>Other</option>
                       </select>
                     </div>
-                  
+
 
                     @php
                     $selectedCeremonies = $selectedCeremonies ?? [];
@@ -250,7 +250,7 @@
                       </div>
                     </div>
 
-                      <!-- Label -->
+                    <!-- Label -->
                     <label id="lead_for_label" for="lead_for" class="col-md-2 col-sm-3 col-lg-2 mt-3 col-form-label fontweight d-none">
                       Lead For
                     </label>
@@ -335,6 +335,33 @@
                       </select>
                     </div>
 
+
+                <label for="taskassign" class="mt-3 col-md-2 col-sm-3 col-lg-2 col-form-label fontweight">
+                  Task Assign To 
+                </label>
+                <div class="col-md-2 col-sm-3 col-lg-2 mt-3">
+                 <select class="form-control input-design" name="task_assigned" id="task_assigned">
+    <option value="" disabled selected>Select</option>
+
+    @foreach($employees as $emp)
+        <option value="{{ $emp->id }}" {{ (isset($enquiry['task_assigned']) && $enquiry['task_assigned'] == $emp->id) ? 'selected' : '' }}>
+            {{ $emp->emp_name }}
+        </option>
+    @endforeach
+</select>
+
+                  </select>
+                </div>
+
+                    <label for="ivr_no" class="col-md-2 col-sm-3 col-lg-2 mt-3 col-form-label fontweight">IVR
+                      Number</label>
+                    <div class="col-md-2 col-sm-3 col-lg-2 mt-3">
+                      <input type="text" name="ivr_no" class="form-control input-design" id="ivr_no"
+                        placeholder="IVR Number" value="{{ old('ivr_no', $enquiry['ivr_no'] ?? '') }}">
+                    </div>
+
+
+                    
                     <label for="remarks"
                       class="col-md-2 col-sm-3 col-lg-2 mt-3 col-form-label fontweight">Remarks
                       @if(!empty($enquiry['id']))
@@ -349,13 +376,6 @@
                     <div class="col-md-4 col-sm-3 col-lg-2 mt-3">
                       <textarea class="form-control input-design" name="remarks" id="remarks"
                         placeholder="Enter Remarks" rows="1"></textarea>
-                    </div>
-
-                    <label for="ivr_no" class="col-md-2 col-sm-3 col-lg-2 mt-3 col-form-label fontweight">IVR
-                      Number</label>
-                    <div class="col-md-2 col-sm-3 col-lg-2 mt-3">
-                      <input type="text" name="ivr_no" class="form-control input-design" id="ivr_no"
-                        placeholder="IVR Number" value="{{ old('ivr_no', $enquiry['ivr_no'] ?? '') }}">
                     </div>
                   </div>
                 </div>
@@ -378,7 +398,7 @@
 <!-- Bootstrap Modal -->
 <div class="modal fade" id="remarksModal" tabindex="-1"
   aria-labelledby="remarksModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
     <div class="modal-content">
       <div class="modal-header pt-0">
 
@@ -389,18 +409,21 @@
           aria-label="Close"></button>
       </div>
       <div class="modal-body">
-        <table class="table table-striped table-hover responsive">
-          <thead>
-            <tr>
-              <th scope="col">Created On</th>
-              <th scope="col">Created By</th>
-              <th scope="col">Remarks</th>
-            </tr>
-          </thead>
-          <tbody id="remarksTableBody">
-            {{-- Dynamic rows will be loaded here --}}
-          </tbody>
-        </table>
+        <div class="table-responsive">
+
+          <table class="table table-striped table-hover remarks-table">
+            <thead>
+              <tr>
+                <th scope="col">Created On</th>
+                <th scope="col">Created By</th>
+                <th scope="col">Remarks</th>
+              </tr>
+            </thead>
+            <tbody id="remarksTableBody">
+              {{-- Dynamic rows will be loaded here --}}
+            </tbody>
+          </table>
+        </div>
 
         <hr>
 

@@ -94,10 +94,10 @@
         <button class="btn btn-custom-tab {{ $currentRoute == 'api.crew.crewAccountEditorDetailsById' ? 'active' : '' }}">Editor Details</button>
       </a>
       @endif
-
+<!-- 
       <a href="{{ route('api.crew.crewAccountBookingReport', $crewAccount['id']) }}">
         <button class="btn btn-custom-tab {{ $currentRoute == 'api.crew.crewAccountBookingReport' ? 'active' : '' }}">Feedback</button>
-      </a>
+      </a> -->
     </div>
   </div>
 
@@ -237,6 +237,22 @@
                       <th scope="col" draggable="true">
                         <div class="filter-container">
                           <div class="filter-header">
+                            <span>Payment Mode</span>
+                            <i class="fas fa-filter filter-icon" data-column="payment-mode"></i>
+                          </div>
+                          <div class="filter-dropdown" id="filter-payment-mode">
+                            <div class="filter-header">Filter Payment Mode</div>
+                            <div class="filter-options" id="options-payment-mode"></div>
+                            <div class="filter-actions">
+                              <button class="btn btn-primary btn-sm apply-filter" data-column="payment-mode">Apply</button>
+                              <button class="btn btn-secondary btn-sm clear-filter" data-column="payment-mode">Clear</button>
+                            </div>
+                          </div>
+                        </div>
+                      </th>
+                      <th scope="col" draggable="true">
+                        <div class="filter-container">
+                          <div class="filter-header">
                             <span>Remarks</span>
                             <i class="fas fa-filter filter-icon" data-column="remark-id"></i>
                           </div>
@@ -285,6 +301,7 @@
                       <td>{{ $account['advance'] ?? '—'}}</td>
                       <td>{{ $account['balance'] ?? '—'}}</td>
                       <td>{{ $account['event']['event_id'] ?? '—'}}</td>
+                      <td>{{ $account['payment_mode'] ?? '—' }}</td>
                       <td>{{ $account['remarks'] ?? '—'}}</td>
                       <td>{{ $account['payment_date'] ?? '—'}}</td>
 
@@ -406,12 +423,14 @@ document.addEventListener("DOMContentLoaded", function() {
         const dropdownWrapper = document.getElementById("columnDropdownWrapper");
 
         // Generate checkboxes for each column
-        Array.from(headerRow.children).forEach((th, index) => {
-          const label = document.createElement("label");
-          const columnText = this.getCleanColumnText(th);
-          label.innerHTML = `<input type="checkbox" class="col-toggle" data-col="${index}" checked> ${columnText}`;
-          dropdown.appendChild(label);
-        });
+       Array.from(headerRow.children).forEach((th, index) => {
+       if (index === 0) return;// Skip Action column
+        const label = document.createElement("label");
+        const columnText = this.getCleanColumnText(th);
+        label.innerHTML = `<input type="checkbox" class="col-toggle" data-col="${index}" checked> ${columnText}`;
+        dropdown.appendChild(label);
+      });
+
 
         // Handle column hide/show toggles
         document.querySelectorAll(".col-toggle").forEach(toggle => {
@@ -644,25 +663,27 @@ document.addEventListener("DOMContentLoaded", function() {
         const headerRow = table.querySelector('thead tr');
         const dataRows = table.querySelectorAll('tbody tr:not(.filtered-out)');
 
-        // Get visible headers
         const headerCells = [];
-        Array.from(headerRow.children).forEach((th, index) => {
-          if (!th.classList.contains('hidden')) {
-            headerCells.push(this.getCleanColumnText(th));
+      Array.from(headerRow.children).forEach((th, index) => {
+        if (index === 0) return; // Skip Action column
+        const columnText = this.getCleanColumnText(th);
+        if (!th.classList.contains('hidden') && columnText.trim() !== '') {
+          headerCells.push(columnText);
+        }
+      });
+      rows.push(headerCells);
+
+      // Get visible data rows
+      dataRows.forEach(row => {
+        const rowCells = [];
+        Array.from(row.children).forEach((td, index) => {
+          if (index === 0) return; // Skip Action column
+          if (!td.classList.contains('hidden')) {
+            rowCells.push(td.textContent.trim());
           }
         });
-        rows.push(headerCells);
-
-        // Get visible data rows
-        dataRows.forEach(row => {
-          const rowCells = [];
-          Array.from(row.children).forEach((td, index) => {
-            if (!td.classList.contains('hidden')) {
-              rowCells.push(td.textContent.trim());
-            }
-          });
-          rows.push(rowCells);
-        });
+        rows.push(rowCells);
+      });
 
         return rows;
       }
@@ -684,24 +705,24 @@ document.addEventListener("DOMContentLoaded", function() {
         const rows = table.querySelectorAll("tbody tr");
 
         headers.forEach((header, index) => {
-          if (index === 0) return; // Skip Action column
+        if (index === 0) return; // Skip Action column
 
-          const filterIcon = header.querySelector(".filter-icon");
-          if (!filterIcon) return;
+        const filterIcon = header.querySelector(".filter-icon");
+        if (!filterIcon) return;
 
-          const columnId = filterIcon.dataset.column;
-          const values = new Set();
+        const columnId = filterIcon.dataset.column;
+        const values = new Set();
 
-          rows.forEach((row) => {
-            const cell = row.cells[index];
-            if (cell) {
-              const value = cell.textContent.trim();
-              if (value && value !== '-') values.add(value);
-            }
-          });
-
-          this.columnData[columnId] = Array.from(values).sort();
+        rows.forEach((row) => {
+          const cell = row.cells[index];
+          if (cell) {
+            const value = cell.textContent.trim();
+            if (value && value !== '-') values.add(value);
+          }
         });
+
+        this.columnData[columnId] = Array.from(values).sort();
+      });
       }
 
       populateFilterOptions() {

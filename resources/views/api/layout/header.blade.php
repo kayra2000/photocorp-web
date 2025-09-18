@@ -112,6 +112,40 @@
         })(window, document, 'clarity', 'script', 'gkn6wuhrtb');
     </script>
 
+    
+<style>
+  /* Apply styles only to this modal’s table */
+  .remarks-table th, .remarks-table td {
+    vertical-align: top;
+  }
+
+  /* Prevent wrapping for Created On and Created By columns */
+  .remarks-table td:nth-child(1),
+  .remarks-table th:nth-child(1),
+  .remarks-table td:nth-child(2),
+  .remarks-table th:nth-child(2) {
+    white-space: nowrap;
+  }
+
+  /* Allow wrapping only in Remarks column */
+  .remarks-table td:nth-child(3),
+  .remarks-table th:nth-child(3) {
+    word-break: break-word;
+    overflow-wrap: break-word;
+    white-space: normal;
+  }
+
+  /* Optional: prevent horizontal scroll in the modal */
+  #remarksModal .table-responsive {
+    overflow-x: hidden;
+  }
+
+  .service-checkbox{
+    border: 1px solid black;
+  }
+</style>
+
+
     <style>
         /* Enhanced sticky table header styles */
         .table-container {

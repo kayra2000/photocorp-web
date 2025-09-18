@@ -125,44 +125,6 @@
 
 
 
-        <!-- Bootstrap Modal -->
-        <div class="modal fade" id="remarksModal" tabindex="-1" aria-labelledby="remarksModalLabel"
-          aria-hidden="true">
-          <div class="modal-dialog">
-            <div class="modal-content">
-              <div class="modal-header pt-0">
-                <h5 class="modal-title" id="remarksModalLabel">Enquiry ID :- <span id="queryId">-</span></h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-              </div>
-              <div class="modal-body">
-                <table class="table table-striped table-hover responsive">
-                  <thead>
-                    <tr>
-                      <th scope="col">Created On</th>
-                      <th scope="col">Created By</th>
-                      <th scope="col">Remarks</th>
-
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-
-                      <td>Wedding Shoot</td>
-                      <td>Nik</td>
-                      <td>call Back</td>
-
-
-                    </tr>
-
-
-                  </tbody>
-                </table>
-                <button type="reset" class="btn btn-secondary float-end" data-bs-dismiss="modal">Close</button>
-
-              </div>
-            </div>
-          </div>
-        </div>
 
 
       </div>

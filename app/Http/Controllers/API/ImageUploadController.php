@@ -170,7 +170,7 @@ class ImageUploadController extends BaseApiController
             if (isset($matchedFilenames['error'])) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Python Error: ' . $matchedFilenames['error']
+                    'message' => 'Face detection failed: ' . $matchedFilenames['error']
                 ], 500);
             }
 
@@ -634,7 +634,7 @@ class ImageUploadController extends BaseApiController
     public function eventWiseImageReport(Request $request)
     {
         $this->initToken($request);
-        $breadcrumbTitle = 'Image Recognition Reports';
+        $breadcrumbTitle = 'Facial Recognition Reports';
         $response = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . '/event-upload-image');
         $multipleImagesData = $response->json();
         // dd($multipleImagesData);
