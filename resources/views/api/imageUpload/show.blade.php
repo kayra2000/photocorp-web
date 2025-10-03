@@ -3,9 +3,9 @@
 @section('content')
 
 <style>
-    .table {
-        height: 160px;
-    }
+  .table {
+    height: 160px;
+  }
 </style>
 <!-- header End -->
 <!-- [ Main Content ] start -->
@@ -16,7 +16,7 @@
             <div class="col-md-12 col-sm-12 col-lg-12">
                 <ul class="breadcrumb mb-3">
                     <li class="breadcrumb-item"><a href="{{ route('api.dashboard') }}">Home</a></li>
-
+                    
                     <li class="breadcrumb-item" aria-current="page">Image Management</li>
                 </ul>
             </div>
@@ -247,7 +247,6 @@
                         </tbody>
                     </table>
                 </div>
-
 
 
             </div>
@@ -919,7 +918,6 @@
         new IntegratedTableManager();
     });
 </script>
-
 <!-- Footer Start -->
 @endsection
 <!-- Footer End -->

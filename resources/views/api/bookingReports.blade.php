@@ -39,7 +39,8 @@ $ceremonies = $eventData['get_ceremony_data'];
 
 <!-- Your dashboard content goes here -->
 <style>
-    /* Responsive */
+
+ /* Responsive */
     @media (max-width: 768px) {
         .action-buttons {
             flex-direction: column;
@@ -105,6 +106,7 @@ $ceremonies = $eventData['get_ceremony_data'];
     }
 
 
+
     :root {
         --primary-color: #2563eb;
         --secondary-color: #64748b;
@@ -124,6 +126,8 @@ $ceremonies = $eventData['get_ceremony_data'];
         margin-right: auto !important;
         padding: 0px 0px !important;
     }
+
+   
 
     .company-name {
         font-size: 2rem;
@@ -266,7 +270,22 @@ $ceremonies = $eventData['get_ceremony_data'];
             display: none !important;
         }
 
-       
+        /* .header-section {
+            color: transparent !important;
+        }
+
+        .header-section img {
+            visibility: hidden !important;
+        }
+
+        .header-section * {
+            color: transparent !important;
+        }
+
+        .header-section {
+            min-height: 120px;
+        } */
+
         header,
         .header,
         .page-header {
@@ -738,10 +757,6 @@ $ceremonies = $eventData['get_ceremony_data'];
                 <div class="mt-2">Date ________________________ </div>
             </div>
         </div>
-
-
-
-
         <div class="action-buttons no-print text-center mt-5">
             <div class="d-flex flex-wrap justify-content-center gap-2">
 
@@ -763,9 +778,9 @@ $ceremonies = $eventData['get_ceremony_data'];
 
 
                 <!-- Download PDF -->
-                <button onclick="downloadPDF()" class="card-btn card-download">
-                    <i class="fas fa-download"></i> Download PDF
-                </button>
+                <!--<button onclick="downloadPDF()" class="card-btn card-download">-->
+                <!--    <i class="fas fa-download"></i> Download PDF-->
+                <!--</button>-->
 
                 <!-- Email -->
                 <button class="card-btn card-email">
@@ -831,20 +846,15 @@ $ceremonies = $eventData['get_ceremony_data'];
     function printWithHeader() {
         window.print(); // just print normally
     }
-
-    function shareWhatsApp() {
+    
+     function shareWhatsApp() {
         const text = encodeURIComponent(
             "Check out our photo studio services quotation! Professional photography at competitive rates."
         );
         window.open(`https://wa.me/?text=${text}`, "_blank");
     }
 
-    function downloadPDF() {
-        printWithHeader();
-        alert(
-            'Please select "Save as PDF" as your printer destination to download the PDF.'
-        );
-    }
+  
 
     function printWithoutHeader() {
         const header = document.querySelector('.header-section');

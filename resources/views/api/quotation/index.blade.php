@@ -961,7 +961,6 @@
                                                                     <input type="text"
                                                                         class="form-control input-design validate-numeric"
                                                                         id="charges" name="charges" placeholder="Charges" value="{{ $enquiry['quotation']['charges'] ?? '' }}">
-                 
                                                                 </div>
                                                                 <div class="col-md-2 col-12 col-form-label">
                                                                     <label class="fontweight" for="remarks">Remarks</label>
@@ -1034,7 +1033,7 @@
                                                                     <th scope="col">Ceremony Name</th>
                                                                     <th scope="col">Service Name</th>
                                                                     <th scope="col">Price</th>
-                                                                    <th scope="col">Team Members</th>
+                                                                    <th scope="col">Quantity</th>
                                                                     <th scope="col">Total</th>
                                                                     <th scope="col" class="text-center">
                                                                         Action
@@ -1071,7 +1070,7 @@
                                                                     <td>
                                                                         <input type="text" name="qty[]"
                                                                             class="form-control input-design validate-numeric qty-input"
-                                                                            placeholder="Enter Team Members">
+                                                                            placeholder="Enter Quantity">
                                                                     </td>
                                                                     <td>
                                                                         <input type="text" name="total[]"
@@ -1802,7 +1801,7 @@
    <td>
        <input type="text" name="qty[]" 
               class="form-control input-design validate-numeric qty-input"
-              placeholder="Enter Team Members">
+              placeholder="Enter Quantity">
    </td>
    <td>
        <input type="text" name="total[]" 
@@ -1999,7 +1998,16 @@
         let ceremonyCounter1 = 1;
         let ceremonyCounter2 = 1;
 
-        
+        // function getCeremonyOptions(selectedId = null) {
+        //     let options = `<option value="" disabled ${selectedId === null ? 'selected' : ''}>Select Ceremony</option>`;
+
+        //     options += ceremonies.map(c => {
+        //         const selected = selectedId == c.id ? 'selected' : '';
+        //         return `<option value="${c.id}" ${selected}>${c.name}</option>`;
+        //     }).join('');
+
+        //     return options;
+        // }
 
         function getCeremonyOptions(selectedId = null) {
             let options = `<option value="" disabled ${selectedId === null ? 'selected' : ''}>Select Ceremony</option>`;
@@ -2092,7 +2100,7 @@
       <input type="text" name="price[]" class="form-control input-design validate-numeric price-input" placeholder="Enter Price">
    </td>
    <td>
-      <input type="text" name="qty[]" class="form-control input-design validate-numeric  qty-input" placeholder="Enter Team Members">
+      <input type="text" name="qty[]" class="form-control input-design validate-numeric  qty-input" placeholder="Enter Quantity">
    </td>
    <td>
       <input type="text" name="total[]" class="form-control input-design total-input validate-numeric" placeholder="Enter Total">
@@ -2226,7 +2234,7 @@
 
 
 <script>
-   document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener('DOMContentLoaded', function() {
     const eventSelect = document.getElementById('event_name');
     const chargesInput = document.getElementById('charges');
 
@@ -2643,7 +2651,7 @@
                                 <input type="text" name="price[]" class="form-control input-design validate-numeric price-input" value="${service.price || ''}" placeholder="Enter Price">
                             </td>
                             <td>
-                                <input type="text" name="qty[]" class="form-control input-design validate-numeric qty-input" value="${service.qty || ''}" placeholder="Enter Team Members">
+                                <input type="text" name="qty[]" class="form-control input-design validate-numeric qty-input" value="${service.qty || ''}" placeholder="Enter Quantity">
                             </td>
                             <td>
                                 <input type="text" name="total[]" class="form-control input-design validate-numeric total-input" value="${service.total || ''}" placeholder="Enter Total">

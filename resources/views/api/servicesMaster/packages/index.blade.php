@@ -438,7 +438,7 @@
                             @endphp
 
                             <!-- post producntion section  -->
-                            <div class="row">
+                             <div class="row">
                                 <div class="col-md-12 col-lg-12  col-sm-12 mb-3 ">
                                     <div class="container-design ">
                                         <div class="p-3 pb-0">

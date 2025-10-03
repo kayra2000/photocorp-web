@@ -9,31 +9,37 @@
 </style>
 
 <style>
-  /* Apply styles only to this specific table */
-  .quotation-ceremony-table th, .quotation-ceremony-table td {
-    vertical-align: top;
-  }
+    /* Apply styles only to this specific table */
+    .quotation-ceremony-table th,
+    .quotation-ceremony-table td {
+        vertical-align: top;
+    }
 
-  /* Prevent wrapping for Ceremony Name column */
-  .quotation-ceremony-table td:nth-child(1),
-  .quotation-ceremony-table th:nth-child(1) {
-    white-space: nowrap;
-  }
+    /* Prevent wrapping for Ceremony Name column */
+    .quotation-ceremony-table td:nth-child(1),
+    .quotation-ceremony-table th:nth-child(1) {
+        white-space: nowrap;
+    }
 
-  /* Allow wrapping only in Services (with Qty) column */
-  .quotation-ceremony-table td:nth-child(2),
-  .quotation-ceremony-table th:nth-child(2) {
-    word-break: break-word;
-    overflow-wrap: break-word;
-    white-space: normal;
-  }
+    /* Allow wrapping only in Services (with Qty) column */
+    .quotation-ceremony-table td:nth-child(2),
+    .quotation-ceremony-table th:nth-child(2) {
+        word-break: break-word;
+        overflow-wrap: break-word;
+        white-space: normal;
+    }
 
-  /* Optional: prevent horizontal scroll in the modal */
-  #quotationDetailsModal .table-responsive {
-    overflow-x: hidden;
-  }
+    /* Optional: prevent horizontal scroll in the modal */
+    #quotationDetailsModal .table-responsive {
+        overflow-x: hidden;
+    }
 </style>
 
+@php
+$menuIds = session('menuIds') ?? [];
+$isAdmin = session('user_role') == 'admin';
+
+@endphp
 
 <!-- [ breadcrumb ] start -->
 <div class="page-header">
@@ -231,7 +237,7 @@
                                                         <input type="text" class="form-control input-design"
                                                             name="customer_display_id"
                                                             value="{{ $enquiry['customer']['customer_id'] ?? ($quotations['customer']['customer_id'] ?? '') }}"
-                                                            id="customer_display_id" placeholder="Customer ID">
+                                                            id="customer_display_id" placeholder="Customer ID" required>
                                                         <!-- Hidden field for actual customer ID -->
                                                         <input type="hidden" name="enquiry_id" id="enquiry_id"
                                                             value="{{ $enquiry['id'] ?? '' }}">
@@ -249,7 +255,7 @@
                                                 <div class="mb-3 row align-items-center">
                                                     <label for="customer_phone" class="col-sm-6 col-form-label fontweight">Mobile No.*</label>
                                                     <div class="col-sm-6">
-                                                        <input type="text" class="form-control input-design validate-numeric" name="customer_phone" id="customer_phone" placeholder=" Mobile No." value="{{ $enquiry['customer']['mobile_no'] ?? $enquiry['lead']['mobile_no'] ?? ($quotations['customer']['mobile_no'] ?? '') }}" maxlength="10" minlength="10" required>
+                                                        <input type="text" class="form-control input-design validate-numeric" name="customer_phone" id="customer_phone" placeholder=" Mobile No." value="{{ $enquiry['customer']['mobile_no'] ?? ($quotations['customer']['mobile_no'] ?? '') }}" maxlength="10" minlength="10" required>
                                                     </div>
                                                 </div>
 
@@ -257,6 +263,13 @@
                                                     <label for="event_for" class="col-sm-6 col-form-label fontweight">Event For</label>
                                                     <div class="col-sm-6">
                                                         <input type="text" class="form-control input-design" name="event_for" id="event_for" placeholder="Event For" value="{{ $eventName['event_for'] ?? '' }}">
+                                                    </div>
+                                                </div>
+
+                                                <div class="mb-3 row align-items-center" id="Reference">
+                                                    <label for="event_for" class="col-sm-6 col-form-label fontweight">Reference By</label>
+                                                    <div class="col-sm-6">
+                                                        <input type="text" class="form-control input-design" name="refer_by" id="refer_by" placeholder="Reference By" value="{{ $eventName['refer_by'] ?? '' }}">
                                                     </div>
                                                 </div>
                                             </div>
@@ -272,7 +285,7 @@
                                                 <div class="mb-3 row align-items-center">
                                                     <label for="customer_name" class="col-sm-6 col-form-label fontweight">Customer Name*</label>
                                                     <div class="col-sm-6">
-                                                        <input type="text" class="form-control input-design" name="customer_name" id="customer_name" placeholder="Customer Name*" value="{{ $enquiry['customer']['customer_name'] ?? $enquiry['lead']['name'] ?? ($quotations['customer']['customer_name'] ?? '') }}" required>
+                                                        <input type="text" class="form-control input-design" name="customer_name" id="customer_name" placeholder="Customer Name*" value="{{ $enquiry['customer']['customer_name'] ?? ($quotations['customer']['customer_name'] ?? '') }}" required>
                                                     </div>
                                                 </div>
 
@@ -283,9 +296,7 @@
                                                             <option value="" disabled selected>Select</option>
                                                             @foreach($eventData as $events)
                                                             <option value="{{ $events['id'] }}"
-                                                                @if(
-                                                                (isset($eventName['event_name']) && $eventName['event_name']==$events['id']) ||
-                                                                (isset($enquiry['event_id']) && $enquiry['event_id']==$events['id']) ||
+                                                                @if( (isset($enquiry['event_id']) && $enquiry['event_id']==$events['id']) ||
                                                                 (isset($quotations['eventName']['id']) && $quotations['eventName']['id']==$events['id'])
                                                                 )
                                                                 selected
@@ -329,6 +340,12 @@
                                                     </div>
                                                 </div>
 
+                                                <div class="mb-3 row align-items-center">
+                                                    <label for="remark" class="col-sm-6 col-form-label fontweight">Remarks</label>
+                                                    <div class="col-sm-6">
+                                                        <input type="text" class="form-control input-design" name="remark" id="remark" placeholder="Remarks" value="{{ $eventName['remark'] ?? '' }}">
+                                                    </div>
+                                                </div>
 
 
                                                 <div class="mb-3 row align-items-center" id="showBrideName" style="display:none;">
@@ -357,7 +374,11 @@
                                                 <div class="mb-3 row align-items-center">
                                                     <label for="advanced_taken" class="col-sm-5 col-form-label fontweight">Advance</label>
                                                     <div class="col-sm-6">
-                                                        <input type="text" class="form-control input-design validate-numeric" name="advanced_taken" id="advanced_taken" value="{{ $eventName['advanced_taken'] ?? '0' }}" placeholder="Advance">
+                                                        <input type="text" class="form-control input-design validate-numeric" name="advanced_taken" id="advanced_taken"
+                                                            value="{{ $eventName['advanced_taken'] ?? '0'}}"
+                                                            placeholder="Advance"
+
+                                                            @if(!$isAdmin && (!in_array('10.1', $menuIds) || !empty($eventName))) readonly @endif>
                                                     </div>
                                                 </div>
                                                 <div class="mb-3 row align-items-center">
@@ -375,16 +396,11 @@
                                                 <div class="mb-3 row align-items-center">
                                                     <label for="payment_type" class="col-sm-5 col-form-label fontweight">Payment Mode</label>
                                                     <div class="col-sm-6">
-                                                        <input type="text" class="form-control input-design" name="payment_type" id="payment_type" placeholder="Payment Mode" value="{{ $eventName['payment_type'] ?? ($quotations['charges'] ?? '' )}}">
+                                                        <input type="text" class="form-control input-design" name="payment_type" id="payment_type" placeholder="Payment Mode" value="{{ $eventName['payment_type'] ?? '' }}">
                                                     </div>
                                                 </div>
 
-                                                <div class="mb-3 row align-items-center">
-                                                    <label for="remark" class="col-sm-5 col-form-label fontweight">Remarks</label>
-                                                    <div class="col-sm-6">
-                                                        <input type="text" class="form-control input-design" name="remark" id="remark" placeholder="Remarks" value="{{ $eventName['remark'] ?? '' }}">
-                                                    </div>
-                                                </div>
+
                                             </div>
 
 
@@ -471,7 +487,7 @@
                                                     @endforeach
                                                 </select>
                                             </div>
-                                             {{-- Cover Type --}}
+                                            {{-- Cover Type --}}
                                             <label for="cover_type" class="mt-3 col-md-2 col-lg-2 col-sm-2 col-form-label fontweight">Cover Type</label>
                                             <div class="col-md-2 col-lg-2 col-sm-2 mt-3">
                                                 <select class="form-control input-design" name="cover_type" id="coverType">
@@ -508,7 +524,7 @@
                                                 <input type="text" name="photo_print_no" class="form-control input-design validate-numeric" id="photo_print_no"
                                                     placeholder="Photo Per Sheet" value="{{ $quotations['photo_print_no'] ?? '' }}">
                                             </div>
-                                            
+
                                             {{-- No of Photos --}}
                                             <label for="no_of_photos" class="mb-2 col-md-2 col-lg-2 col-sm-2 col-form-label fontweight mb-3">No. of Photos</label>
                                             <div class="mb-2 col-md-2 col-lg-2 col-sm-2 mb-3">
@@ -516,7 +532,7 @@
                                                     placeholder="No. of Photos" value="{{ $quotations['no_of_photos'] ?? '' }}">
                                             </div>
 
-                                           
+
                                             {{-- Photo Print Size --}}
                                             <label for="photo_print_size" class="col-md-2 col-lg-2 col-sm-2 col-form-label fontweight mb-3">Photo Print Size</label>
                                             <div class="col-md-2 col-lg-2 col-sm-2 mb-3">
@@ -589,281 +605,571 @@
                         </div>
                     </div>
 
+                    {{-- Ceremony sections content --}}
+                    <!-- CEREMONY + SERVICES COMBINED CARD -->
+                    {{-- Ceremony sections content --}}
+                    <!-- CEREMONY + SERVICES COMBINED CARD -->
+                    <div id="ceremonyServicesContainer">
+                        @php
+                        $ceremonyIndex = 0;
 
+                        $ceremonies = !empty($quotations['getQuotationCeremony'])
+                        ? $quotations['getQuotationCeremony']
+                        : ($enquiry['getEnquiryCeremony'] ?? []);
 
-                    <div class="card mb-4">
-                        <div class="card-header d-flex justify-content-between align-items-center">
-                            <h5 class="mt-2 mb-2">Ceremony Details :</h5>
-                            <label for="event_id" class="mb-0 fontweight">Ceremony No: {{ $max_ceremony_id }}</label>
-                        </div>
-                        <div class="card-body">
-                            <div class="row">
-                                <div class="col-md-12 col-lg-12  col-sm-12 mb-3 ">
-                                    <div class="container-design ">
-                                        @if (!empty($eventCeremony))
-                                        @php $ceremonyData = $eventCeremony;
-                                        @endphp
+                        // Group ceremonies by name and collect all services for each ceremony
+                        $groupedCeremonies = [];
+                        foreach ($ceremonies as $ceremonyData) {
+                        $ceremonyName = $ceremonyData['ceremony']['name'] ?? '';
+                        $ceremonyId = $ceremonyData['ceremony']['id'] ?? '';
 
-                                        <input type="hidden" id="eventIdHidden" name="event_id" value="{{$eventCeremony['event_id']}}">
-                                        <input type="hidden" name="customer_id" id="" value="{{$eventCeremony['customer_id']}}">
+                        if (!isset($groupedCeremonies[$ceremonyName])) {
+                        $groupedCeremonies[$ceremonyName] = [
+                        'ceremony_id' => $ceremonyId,
+                        'ceremony_no' => $ceremonyData['ceremony_no'] ?? $max_ceremony_id,
+                        'services' => [],
+                        'dates' => []
+                        ];
+                        }
 
+                        // Collect services for this ceremony
+                        $serviceIds = isset($ceremonyData['services'])
+                        ? (is_array($ceremonyData['services'])
+                        ? $ceremonyData['services']
+                        : explode(',', $ceremonyData['services']))
+                        : [];
 
-                                        <label for="ceremony_name"
-                                            class="col-md-2 col-lg-2  col-sm-3 col-form-label fontweight mb-3">Ceremony
-                                            Name</label>
-                                        <div class="col-md-2 col-lg-2  col-sm-3 mb-3">
-                                            <select class="form-control input-design" name="ceremony_name" id="ceremonyDropdown">
-                                                <option value="" disabled selected>Select</option>
-                                                <option value="{{ $ceremonyData['ceremony']['id'] ?? '' }}" selected>
-                                                    {{ $ceremonyData['ceremony']['name'] ?? 'Select' }}
-                                                </option>
-                                            </select>
+                        $quantities = isset($ceremonyData['qty']) && is_array($ceremonyData['qty'])
+                        ? $ceremonyData['qty']
+                        : [];
+
+                        foreach ($serviceIds as $serviceId) {
+                        if ($serviceId && !in_array($serviceId, $groupedCeremonies[$ceremonyName]['services'])) {
+                        $groupedCeremonies[$ceremonyName]['services'][$serviceId] = [
+                        'qty' => $quantities[$serviceId] ?? 1,
+                        'checked' => true
+                        ];
+                        }
+                        }
+
+                        // Collect date information (use first occurrence)
+                        if (empty($groupedCeremonies[$ceremonyName]['dates'])) {
+                        $groupedCeremonies[$ceremonyName]['dates'] = [
+                        'start_date' => $ceremonyData['ceremony_start_date'] ?? '',
+                        'end_date' => $ceremonyData['ceremony_end_date'] ?? '',
+                        'start_time' => $ceremonyData['ceremony_start_time'] ?? '',
+                        'end_time' => $ceremonyData['ceremony_end_time'] ?? '',
+                        'venue' => $ceremonyData['ceremony_venue'] ?? '',
+                        'location' => $ceremonyData['ceremony_location'] ?? '',
+                        'remark' => $ceremonyData['ceremony_remark'] ?? ''
+                        ];
+                        }
+                        }
+                        @endphp
+
+                        <!-- Hidden IDs -->
+                        <input type="hidden" id="event_id" name="event_id" value="{{ $eventName['event_id'] ?? $max_event_id }}">
+                        <input type="hidden" id="ceremony_no" name="ceremony_no" value="{{ $max_ceremony_id }}">
+                        <input type="hidden" name="company_id" value="{{ $company_id }}">
+
+                        @forelse($groupedCeremonies as $ceremonyName => $ceremonyData)
+                        <div class="card mb-4 ceremony-services-block" data-ceremony-index="{{ $ceremonyIndex }}" data-ceremony-name="{{ $ceremonyName }}">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h5 class="mt-2 mb-2 header-title fontweight">Ceremony & Services : {{ $ceremonyIndex + 1 }} - {{ $ceremonyName }}</h5>
+                                <div>
+                                    <label class="mb-0 fontweight">Ceremony No: {{ $ceremonyData['ceremony_no'] }}</label>
+                                    <button type="button" class="btn btn-sm btn-outline-danger ms-2 removeBlockBtn {{ $ceremonyIndex == 0 ? 'd-none' : '' }}">
+                                        <i class="fa fa-minus"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="card-body">
+                                <!-- Ceremony Section -->
+                                <div class="table-responsive mb-3">
+                                    <table class="table table-bordered table-sm align-middle">
+                                        <thead class="table-dark">
+                                            <tr>
+                                                <th style="width: 30%; min-width: 200px;">Ceremony Name</th>
+                                                <th style="width: 6%; min-width: 100px;">Start Date</th>
+                                                <th style="width: 6%; min-width: 100px;">End Date</th>
+                                                <th style="width: 6%; min-width: 80px;">Start Time</th>
+                                                <th style="width: 6%; min-width: 80px;">End Time</th>
+                                                <th style="width: 20%;">Ceremony Venue</th>
+                                                <th style="width: 13%;">Google Location</th>
+                                                <th style="width: 13%;">Remark</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>
+                                                    <select style="width: 100%; min-width: 200px;" class="form-control form-control-sm input-design ceremony-dropdown" name="ceremony_name[{{ $ceremonyIndex }}]">
+                                                        <option value="" disabled selected>Select</option>
+                                                        @if(!empty($ceremonyData['ceremony_id']))
+                                                        <option value="{{ $ceremonyData['ceremony_id'] }}" selected>
+                                                            {{ $ceremonyName }}
+                                                        </option>
+                                                        @endif
+                                                    </select>
+                                                </td>
+                                                <td>
+                                                    <input type="date" name="ceremony_start_date[{{ $ceremonyIndex }}]" class="form-control form-control-sm input-design" value="{{ $ceremonyData['dates']['start_date'] ?? '' }}">
+                                                </td>
+                                                <td>
+                                                    <input type="date" name="ceremony_end_date[{{ $ceremonyIndex }}]" class="form-control form-control-sm input-design" value="{{ $ceremonyData['dates']['end_date'] ?? '' }}">
+                                                </td>
+                                                <td>
+                                                    <input type="time" name="ceremony_start_time[{{ $ceremonyIndex }}]" class="form-control form-control-sm input-design" value="{{ $ceremonyData['dates']['start_time'] ?? '' }}">
+                                                </td>
+                                                <td>
+                                                    <input type="time" name="ceremony_end_time[{{ $ceremonyIndex }}]" class="form-control form-control-sm input-design" value="{{ $ceremonyData['dates']['end_time'] ?? '' }}">
+                                                </td>
+                                                <td>
+                                                    <textarea name="ceremony_venue[{{ $ceremonyIndex }}]" class="form-control form-control-sm input-design" rows="1">{{ $ceremonyData['dates']['venue'] ?? '' }}</textarea>
+                                                </td>
+                                                <td>
+                                                    <input type="text" name="ceremony_location[{{ $ceremonyIndex }}]" class="form-control form-control-sm input-design" value="{{ $ceremonyData['dates']['location'] ?? '' }}">
+                                                </td>
+                                                <td>
+                                                    <textarea name="ceremony_remark[{{ $ceremonyIndex }}]" class="form-control form-control-sm input-design" rows="1">{{ $ceremonyData['dates']['remark'] ?? '' }}</textarea>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <!-- Compact Services Section -->
+                                <h6 class="mb-2">Select Services :</h6>
+                                <div class="row g-2">
+                                    @foreach($servicesData as $service)
+                                    @php
+                                    $serviceId = $service['id'];
+                                    $serviceName = $service['name'];
+                                    $isChecked = isset($ceremonyData['services'][$serviceId]);
+                                    $qty = $isChecked ? $ceremonyData['services'][$serviceId]['qty'] : '';
+                                    @endphp
+                                    <div class="col-md-3 col-sm-6">
+                                        <div class="border rounded p-2 d-flex align-items-center small">
+                                            <input type="checkbox"
+                                                class="form-check-input me-2 service-checkbox"
+                                                name="service_booking_for[{{ $ceremonyIndex }}][]"
+                                                value="{{ $serviceId }}"
+                                                data-name="{{ $serviceName }}"
+                                                data-serviceid="{{ $serviceId }}"
+                                                {{ $isChecked ? 'checked' : '' }}>
+                                            <label class="mb-0 flex-grow-1">{{ $serviceName }}</label>
+                                            <input type="number"
+                                                name="qty[{{ $ceremonyIndex }}][{{ $serviceId }}]"
+                                                class="form-control form-control-sm qty-input"
+                                                style="width: 50px; min-width: 60px; margin-left: 5px;"
+                                                min="1"
+                                                placeholder="Qty"
+                                                value="{{ $qty }}"
+                                                {{ $isChecked ? '' : 'disabled' }}>
+                                            <!-- Hidden service name -->
+                                            <input type="hidden"
+                                                name="booking_for_name[{{ $ceremonyIndex }}][{{ $serviceId }}]"
+                                                value="{{ $isChecked ? $serviceName : '' }}"
+                                                class="service-name-input">
                                         </div>
-
-                                        <input type="hidden" name="ceremony_no" class="form-control input-design" id="ceremony_no"
-                                            placeholder="Ceremony No." value="{{ $max_ceremony_id }}" readonly>
-
-
-                                        <div class="row align-items-center px-3">
-
-                                            <label for="ceremony_start_date"
-                                                class="col-md-2 col-lg-2  col-sm-3 col-form-label fontweight mb-3">Ceremony
-                                                Start Date
-                                            </label>
-                                            <div class="col-md-2 col-lg-2  col-sm-3 mb-3">
-                                                <input type="date" name="ceremony_start_date" class="form-control input-design" id="ceremony_start_date"
-                                                    placeholder="Ceremony Start Date" value="{{ $eventCeremony['ceremony_start_date'] ?? '' }}">
-                                            </div>
-                                            <label for="ceremony_end_date"
-                                                class="col-md-2 col-lg-2  col-sm-3 col-form-label fontweight mb-3">Ceremony
-                                                End
-                                                Date</label>
-                                            <div class="col-md-2 col-lg-2  col-sm-3 mb-3">
-                                                <input type="date" name="ceremony_end_date" class="form-control input-design" id="ceremony_end_date"
-                                                    placeholder="Ceremony End Date" value="{{ $eventCeremony['ceremony_end_date'] ?? '' }}">
-                                            </div>
-
-
-
-
-
-                                            <label for="ceremony_start_time"
-                                                class="col-md-2 col-lg-2  col-sm-3 col-form-label fontweight mb-3">Ceremony
-                                                Start
-                                                Time</label>
-                                            <div class="col-md-2 col-lg-2  col-sm-3 mb-3">
-                                                <input type="time" name="ceremony_start_time" class="form-control input-design" id="ceremony_start_time"
-                                                    placeholder="Ceremony Start Time" value="{{ $eventCeremony['ceremony_start_time'] ?? '' }}">
-                                            </div>
-                                            <label for="ceremony_end_time"
-                                                class="col-md-2 col-lg-2  col-sm-3 col-form-label fontweight mb-3">Ceremony
-                                                End
-                                                Time</label>
-                                            <div class="col-md-2 col-lg-2  col-sm-3 mb-3">
-                                                <input type="time" name="ceremony_end_time" class="form-control input-design"
-                                                    id="ceremony_end_time" placeholder="Ceremony End Time" value="{{ $eventCeremony['ceremony_end_time'] ?? '' }}">
-                                            </div>
-
-                                            <label for="ceremony_location"
-                                                class="col-md-2 col-lg-2  col-sm-3 col-form-label fontweight ">Google
-                                                Location</label>
-                                            <div class="col-md-2 col-lg-2  col-sm-3">
-                                                <input type="text" name="ceremony_location" class="form-control input-design" id="ceremony_location"
-                                                    placeholder="Google Location" value="{{ $eventCeremony['ceremony_location'] ?? '' }}">
-                                            </div>
-                                            <label for="ceremony_venue"
-                                                class="col-md-2 col-lg-2  col-sm-3 col-form-label fontweight">Ceremony
-                                                Venue</label>
-                                            <div class="col-md-2 col-lg-2  col-sm-3">
-                                                <textarea name="ceremony_venue"
-                                                    class="form-control input-design" id="ceremony_venue" rows="1" cols="15"
-                                                    placeholder="Ceremony Venue">{{ $eventCeremony['ceremony_venue'] ?? '' }}</textarea>
-
-                                            </div>
-                                            <label for="ceremony_remark"
-                                                class="col-md-2 col-lg-2  col-sm-3 col-form-label fontweight">Ceremony
-                                                Remark</label>
-                                            <div class="col-md-2 col-lg-2  col-sm-3">
-                                                <textarea name="ceremony_remark"
-                                                    class="form-control input-design" id="ceremony_remark" rows="1" cols="15"
-                                                    placeholder="Ceremony Remark">{{ $eventCeremony['ceremony_remark'] ?? '' }}</textarea>
-                                            </div>
-                                        </div>
-
-                                        @else
-                                        <div class="row align-items-center px-3">
-                                            <input type="hidden" name="ceremony_no" class="form-control input-design" id="ceremony_no"
-                                                placeholder="Ceremony No." value="{{ $max_ceremony_id }}" readonly>
-
-                                            <label for="ceremony_name"
-                                                class="col-md-2 col-lg-2  col-sm-3 col-form-label fontweight mb-3">Ceremony
-                                                Name</label>
-                                            <div class="col-md-2 col-lg-2  col-sm-3 mb-3">
-                                                <select class="form-control input-design" name="ceremony_name" id="ceremonyDropdown">
-                                                    <option value="" disabled selected>Select</option>
-
-                                                </select>
-                                            </div>
-
-                                            <label for="ceremony_start_date"
-                                                class="col-md-2 col-lg-2  col-sm-3 col-form-label fontweight mb-3">Ceremony
-                                                Start Date
-                                            </label>
-                                            <div class="col-md-2 col-lg-2  col-sm-3 mb-3">
-                                                <input type="date" name="ceremony_start_date" class="form-control input-design" id="ceremony_start_date"
-                                                    placeholder="Ceremony Start Date">
-                                            </div>
-                                            <label for="ceremony_end_date"
-                                                class="col-md-2 col-lg-2  col-sm-3 col-form-label fontweight mb-3">Ceremony
-                                                End
-                                                Date</label>
-                                            <div class="col-md-2 col-lg-2  col-sm-3 mb-3">
-                                                <input type="date" name="ceremony_end_date" class="form-control input-design" id="ceremony_end_date"
-                                                    placeholder="Ceremony End Date">
-                                            </div>
-
-
-                                            <label for="ceremony_start_time"
-                                                class="col-md-2 col-lg-2  col-sm-3 col-form-label fontweight mb-3">Ceremony
-                                                Start
-                                                Time</label>
-                                            <div class="col-md-2 col-lg-2  col-sm-3 mb-3">
-                                                <input type="time" name="ceremony_start_time" class="form-control input-design" id="ceremony_start_time"
-                                                    placeholder="Ceremony Start Time">
-                                            </div>
-                                            <label for="ceremony_end_time"
-                                                class="col-md-2 col-lg-2  col-sm-3 col-form-label fontweight mb-3">Ceremony
-                                                End
-                                                Time</label>
-                                            <div class="col-md-2 col-lg-2  col-sm-3 mb-3">
-                                                <input type="time" name="ceremony_end_time" class="form-control input-design"
-                                                    id="ceremony_end_time" placeholder="Ceremony End Time">
-                                            </div>
-                                            <label for="ceremony_venue"
-                                                class="col-md-2 col-lg-2  col-sm-3 col-form-label fontweight">Ceremony
-                                                Venue</label>
-                                            <div class="col-md-2 col-lg-2  col-sm-3">
-                                                <textarea name="ceremony_venue"
-                                                    class="form-control input-design" id="ceremony_venue" rows="1" cols="15"
-                                                    placeholder="Ceremony Venue"></textarea>
-
-                                            </div>
-
-                                            <label for="ceremony_location"
-                                                class="col-md-2 col-lg-2  col-sm-3 col-form-label fontweight ">Google
-                                                Location</label>
-                                            <div class="col-md-2 col-lg-2  col-sm-3">
-                                                <input type="text" name="ceremony_location" class="form-control input-design" id="ceremony_location"
-                                                    placeholder="Google Location">
-                                            </div>
-
-                                            <label for="ceremony_remark"
-                                                class="col-md-2 col-lg-2  col-sm-3 col-form-label fontweight">Ceremony
-                                                Remark</label>
-                                            <div class="col-md-2 col-lg-2  col-sm-3">
-                                                <textarea name="ceremony_remark"
-                                                    class="form-control input-design" id="ceremony_remark" rows="1" cols="15"
-                                                    placeholder="Ceremony Remark"></textarea>
-                                            </div>
-                                        </div>
-                                        @endif
                                     </div>
+                                    @endforeach
                                 </div>
                             </div>
                         </div>
-                    </div>
+                        @php
+                        $ceremonyIndex++;
+                        @endphp
+                        @empty
+                        <!-- Empty state - show one empty ceremony block -->
+                        <div class="card mb-4 ceremony-services-block" data-ceremony-index="0">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h5 class="mt-2 mb-2 header-title fontweight">Ceremony & Services : 1</h5>
+                                <div>
+                                    <label class="mb-0 fontweight">Ceremony No: {{ $max_ceremony_id }}</label>
+                                    <button type="button" class="btn btn-sm btn-outline-danger ms-2 removeBlockBtn d-none">
+                                        <i class="fa fa-minus"></i>
+                                    </button>
+                                </div>
+                            </div>
 
+                            <div class="card-body">
+                                <!-- Ceremony Section -->
+                                <div class="table-responsive mb-3">
+                                    <table class="table table-bordered table-sm align-middle">
+                                        <thead class="table-dark">
+                                            <tr>
+                                                <th style="width: 30%; min-width: 200px;">Ceremony Name</th>
+                                                <th style="width: 6%; min-width: 100px;">Start Date</th>
+                                                <th style="width: 6%; min-width: 100px;">End Date</th>
+                                                <th style="width: 6%; min-width: 80px;">Start Time</th>
+                                                <th style="width: 6%; min-width: 80px;">End Time</th>
+                                                <th style="width: 20%;">Ceremony Venue</th>
+                                                <th style="width: 13%;">Google Location</th>
+                                                <th style="width: 13%;">Remark</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>
+                                                    <select style="width: 100%; min-width: 200px;" class="form-control form-control-sm input-design ceremony-dropdown" name="ceremony_name[0]">
+                                                        <option value="" disabled selected>Select</option>
+                                                    </select>
+                                                </td>
+                                                <td>
+                                                    <input type="date" name="ceremony_start_date[0]" class="form-control form-control-sm input-design">
+                                                </td>
+                                                <td>
+                                                    <input type="date" name="ceremony_end_date[0]" class="form-control form-control-sm input-design">
+                                                </td>
+                                                <td>
+                                                    <input type="time" name="ceremony_start_time[0]" class="form-control form-control-sm input-design">
+                                                </td>
+                                                <td>
+                                                    <input type="time" name="ceremony_end_time[0]" class="form-control form-control-sm input-design">
+                                                </td>
+                                                <td>
+                                                    <textarea name="ceremony_venue[0]" class="form-control form-control-sm input-design" rows="1"></textarea>
+                                                </td>
+                                                <td>
+                                                    <input type="text" name="ceremony_location[0]" class="form-control form-control-sm input-design">
+                                                </td>
+                                                <td>
+                                                    <textarea name="ceremony_remark[0]" class="form-control form-control-sm input-design" rows="1"></textarea>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
 
-
-                    <!-- NEW+++++++++++++++++++++++++++++++++++++++++++++++++++ -->
-                    <div class="card mb-4">
-                        <div class="card-header">
-                            <h5 class="mt-2 mb-2">Services :</h5>
-                        </div>
-                        <div class="card-body">
-                            <div class="row">
-                                <div class="col-md-12 col-lg-12 col-sm-12 mb-3">
-                                    <div class="container-design">
-                                        <div class="row p-3 align-items-center">
-
-                                            <div class="col-md-10">
-
-                                                <div class="row">
-                                                    @foreach($servicesData as $service)
-                                                    @php
-                                                    $isChecked = false;
-                                                    if (!empty($eventCeremony['services'])) {
-
-                                                    foreach ($eventCeremony['services'] as $selectedService) {
-
-                                                    if ($selectedService['booking_for_name'] === $service['name']) {
-                                                    $isChecked = true;
-                                                    break;
-                                                    }
-                                                    }
-                                                    }
-                                                    @endphp
-                                                    <div class="col-md-3 mb-2">
-                                                        <div class="form-check">
-                                                            <input class="form-check-input service-checkbox"
-                                                                type="checkbox"
-                                                                name="service_booking_for[]"
-                                                                id="service_{{ $service['id'] }}"
-                                                                value="{{ $service['id'] }}"
-                                                                data-name="{{ $service['name'] }}"
-                                                                {{ $isChecked ? 'checked' : '' }}>
-                                                            <label class="form-check-label" for="service_{{ $service['id'] }}">
-                                                                {{ $service['name'] }}
-                                                            </label>
-                                                        </div>
-                                                    </div>
-                                                    @endforeach
-                                                </div>
-
-
-                                            </div>
+                                <!-- Compact Services Section -->
+                                <h6 class="mb-2">Select Services :</h6>
+                                <div class="row g-2">
+                                    @foreach($servicesData as $service)
+                                    <div class="col-md-3 col-sm-6">
+                                        <div class="border rounded p-2 d-flex align-items-center small">
+                                            <input type="checkbox"
+                                                class="form-check-input me-2 service-checkbox"
+                                                name="service_booking_for[0][]"
+                                                value="{{ $service['id'] }}"
+                                                data-name="{{ $service['name'] }}"
+                                                data-serviceid="{{ $service['id'] }}">
+                                            <label class="mb-0 flex-grow-1">{{ $service['name'] }}</label>
+                                            <input type="number"
+                                                name="qty[0][{{ $service['id'] }}]"
+                                                class="form-control form-control-sm qty-input"
+                                                style="width: 50px; min-width: 60px; margin-left: 5px;"
+                                                min="1"
+                                                placeholder="Qty"
+                                                disabled>
+                                            <!-- Hidden service name -->
+                                            <input type="hidden"
+                                                name="booking_for_name[0][{{ $service['id'] }}]"
+                                                value=""
+                                                class="service-name-input">
                                         </div>
-
-                                        <div class="row" id="dynamicServiceBlocks">
-
-                                        </div>
-
                                     </div>
+                                    @endforeach
                                 </div>
                             </div>
                         </div>
+                        @endforelse
                     </div>
+            </div>
+        </div>
+    </div>
+    <!-- Add Button -->
+    @if(empty($eventName))
+    <div class="text-end">
+        <button type="button" id="addBlockBtn" class="btn btn-sm btn-outline-success mt-2"><i class="fa fa-add"></i></button>
+    </div>
+    @endif
 
-                    <div class="d-flex align-items-center justify-content-center mt-2">
-                        @if(!isset($eventName))
+
+    <div class="d-flex align-items-center justify-content-center mt-2">
+        <!-- @if(!isset($eventName))
                         <button type="submit" name="action" value="saveAddNew" class="btn btn-outline-dark btn-sm me-2"
                             style="border-radius: 10px;">Save & Add New</button>
                         @else
-                        @endif
+                        @endif -->
 
-                        <button type="submit" name="action" value="save" class="btn btn-primary btn-sm btn-style">{{ isset($eventName) ? 'Update' : 'Submit' }} </button>
-                    </div>
-
-
-                </form>
-            </div>
-        </div>
-
-        <!-- NEW+++++++++++++++++++++++++++++++++++++++++++++++++++ -->
-
-
+        <button type="submit" name="action" value="save" class="btn btn-primary btn-sm btn-style">{{ isset($eventName) ? 'Update' : 'Submit' }} </button>
     </div>
+    </form>
 </div>
 
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Wait a brief moment to ensure all DOM elements are loaded
+        setTimeout(function() {
+            const container = document.getElementById('ceremonyServicesContainer');
+            const addButton = document.getElementById('addBlockBtn');
 
+            // Check if elements exist before proceeding
+            if (!container || !addButton) {
+                console.error('Required elements not found');
+                return;
+            }
+
+            let ceremonyCounter = document.querySelectorAll('.ceremony-services-block').length;
+
+            // Function to initialize a ceremony block with proper indexing
+            function initializeCeremonyBlock(block, index) {
+                if (!block) return;
+
+                // Update header title
+                const headerTitle = block.querySelector('.header-title');
+                if (headerTitle) {
+                    headerTitle.innerHTML = `Ceremony & Services : <span class="ceremony-counter">${index + 1}</span>`;
+                }
+
+                // Update all input names with the correct index
+                const inputs = block.querySelectorAll('[name]');
+                if (inputs) {
+                    inputs.forEach(input => {
+                        const name = input.getAttribute('name');
+                        if (name) {
+                            // Handle different input types
+                            if (name.includes('ceremony_name')) {
+                                input.setAttribute('name', `ceremony_name[${index}]`);
+                            } else if (name.includes('ceremony_start_date')) {
+                                input.setAttribute('name', `ceremony_start_date[${index}]`);
+                            } else if (name.includes('ceremony_end_date')) {
+                                input.setAttribute('name', `ceremony_end_date[${index}]`);
+                            } else if (name.includes('ceremony_start_time')) {
+                                input.setAttribute('name', `ceremony_start_time[${index}]`);
+                            } else if (name.includes('ceremony_end_time')) {
+                                input.setAttribute('name', `ceremony_end_time[${index}]`);
+                            } else if (name.includes('ceremony_venue')) {
+                                input.setAttribute('name', `ceremony_venue[${index}]`);
+                            } else if (name.includes('ceremony_location')) {
+                                input.setAttribute('name', `ceremony_location[${index}]`);
+                            } else if (name.includes('ceremony_remark')) {
+                                input.setAttribute('name', `ceremony_remark[${index}]`);
+                            } else if (name.includes('service_booking_for')) {
+                                input.setAttribute('name', `service_booking_for[${index}][]`);
+                            } else if (name.includes('qty')) {
+                                const matches = name.match(/\[(\d+)\]\[(\d+)\]$/);
+                                if (matches && matches[1] && matches[2]) {
+                                    const serviceId = matches[2];
+                                    input.setAttribute('name', `qty[${index}][${serviceId}]`);
+                                }
+                            } else if (name.includes('booking_for_name')) {
+                                const matches = name.match(/\[(\d+)\]\[(\d+)\]$/);
+                                if (matches && matches[1] && matches[2]) {
+                                    const serviceId = matches[2];
+                                    input.setAttribute('name', `booking_for_name[${index}][${serviceId}]`);
+                                    // Set the value based on the associated checkbox's data-name
+                                    const serviceItem = input.closest('.d-flex');
+                                    const checkbox = serviceItem ? serviceItem.querySelector(`.service-checkbox[data-serviceid="${serviceId}"]`) : null;
+                                    if (checkbox && checkbox.checked) {
+                                        input.value = checkbox.getAttribute('data-name');
+                                    } else {
+                                        input.value = '';
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
+
+                // Initialize service checkboxes
+                initializeServiceCheckboxes(block, index);
+            }
+
+            // Function to initialize service checkboxes
+            function initializeServiceCheckboxes(block, index) {
+                if (!block) return;
+
+                const checkboxes = block.querySelectorAll('.service-checkbox');
+                if (checkboxes) {
+                    checkboxes.forEach(checkbox => {
+                        checkbox.addEventListener('change', function() {
+                            const serviceItem = this.closest('.d-flex');
+                            if (serviceItem) {
+                                const qtyInput = serviceItem.querySelector('.qty-input');
+                                const serviceNameInput = serviceItem.querySelector('.service-name-input');
+                                if (qtyInput && serviceNameInput) {
+                                    if (this.checked) {
+                                        qtyInput.removeAttribute('disabled');
+                                        if (!qtyInput.value) qtyInput.value = 1;
+                                        serviceNameInput.value = this.getAttribute('data-name');
+                                    } else {
+                                        qtyInput.setAttribute('disabled', true);
+                                        qtyInput.value = '';
+                                        serviceNameInput.value = '';
+                                    }
+                                }
+                            }
+                        });
+
+                        // Initial state
+                        const serviceItem = checkbox.closest('.d-flex');
+                        const qtyInput = serviceItem ? serviceItem.querySelector('.qty-input') : null;
+                        const serviceNameInput = serviceItem ? serviceItem.querySelector('.service-name-input') : null;
+                        if (qtyInput && serviceNameInput) {
+                            if (!checkbox.checked) {
+                                qtyInput.setAttribute('disabled', true);
+                                qtyInput.value = '';
+                                serviceNameInput.value = '';
+                            } else {
+                                qtyInput.removeAttribute('disabled');
+                                if (!qtyInput.value) qtyInput.value = 1;
+                                serviceNameInput.value = checkbox.getAttribute('data-name');
+                            }
+                        }
+                    });
+                }
+            }
+
+            // ---------------- Add Ceremony Block ----------------
+            addButton.addEventListener('click', function() {
+                ceremonyCounter++;
+                const firstBlock = container.querySelector('.ceremony-services-block');
+                if (!firstBlock) return;
+
+                const newBlock = firstBlock.cloneNode(true);
+
+                // Set new index
+                const newIndex = ceremonyCounter - 1;
+                newBlock.setAttribute('data-ceremony-index', newIndex);
+
+                // Reset inputs
+                const inputs = newBlock.querySelectorAll('input, textarea, select');
+                if (inputs) {
+                    inputs.forEach(input => {
+                        if (input.type === 'checkbox' || input.type === 'radio') {
+                            input.checked = false;
+                        } else if (input.type === 'number' || input.type === 'date' || input.type === 'time' ||
+                            input.tagName === 'TEXTAREA' || input.tagName === 'SELECT') {
+                            input.value = '';
+                            if (input.classList.contains('qty-input')) {
+                                input.setAttribute('disabled', true);
+                            }
+                        } else if (input.type === 'text' && !input.classList.contains('service-name-input')) {
+                            input.value = '';
+                        }
+                    });
+                }
+
+                // Show remove button
+                const removeBtn = newBlock.querySelector('.removeBlockBtn');
+                if (removeBtn) removeBtn.classList.remove('d-none');
+
+                // Initialize the new block
+                initializeCeremonyBlock(newBlock, newIndex);
+
+                container.appendChild(newBlock);
+
+                // Populate the new ceremony dropdown
+                const eventIdSelect = document.getElementById('eventId');
+                if (eventIdSelect.value) {
+                    fetchCeremoniesByEventId(eventIdSelect.value);
+                }
+            });
+
+            // ---------------- Remove Ceremony Block ----------------
+            container.addEventListener('click', function(e) {
+                if (e.target.classList.contains('removeBlockBtn') || e.target.closest('.removeBlockBtn')) {
+                    const blocks = container.querySelectorAll('.ceremony-services-block');
+                    if (blocks && blocks.length > 1) {
+                        const targetBlock = e.target.closest('.ceremony-services-block');
+                        if (targetBlock) {
+                            targetBlock.remove();
+                            // Re-index all blocks
+                            const remainingBlocks = container.querySelectorAll('.ceremony-services-block');
+                            if (remainingBlocks) {
+                                remainingBlocks.forEach((block, index) => {
+                                    initializeCeremonyBlock(block, index);
+                                });
+                            }
+                            ceremonyCounter--;
+                        }
+                    } else {
+                        alert("At least one ceremony block is required.");
+                    }
+                }
+            });
+
+            // Initialize all existing blocks
+            const blocks = container.querySelectorAll('.ceremony-services-block');
+            blocks.forEach((block, index) => {
+                initializeCeremonyBlock(block, index);
+            });
+        }, 100); // Small delay to ensure DOM is fully loaded
+    });
+</script>
 
 <!-- JS -->
 <script>
     sessionStorage.setItem('company_id', "{{ session('company_id') }}");
 </script>
+
 <script>
+    // const eventIdSelect = document.getElementById('eventId');
+    // const ceremonyDropdown = document.getElementById('ceremonyDropdown');
+
+    // async function fetchCeremoniesByEventId(eventId) {
+    //     if (!eventId) return;
+    //     const jwtToken = await fetchJwtToken();
+    //     if (!jwtToken) return;
+
+    //     fetch(`${API_BASE_URL}/ceremonies/getCeremonyByEventId/${eventId}`, {
+    //             headers: {
+    //                 'Authorization': 'Bearer ' + jwtToken,
+    //                 'Accept': 'application/json',
+    //                 'X-Company-Id': sessionStorage.getItem("company_id") ?? ""
+    //             },
+    //         })
+    //         .then(response => response.json())
+    //         .then(data => {
+    //             ceremonyDropdown.innerHTML = '';
+
+    //             if (!data || data.length === 0) {
+    //                 const option = document.createElement('option');
+    //                 option.textContent = 'No ceremonies available';
+    //                 option.disabled = true;
+    //                 option.selected = true;
+    //                 ceremonyDropdown.appendChild(option);
+    //                 return;
+    //             }
+
+    //             const placeholderOption = document.createElement('option');
+    //             placeholderOption.textContent = 'Select';
+    //             placeholderOption.disabled = true;
+    //             ceremonyDropdown.appendChild(placeholderOption);
+
+    //             data.forEach(ceremony => {
+    //                 const option = document.createElement('option');
+    //                 option.value = ceremony.id;
+    //                 option.textContent = ceremony.name;
+
+    //                 if (selectedCeremonies.includes(String(ceremony.id)) || selectedCeremonies.includes(Number(ceremony.id))) {
+    //                     option.selected = true;
+    //                 }
+
+    //                 ceremonyDropdown.appendChild(option);
+    //             });
+    //         })
+    //         .catch(error => {
+    //             console.error('Error fetching ceremonies:', error);
+    //         });
+    // }
+
+    // // Event trigger
+    // eventIdSelect.addEventListener('change', function() {
+    //     const selectedEventId = this.value;
+    //     fetchCeremoniesByEventId(selectedEventId);
+    // });
+
+    // // Auto-trigger if in edit mode and event is pre-selected
+    // window.addEventListener('DOMContentLoaded', function() {
+    //     const selectedEventId = eventIdSelect.value;
+    //     if (selectedEventId) {
+    //         fetchCeremoniesByEventId(selectedEventId);
+    //     }
+    // });
     const eventIdSelect = document.getElementById('eventId');
-    const ceremonyDropdown = document.getElementById('ceremonyDropdown');
 
     async function fetchCeremoniesByEventId(eventId) {
         if (!eventId) return;
@@ -879,32 +1185,34 @@
             })
             .then(response => response.json())
             .then(data => {
-                ceremonyDropdown.innerHTML = '';
+                const dropdowns = document.querySelectorAll('.ceremony-dropdown');
+                dropdowns.forEach(dropdown => {
+                    const currentValue = dropdown.value;
+                    dropdown.innerHTML = '';
+                    const placeholderOption = document.createElement('option');
+                    placeholderOption.value = '';
+                    placeholderOption.textContent = 'Select';
+                    placeholderOption.disabled = true;
+                    placeholderOption.selected = true;
+                    dropdown.appendChild(placeholderOption);
 
-                if (!data || data.length === 0) {
-                    const option = document.createElement('option');
-                    option.textContent = 'No ceremonies available';
-                    option.disabled = true;
-                    option.selected = true;
-                    ceremonyDropdown.appendChild(option);
-                    return;
-                }
-
-                const placeholderOption = document.createElement('option');
-                placeholderOption.textContent = 'Select';
-                placeholderOption.disabled = true;
-                ceremonyDropdown.appendChild(placeholderOption);
-
-                data.forEach(ceremony => {
-                    const option = document.createElement('option');
-                    option.value = ceremony.id;
-                    option.textContent = ceremony.name;
-
-                    if (selectedCeremonies.includes(String(ceremony.id)) || selectedCeremonies.includes(Number(ceremony.id))) {
-                        option.selected = true;
+                    if (!data || data.length === 0) {
+                        const option = document.createElement('option');
+                        option.textContent = 'No ceremonies available';
+                        option.disabled = true;
+                        dropdown.appendChild(option);
+                        return;
                     }
 
-                    ceremonyDropdown.appendChild(option);
+                    data.forEach(ceremony => {
+                        const option = document.createElement('option');
+                        option.value = ceremony.id;
+                        option.textContent = ceremony.name;
+                        if (option.value === currentValue) {
+                            option.selected = true;
+                        }
+                        dropdown.appendChild(option);
+                    });
                 });
             })
             .catch(error => {
@@ -927,7 +1235,13 @@
     });
 </script>
 <script>
-    const selectedCeremonies = @json($selectedCeremonies ?? []);
+    const selectedCeremonies = [
+        @if(!empty($quotations['getQuotationCeremony']))
+        @foreach($quotations['getQuotationCeremony'] as $ceremonyData)
+        '{{ $ceremonyData->ceremony->id ?? "" }}',
+        @endforeach
+        @endif
+    ];
 </script>
 
 
@@ -1055,23 +1369,41 @@
             const result = await response.json();
 
             if (response.ok) {
+                const lastInsertedId = result.last_inserted_event_id;
+                // ✅ First show success
+                // ✅ First show success
                 await Swal.fire({
                     icon: 'success',
                     title: 'Success',
                     text: result.message,
-                    showConfirmButton: false,
-                    timer: 1500,
-                    willClose: () => {
-                        if (isEdit) {
-                            window.location.href = addMoreEventsBaseUrl + eventId;
-                        } else if (action === 'saveAddNew') {
-                            window.location.href = addMoreEventsBaseUrl + result.last_inserted_event_id;
-                        } else {
-                            form.reset();
-                            window.location.href = '/api/event/show';
-                        }
-                    }
+                    timer: 1200,
+                    showConfirmButton: false
                 });
+
+                // ✅ Then ask to assign crew
+                const crewConfirm = await Swal.fire({
+                    title: 'Assign Crew?',
+                    text: "Do you want to assign the crew right now?",
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonText: 'Yes, assign now',
+                    cancelButtonText: 'No, later',
+                    allowOutsideClick: false
+                });
+
+                if (crewConfirm.isConfirmed) {
+                    window.location.href = `/api/eventData/view-events/${lastInsertedId}`;
+                } else {
+                    if (isEdit) {
+                        window.location.href = addMoreEventsBaseUrl + eventId;
+                    } else if (action === 'saveAddNew') {
+                        window.location.href = addMoreEventsBaseUrl + result.last_inserted_event_id;
+                    } else {
+                        form.reset();
+                        window.location.href = '/api/event/show';
+                    }
+                }
+
             } else if (response.status === 422) {
                 let errorMessages = '';
                 for (const field in result.errors) {
@@ -1102,81 +1434,6 @@
         }
     });
 </script>
-
-<!-- <script>
-    const addMoreEventsBaseUrl = "{{ url('/api/eventData/add-more-events') }}/";
-
-    document.getElementById('eventCeremonyForm').addEventListener('submit', async function(e) {
-        e.preventDefault();
-
-        const form = e.target;
-        const formData = new FormData(form);
-
-        const submitter = e.submitter;
-        const action = submitter ? submitter.value : null;
-
-        const isEdit = eventId !== null;
-        formData.delete('_token');
-        if (isEdit) {
-            formData.append('_method', 'PUT');
-        }
-        const jwtToken = await fetchJwtToken();
-        if (!jwtToken) return;
-
-
-        const url = isEdit ?
-            `${API_BASE_URL}/event-ceremony/${eventId}` :
-            `${API_BASE_URL}/event-ceremony`;
-
-        fetch(url, {
-                method: 'POST',
-                headers: {
-                    'Authorization': 'Bearer ' + jwtToken,
-                    'Accept': 'application/json',
-                    'X-Company-Id': sessionStorage.getItem("company_id") ?? ""
-                },
-                body: formData
-            })
-
-            .then(async response => {
-                const result = await response.json();
-
-                if (response.ok) {
-                    showAlert('success', result.message);
-
-                    if (isEdit) {
-                        setTimeout(() => {
-                            window.location.href = addMoreEventsBaseUrl + eventId;
-                        }, 1000);
-                    }
-
-
-                    if (action === 'saveAddNew') {
-                        window.location.href = addMoreEventsBaseUrl + result.last_inserted_event_id;
-                    } else {
-
-                        form.reset();
-                        window.location.href = '/api/eventData/enqReference';
-                    }
-                } else if (response.status === 422) {
-                    let errorHtml = '<ul class="mb-0 ps-3 small">';
-                    for (let field in result.errors) {
-                        result.errors[field].forEach(msg => {
-                            errorHtml += `<li>${msg}</li>`;
-                        });
-                    }
-                    errorHtml += '</ul>';
-                    showAlert('warning', `<strong class="d-block">Validation errors:</strong>${errorHtml}`);
-                } else {
-                    showAlert('error', result.message);
-                }
-            })
-            .catch(error => {
-                showAlert('error', error.message);
-            });
-    });
-</script> -->
-
 
 <script>
     window.crewsData = @json($crewsData);

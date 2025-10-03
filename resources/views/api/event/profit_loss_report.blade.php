@@ -3,15 +3,15 @@
 @section('content')
 <!-- header End -->
 <style>
-    .table {
-        height: 160px;
-    }
+  .table {
+    height: 160px;
+  }
+  .remark-button {
+    display: inline !important;
+    visibility: visible !important;
+    cursor: pointer;
+}
 
-    .remark-button {
-        display: inline !important;
-        visibility: visible !important;
-        cursor: pointer;
-    }
 </style>
 
 
@@ -21,7 +21,7 @@
             <div class="col-md-12">
                 <ul class="breadcrumb mb-3">
                     <li class="breadcrumb-item"><a href="{{ route('api.dashboard') }}">Home</a></li>
-
+                    
                     <li class="breadcrumb-item" aria-current="page">Reports</li>
                     <li class="breadcrumb-item" aria-current="page">Profit & Loss Report</li>
                 </ul>
@@ -104,7 +104,7 @@
                                         </div>
                                     </div>
                                 </th>
-                                <th scope="col" draggable="true">
+                                 <th scope="col" draggable="true">
                                     <div class="filter-container">
                                         <div class="filter-header">
                                             <span>Event Id</span>
@@ -316,23 +316,23 @@
                         </thead>
                         <tbody id="eventTableBody" style="font-size:15px;">
                             @foreach($events as $row)
-
+                            
                             <tr>
                                 <td>
                                     <i class="fa fa-eye text-primary remark-button" data-bs-toggle="modal" data-bs-target="#eventModal{{ $row['id'] ?? '' }}"></i>
 
-                                </td>
-                                @php
-                                $total_income_tbl = ($row['other_income_amount'] ?? 0) + ($row['bill_amount'] ?? 0);
-
-                                $total_expense_tbl = ($row['other_expense_amount'] ?? 0)
-                                + ($row['crew_charges_account'] ?? 0)
-                                + ($row['editor_charges_account'] ?? 0)
-                                + ($row['discount'] ?? 0);
-
-                                $profit_tbl = $total_income_tbl - $total_expense_tbl;
-                                @endphp
-                                <td class="text-success text-end">{{ $profit_tbl ?? '—' }}</td>
+                            </td>
+                          @php
+                            $total_income_tbl = ($row['other_income_amount'] ?? 0) + ($row['bill_amount'] ?? 0);
+                        
+                            $total_expense_tbl = ($row['other_expense_amount'] ?? 0)
+                                           + ($row['crew_charges_account'] ?? 0)
+                                           + ($row['editor_charges_account'] ?? 0)
+                                           + ($row['discount'] ?? 0);
+                        
+                            $profit_tbl = $total_income_tbl - $total_expense_tbl;
+                        @endphp
+                                 <td class="text-success text-end">{{ $profit_tbl ?? '—' }}</td>
                                 <td>{{ $row['event_id'] ?? '—' }}</td>
                                 <td>{{ $row['eventName']['name'] ?? '—' }}</td>
                                 <td>{{ $row['event_for'] ?? '—' }}</td>
@@ -357,105 +357,105 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
-<!-- Bootstrap Modal -->
+   <!-- Bootstrap Modal -->
 @foreach($events as $rows)
-<div class="modal fade" id="eventModal{{ $rows['id'] }}" tabindex="-1" aria-labelledby="eventModalLabel{{ $rows['id'] }}" aria-hidden="true">
-    <div class="modal-dialog modal-xl">
+    <div class="modal fade" id="eventModal{{ $rows['id'] }}" tabindex="-1" aria-labelledby="eventModalLabel{{ $rows['id'] }}" aria-hidden="true">
+      <div class="modal-dialog modal-xl">
         <div class="modal-content">
+          
+          <!-- Header -->
+          <div class="modal-header bg-light">
+            <h5 class="modal-title fw-bold" id="eventModalLabel{{ $rows['id'] }}">
+              Profit & Loss Report
+            </h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          
+          <!-- Body -->
+          <div class="modal-body">
 
-            <!-- Header -->
-            <div class="modal-header bg-light">
-                <h5 class="modal-title fw-bold" id="eventModalLabel{{ $rows['id'] }}">
-                    Profit & Loss Report
-                </h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            <!-- Report Info Row -->
+          <div class="d-flex justify-content-between flex-wrap mb-3 fw-semibold">
+                <div>Customer ID: {{ $rows['customer']['customer_id'] ?? '—' }}</div>
+                <div>Customer Name: {{ $rows['customer']['customer_name'] ?? '—' }}</div>
+                <div>Event ID: {{ $rows['event_id'] ?? '—' }}</div>
+                <div>Event Name: {{ $rows['eventName']['name'] ?? '—' }}</div>
             </div>
+          @php
+    $total_income = ($rows['other_income_amount'] ?? 0) + ($rows['bill_amount'] ?? 0);
 
-            <!-- Body -->
-            <div class="modal-body">
+    $total_expense = ($rows['other_expense_amount'] ?? 0)
+                   + ($rows['crew_charges_account'] ?? 0)
+                   + ($rows['editor_charges_account'] ?? 0)
+                   + ($rows['discount'] ?? 0);
 
-                <!-- Report Info Row -->
-                <div class="d-flex justify-content-between flex-wrap mb-3 fw-semibold">
-                    <div>Customer ID: {{ $rows['customer']['customer_id'] ?? '—' }}</div>
-                    <div>Customer Name: {{ $rows['customer']['customer_name'] ?? '—' }}</div>
-                    <div>Event ID: {{ $rows['event_id'] ?? '—' }}</div>
-                    <div>Event Name: {{ $rows['eventName']['name'] ?? '—' }}</div>
-                </div>
-                @php
-                $total_income = ($rows['other_income_amount'] ?? 0) + ($rows['bill_amount'] ?? 0);
-
-                $total_expense = ($rows['other_expense_amount'] ?? 0)
-                + ($rows['crew_charges_account'] ?? 0)
-                + ($rows['editor_charges_account'] ?? 0)
-                + ($rows['discount'] ?? 0);
-
-                $profit = $total_income - $total_expense;
-                @endphp
-                <!-- Report Table -->
-                <table class="table table-bordered text-end align-middle">
-                    <thead class="table-warning"> <!-- header color -->
-                        <tr>
-                            <th class="text-uppercase">Income</th>
-                            <th class="text-uppercase">Charges</th>
-                            <th class="text-uppercase">Expense</th>
-                            <th class="text-uppercase">Charges</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>Event Bill Amount</td>
-                            <td>{{ $rows['bill_amount'] ?? 0 }}</td>
-                            <td>Total Crew Charges</td>
-                            <td>{{ $rows['crew_charges_account'] ?? 0 }}</td>
-                        </tr>
-                        <tr>
-                            <td>Other Income</td>
-                            <td>{{ $rows['other_income_amount'] ?? 0 }}</td>
-                            <!--<td>Total Salary Crew Charges</td>-->
-                            <!--<td>{{ $rows['salary_crew_charges'] ?? 0 }}</td>-->
-                            <td>Total Editor Charges</td>
-                            <td>{{ $rows['editor_charges_account'] ?? 0 }}</td>
-                        </tr>
-                        <tr>
-                            <td><b>Total Income</b></td>
-                            <td><b>{{ $total_income ?? 0 }}</b></td>
-                            <td>Other Expense</td>
-                            <td>{{ $rows['other_expense_amount'] ?? 0 }}</td>
-
-                        </tr>
-                        <!--<tr>-->
-                        <!--  <td></td>-->
-                        <!--  <td></td>-->
-                        <!--  <td>Total Salary Editor Charges</td>-->
-                        <!--  <td>{{ $rows['salary_editor_charges'] ?? 0 }}</td>-->
-                        <!--</tr>-->
-                        <!--<tr>-->
-                        <!--  <td></td>-->
-                        <!--  <td></td>-->
-
-                        <!--</tr>-->
-                        <tr>
-                            <td></td>
-                            <td></td>
-                            <td>Total Discount</td>
-                            <td>{{ $rows['discount'] ?? 0 }}</td>
-                        </tr>
-                        <tr>
-                            <td></td>
-                            <td></td>
-                            <td><b>Total Expense</b></td>
-                            <td><b>{{ $total_expense ?? 0 }}</b></td>
-                        </tr>
-                        <tr class="table-success">
-                            <td colspan="3"><b>Profit</b></td>
-                            <td><b>{{ $profit ?? 0 }}</b></td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
+    $profit = $total_income - $total_expense;
+@endphp
+            <!-- Report Table -->
+            <table class="table table-bordered text-end align-middle">
+              <thead class="table-warning"> <!-- header color -->
+                <tr>
+                  <th class="text-uppercase">Income</th>
+                  <th class="text-uppercase">Charges</th>
+                  <th class="text-uppercase">Expense</th>
+                  <th class="text-uppercase">Charges</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Event Bill Amount</td>
+                  <td>{{ $rows['bill_amount'] ?? 0 }}</td>
+                  <td>Total Crew Charges</td>
+                  <td>{{ $rows['crew_charges_account'] ?? 0 }}</td>
+                </tr>
+                <tr>
+                  <td>Other Income</td>
+                  <td>{{ $rows['other_income_amount'] ?? 0 }}</td>
+                  <!--<td>Total Salary Crew Charges</td>-->
+                  <!--<td>{{ $rows['salary_crew_charges'] ?? 0 }}</td>-->
+                   <td>Total Editor Charges</td>
+                  <td>{{ $rows['editor_charges_account'] ?? 0 }}</td>
+                </tr>
+                <tr>
+                  <td><b>Total Income</b></td>
+                  <td><b>{{ $total_income ?? 0 }}</b></td>
+                   <td>Other Expense</td>
+                  <td>{{ $rows['other_expense_amount'] ?? 0 }}</td>
+                 
+                </tr>
+                <!--<tr>-->
+                <!--  <td></td>-->
+                <!--  <td></td>-->
+                <!--  <td>Total Salary Editor Charges</td>-->
+                <!--  <td>{{ $rows['salary_editor_charges'] ?? 0 }}</td>-->
+                <!--</tr>-->
+                <!--<tr>-->
+                <!--  <td></td>-->
+                <!--  <td></td>-->
+                 
+                <!--</tr>-->
+                <tr>
+                  <td></td>
+                  <td></td>
+                  <td>Total Discount</td>
+                  <td>{{ $rows['discount'] ?? 0 }}</td>
+                </tr>
+                <tr>
+                  <td></td>
+                  <td></td>
+                  <td><b>Total Expense</b></td>
+                  <td><b>{{ $total_expense ?? 0 }}</b></td>
+                </tr>
+                <tr class="table-success">
+                  <td colspan="3"><b>Profit</b></td>
+                  <td><b>{{ $profit ?? 0 }}</b></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
+      </div>
     </div>
-</div>
 @endforeach
 
 

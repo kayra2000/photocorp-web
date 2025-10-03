@@ -6,12 +6,13 @@
     .is-invalid {
         border-color: #dc3545;
     }
-
+    
     td .d-flex {
-        list-style: none;
-        margin: 0;
-        padding: 0;
-    }
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
 </style>
 <!-- header End -->
 <!-- [ Main Content ] start -->
@@ -23,7 +24,7 @@
             <div class="col-md-12 col-lg-12  col-sm-12">
                 <ul class="breadcrumb mb-3">
                     <li class="breadcrumb-item"><a href="{{ route('api.dashboard') }}">Home</a></li>
-
+                    
                     <li class="breadcrumb-item" aria-current="page">Event Booking</li>
                     <li class="breadcrumb-item" aria-current="page">View Events</li>
                 </ul>
@@ -77,7 +78,7 @@
                                         class="btn btn-sm btn-outline-danger delete-event-option"
                                         title="Delete"
                                         data-id="{{ $eventData['id'] }}"
-                                        data-url="{{ route('api.event.destroy',$eventData['id'])}}">
+                                       >
                                         <i class="fa fa-trash"></i>
                                     </button> -->
                                 </div>
@@ -154,27 +155,34 @@
                                                 <div class="col-md-2 col-lg-2  col-sm-3">
                                                     <span>{{$eventData['event_status'] ?? '—'}}</span>
                                                 </div>
+                                             
                                                 <label for="name1"
                                                     class="col-md-2 col-lg-2  col-sm-3 col-form-label fontweight">Balance
                                                     Amount :</label>
                                                 <div class="col-md-2 col-lg-2  col-sm-3">
                                                     <span>{{$eventData['balance_amount'] ?? '—'}}</span>
                                                 </div>
-                                                <label for="payment_type"
+                                                  <label for="payment_type"
                                                     class="col-md-2 col-lg-2 col-sm-3 col-form-label fontweight">
                                                     Payment Mode :
                                                 </label>
                                                 <div class="col-md-2 col-lg-2 col-sm-3">
                                                     <span>{{ $eventData['payment_type'] ?? '—' }}</span>
                                                 </div>
-                                                <label for="name1"
+                                                
+                                                   <label for="refer_by"
+                                                    class="col-md-2 col-lg-2 col-sm-3 col-form-label fontweight">
+                                                    Reference By :
+                                                </label>
+                                                <div class="col-md-2 col-lg-2 col-sm-3">
+                                                    <span>{{ $eventData['refer_by'] ?? '—' }}</span>
+                                                </div>
+                                                
+                                                   <label for="name1"
                                                     class="col-md-2 col-lg-2  col-sm-3 col-form-label fontweight">Remarks :</label>
                                                 <div class="col-md-2 col-lg-2  col-sm-3">
                                                     <span>{{$eventData['remark'] ?? '—'}}</span>
                                                 </div>
-
-
-
                                             </div>
 
                                         </div>
@@ -281,26 +289,27 @@
                                         No:</label>
                                     <span class="ms-2">{{$ceremonyData['ceremony_no'] ?? '—'}}</span>
                                 </div>
-                                <div class="d-flex gap-2">
-
-                                    <!-- Edit Button -->
-                                    <button type="button"
-                                        class="btn btn-sm btn-outline-warning edit-option"
-                                        title="Edit"
-                                        data-id="{{ $ceremonyData['ceremony_no'] ?? '' }}"
-                                        data-url="{{ url('/api/event/' . $eventData['id'] . '/' . $ceremonyData['ceremony_name']) }}">
-                                        <i class="fa fa-edit"></i>
-                                    </button>
-
+                               <div class="d-flex gap-2">
+                            
+                                 <!-- Edit Button -->
+                                                                <button type="button"
+                                                                    class="btn btn-sm btn-outline-warning edit-option"
+                                                                    title="Edit"
+                                                                    data-id="{{ $ceremonyData['ceremony_no'] ?? '' }}"
+                                                                    data-url="{{ url('/api/event/' . $eventData['id'] . '/' . $ceremonyData['ceremony_name']) }}">
+                                                                    <i class="fa fa-edit"></i>
+                                                                </button>
+                           
 
                                     <!-- Delete Button -->
-                                    <!-- <button type="button"
+                                     <button type="button"
                                         class="btn btn-sm btn-outline-danger delete-option"
                                         title="Delete"
-                                        data-id="{{ $eventData['id'] }}"
-                                        data-url="{{ url('/api/event/delete/' . $eventData['id']) }}">
+                                        data-id="{{ $ceremonyData['ceremony_no'] }}"
+                                        data-url="{{ url('/api/ceremony/delete/' . $eventData['id']. '/' . $ceremonyData['ceremony_name']) }}">
                                         <i class="fa fa-trash"></i>
-                                    </button> -->
+                                    </button>
+
                                 </div>
                             </div>
 
@@ -430,33 +439,33 @@
                                                     <th scope="col">Camera Type</th>
                                                 </tr>
                                             </thead>
-                                            <tbody>
+                                                          <tbody>
                                                 @if(!empty($ceremonyData['services']) && is_array($ceremonyData['services']))
-                                                @php
-
-                                                $validServices = array_filter($ceremonyData['services'], function($service) {
-                                                return !empty($service['crew']) || !empty($service['camera_type']);
-                                                });
-                                                @endphp
-
-                                                @if(count($validServices) > 0)
-                                                @foreach($validServices as $service)
-                                                <tr>
-                                                    <td>{{ $service['booking_for_name'] ?? '—' }}</td>
-                                                    <td>{{ $service['crew']['id'] ?? '—' }}</td>
-                                                    <td>{{ $service['crew']['crew_name'] ?? '—' }}</td>
-                                                    <td>{{ $service['camera_type']['name'] ?? '—' }}</td>
-                                                </tr>
-                                                @endforeach
+                                                    @php
+                                                      
+                                                        $validServices = array_filter($ceremonyData['services'], function($service) {
+                                                            return !empty($service['crew']) || !empty($service['camera_type']);
+                                                        });
+                                                    @endphp
+                                            
+                                                    @if(count($validServices) > 0)
+                                                        @foreach($validServices as $service)
+                                                            <tr>
+                                                                <td>{{ $service['booking_for_name'] ?? '—' }}</td>
+                                                                <td>{{ $service['crew']['id'] ?? '—' }}</td>
+                                                                <td>{{ $service['crew']['crew_name'] ?? '—' }}</td>
+                                                                <td>{{ $service['camera_type']['name'] ?? '—' }}</td>
+                                                            </tr>
+                                                        @endforeach
+                                                    @else
+                                                        <tr>
+                                                            <td colspan="5" class="text-center">No Crews available</td>
+                                                        </tr>
+                                                    @endif
                                                 @else
-                                                <tr>
-                                                    <td colspan="5" class="text-center">No Crews available</td>
-                                                </tr>
-                                                @endif
-                                                @else
-                                                <tr>
-                                                    <td colspan="5" class="text-center">No services available</td>
-                                                </tr>
+                                                    <tr>
+                                                        <td colspan="5" class="text-center">No services available</td>
+                                                    </tr>
                                                 @endif
                                             </tbody>
                                         </table>
@@ -568,46 +577,6 @@
 
 
 
-    $(document).on('click', '.delete-option', async function(e) {
-        e.preventDefault();
-        const id = $(this).data('id');
-        const url = $(this).data('url');
-
-        const confirm = await Swal.fire({
-            title: 'Delete Ceremony',
-            text: `Are you sure you want to delete Ceremony ID: ${id}?`,
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonText: 'Yes, Delete',
-            cancelButtonText: 'Cancel'
-        });
-
-        if (confirm.isConfirmed) {
-            fetch(url, {
-                    method: 'DELETE',
-                    headers: {
-                        'Authorization': 'Bearer ' + globalJwtToken,
-                        'Accept': 'application/json',
-                        'X-Company-Id': sessionStorage.getItem("company_id") ?? ""
-                    }
-                })
-                .then(async response => {
-                    const result = await response.json();
-
-                    if (response.ok) {
-                        showAlert('success', result.message);
-                        // Optionally, you can remove the deleted ceremony from the DOM
-                    } else {
-                        showAlert('error', result.message || 'Something went wrong!');
-                    }
-                })
-                .catch(error => {
-                    showAlert('error', error.message);
-                });
-        }
-    });
-
-
 
     $(document).on('click', '.delete-event-option', async function(e) {
         e.preventDefault();
@@ -650,6 +619,66 @@
 </script>
 
 
+
+<script>
+   $(document).on('click', '.delete-option', async function(e) {
+    e.preventDefault();
+
+    const id = $(this).data('id');
+    const url = $(this).data('url');
+
+    const confirm = await Swal.fire({
+        title: 'Delete Ceremony',
+        text: `Are you sure you want to delete Ceremony No: ${id}?`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Yes, Delete',
+        cancelButtonText: 'Cancel'
+    });
+
+    if (!confirm.isConfirmed) return;
+
+    const jwtToken = await fetchJwtToken();
+    if (!jwtToken) {
+        Swal.fire('Error!', 'Authentication token not found', 'error');
+        return;
+    }
+
+    try {
+        const response = await fetch(url, {
+            method: 'DELETE',
+            headers: {
+                'Authorization': 'Bearer ' + jwtToken,
+                'Accept': 'application/json',
+                'Content-Type': 'application/json',
+                'X-Company-Id': sessionStorage.getItem("company_id") ?? "",
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+            },
+            credentials: 'include'
+        });
+
+        const contentType = response.headers.get('content-type');
+
+        if (contentType && contentType.includes('application/json')) {
+            const result = await response.json();
+            
+            if (response.ok && result.success) {
+                await Swal.fire('Deleted!', result.message, 'success');
+                location.reload();
+            } else {
+                Swal.fire('Error!', result.message || 'Something went wrong!', 'error');
+            }
+        } else {
+            const text = await response.text();
+            console.error('Non-JSON response:', text);
+            Swal.fire('Error!', 'Server returned an unexpected response. Check console for details.', 'error');
+        }
+    } catch (error) {
+        console.error('Fetch error:', error);
+        Swal.fire('Error!', 'Network error: ' + error.message, 'error');
+    }
+});
+</script>
 
 
 <!-- Footer Start -->

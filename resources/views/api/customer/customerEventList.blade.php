@@ -29,7 +29,7 @@
 
         <div class="row align-items-center">
             <div class="col-md-4">
-                <h5 class="card-title m-0 text-primary">Event List for Customer ID: {{ $customer['customer_id'] }}</h5>
+                <h5 class="card-title m-0 text-primary">Event List for Customer ID: {{ $customer['customer_id'] ?? '' }}</h5>
             </div>
             <div class="col-md-4  d-flex justify-content-center">
                 <div class="total-enquiry-badge bg-light p-2 rounded">

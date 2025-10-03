@@ -1,47 +1,107 @@
 <style>
-.header-wrapper {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  position: relative;
-  height: 60px;
-  padding: 0 10px;
-}
+    .header-wrapper {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: relative;
+        height: 60px;
+        padding: 0 10px;
+    }
 
-/* Container to flex-align center text */
-.header-center {
-  flex: 1;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
+    /* Container to flex-align center text */
+    .header-center {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
 
-/* Title text */
-.photostudio-title {
-  color: #ffffff;
-  font-weight: bold;
-  font-size: clamp(14px, 2vw, 18px);
-  text-shadow:
-    -1px -1px 0 #0066cc,
-     1px -1px 0 #0066cc,
-    -1px  1px 0 #0066cc,
-     1px  1px 0 #0066cc,
-     0 0 4px rgba(0,102,204,0.6);
-  text-align: center;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 100%;
-}
+    /* Title text */
+    /* .photostudio-title {
+        color: #ffffff;
+        font-weight: bold;
+        font-size: clamp(14px, 2vw, 18px);
+        text-shadow:
+            -1px -1px 0 #0066cc,
+            1px -1px 0 #0066cc,
+            -1px 1px 0 #0066cc,
+            1px 1px 0 #0066cc,
+            0 0 4px rgba(0, 102, 204, 0.6);
+        text-align: center;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 100%;
+    } */
 
-/* On very small screens */
-@media (max-width: 576px) {
-  .photostudio-title {
-    display: noone;
-  }
-}
+    /* Refined PhotoStudio Title CSS - Light and Subtle */
+    .photostudio-title {
+        font-size: clamp(14px, 2vw, 18px);
+        font-weight: bold;
+        text-align: center;
+        white-space: nowrap;
+        overflow: visible;
+        text-overflow: ellipsis;
+        max-width: 100%;
+        letter-spacing: 0.5px;
 
+        /* Light background with subtle styling */
+        background: rgba(255, 255, 255, 0.9);
+        padding: 8px 16px;
+        border-radius: 8px;
+        backdrop-filter: blur(4px);
+        border: 1px solid rgba(0, 0, 0, 0.1);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        position: relative;
 
+        /* Subtle text gradient - much more restrained */
+        color: #2c3e50;
+        background-image: linear-gradient(45deg, #2c3e50, #3498db, #2980b9);
+        background-size: 200% 200%;
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        animation: subtleGradientShift 6s ease-in-out infinite;
+
+        /* Light text shadow for readability */
+        text-shadow: 0 1px 2px rgba(255, 255, 255, 0.5);
+    }
+    
+
+    .title-container {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    @keyframes pulseGlow {
+        0% {
+            opacity: 0.4;
+            transform: scale(0.98);
+        }
+
+        100% {
+            opacity: 0.8;
+            transform: scale(1.02);
+        }
+    }
+
+    /* Mobile responsiveness */
+    @media (max-width: 576px) {
+
+        .photostudio-title,
+        .photostudio-title-alt {
+            display: none;
+        }
+    }
+
+    /* On very small screens */
+    @media (max-width: 576px) {
+        .photostudio-title {
+            display: noone;
+        }
+    }
 </style>
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <header class="pc-header no-print">
@@ -61,13 +121,13 @@
                 </li>
             </ul>
         </div>
-        
-       <!-- Center: Title -->
-    <div class="header-center">
-        <span class="photostudio-title fw-bold">
-          PhotoStudio Management Software
-        </span>
-    </div>
+
+        <!-- Center: Title -->
+        <div class="title-container">
+            <span class="photostudio-title">
+                Photo Studio Management Software
+            </span>
+        </div>
 
         <div class="ms-auto">
             <ul class="list-unstyled d-flex align-items-center">

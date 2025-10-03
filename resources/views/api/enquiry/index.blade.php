@@ -16,7 +16,7 @@
       <div class="col-md-12 col-sm-12 col-lg-12">
         <ul class="breadcrumb mb-3">
           <li class="breadcrumb-item"><a href="{{ route('api.dashboard') }}">Home</a></li>
-
+          
           <li class="breadcrumb-item" aria-current="page">{{$breadcrumbTitle}}</li>
         </ul>
       </div>
@@ -235,7 +235,7 @@
                         <option value="other" {{ old('event_id', $enquiry['event_id'] ?? '') == 'other' ? 'selected' : '' }}>Other</option>
                       </select>
                     </div>
-
+                  
 
                     @php
                     $selectedCeremonies = $selectedCeremonies ?? [];
@@ -250,7 +250,7 @@
                       </div>
                     </div>
 
-                    <!-- Label -->
+                      <!-- Label -->
                     <label id="lead_for_label" for="lead_for" class="col-md-2 col-sm-3 col-lg-2 mt-3 col-form-label fontweight d-none">
                       Lead For
                     </label>
@@ -336,7 +336,7 @@
                     </div>
 
 
-                <label for="taskassign" class="mt-3 col-md-2 col-sm-3 col-lg-2 col-form-label fontweight">
+             <label for="taskassign" class="mt-3 col-md-2 col-sm-3 col-lg-2 col-form-label fontweight">
                   Task Assign To 
                 </label>
                 <div class="col-md-2 col-sm-3 col-lg-2 mt-3">
@@ -350,8 +350,8 @@
     @endforeach
 </select>
 
-                  </select>
                 </div>
+                    
 
                     <label for="ivr_no" class="col-md-2 col-sm-3 col-lg-2 mt-3 col-form-label fontweight">IVR
                       Number</label>
@@ -359,8 +359,6 @@
                       <input type="text" name="ivr_no" class="form-control input-design" id="ivr_no"
                         placeholder="IVR Number" value="{{ old('ivr_no', $enquiry['ivr_no'] ?? '') }}">
                     </div>
-
-
                     
                     <label for="remarks"
                       class="col-md-2 col-sm-3 col-lg-2 mt-3 col-form-label fontweight">Remarks
@@ -424,7 +422,6 @@
             </tbody>
           </table>
         </div>
-
         <hr>
 
         <!-- ✅ Add Form Here -->

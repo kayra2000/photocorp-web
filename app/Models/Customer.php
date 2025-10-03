@@ -35,4 +35,11 @@ class Customer extends Model
     'deleted_by',
   ];
   protected $dates = ['deleted_at'];
+  
+    public function getEventTableDataByCustomerId()
+  {
+    return $this->hasMany(EventTable::class, 'customer_id');
+  }
+  
+  
 }

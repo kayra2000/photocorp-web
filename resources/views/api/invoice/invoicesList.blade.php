@@ -1120,7 +1120,6 @@
         new IntegratedTableManager();
     });
 </script>
-
 <script>
     function toggleActionMenu(icon) {
         event.stopPropagation();

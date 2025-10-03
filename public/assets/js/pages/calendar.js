@@ -79,23 +79,6 @@
                     right: "dayGridMonth,timeGridWeek,timeGridDay,listMonth",
                 },
 
-                // events: function (fetchInfo, successCallback, failureCallback) {
-                //     fetch(`${API_BASE_URL}/getCeremony-CalendarData`, {
-                //         headers: {
-                //             Authorization: "Bearer " + jwtToken,
-                //             Accept: "application/json",
-                //             "X-Company-Id":
-                //                 sessionStorage.getItem("company_id") ?? "",
-                //         },
-                //     })
-                //         .then((res) => res.json())
-                //         .then((data) => successCallback(data))
-                //         .catch((err) => {
-                //             console.error("Error loading ceremonies:", err);
-                //             failureCallback(err);
-                //         });
-                // },
-
                 events: function (fetchInfo, successCallback, failureCallback) {
                     const start = fetchInfo.startStr;
                     const end = fetchInfo.endStr;
@@ -112,10 +95,25 @@
                         }
                     )
                         .then((res) => res.json())
-                          .then((data) => {
-                                console.log("hii", data); // ✅ inside the block
-                                successCallback(data);
-                            })
+                        .then((data) => {
+                            // ✅ FIX: Adjust end dates for FullCalendar's exclusive behavior
+                            const adjustedData = data.map((event) => {
+                                if (event.end) {
+                                    const endDate = new Date(event.end);
+                                    // If it's a multi-day event (has end date different from start), add 1 day
+                                    const startDate = new Date(event.start);
+                                    if (endDate > startDate) {
+                                        endDate.setDate(endDate.getDate() + 1);
+                                        event.end = endDate
+                                            .toISOString()
+                                            .split("T")[0];
+                                    }
+                                }
+                                return event;
+                            });
+                            console.log("Adjusted events:", adjustedData);
+                            successCallback(adjustedData);
+                        })
                         .catch((err) => {
                             console.error("Error loading ceremonies:", err);
                             failureCallback(err);

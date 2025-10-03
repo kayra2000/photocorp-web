@@ -94,10 +94,10 @@
         <button class="btn btn-custom-tab {{ $currentRoute == 'api.crew.crewAccountEditorDetailsById' ? 'active' : '' }}">Editor Details</button>
       </a>
       @endif
-<!-- 
-      <a href="{{ route('api.crew.crewAccountBookingReport', $crewAccount['id']) }}">
-        <button class="btn btn-custom-tab {{ $currentRoute == 'api.crew.crewAccountBookingReport' ? 'active' : '' }}">Feedback</button>
-      </a> -->
+
+      <!--<a href="{{ route('api.crew.crewAccountBookingReport', $crewAccount['id']) }}">-->
+      <!--  <button class="btn btn-custom-tab {{ $currentRoute == 'api.crew.crewAccountBookingReport' ? 'active' : '' }}">Feedback</button>-->
+      <!--</a>-->
     </div>
   </div>
 

@@ -5,7 +5,11 @@ namespace App\Http\Controllers\API;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Helpers\MasterHelper;
+use App\Models\Customer;
+use App\Models\EventTable;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\DB;
+
 
 
 // class DashboardController extends Controller
@@ -24,17 +28,88 @@ class DashboardController extends BaseApiController
         $this->initToken($request);
         $company_id = session('company_id');
 
-        // Get today enquiries
         $response = Http::withToken($this->jwtToken)
             ->withHeaders($this->headers)
             ->get($this->apiBaseUrl . '/getTodayEnquiriesData');
         $enquiriesData = $response->json();
 
-        // Get company logo
-        // $response1 = Http::withToken($this->jwtToken)
-        //     ->withHeaders($this->headers)
-        //     ->get($this->apiBaseUrl . '/getCompanyLogo');
-        // $companyLogoData = $response1->json();
+
+        $dashboard_crewskills_data = DB::table('crew_skill as cs')
+            ->select(
+                'cs.id',
+                'cs.skill_name',
+                DB::raw("COUNT(mc.id) as count")
+            )
+            ->leftJoin('master_crews as mc', function ($join) {
+                $join->on(DB::raw("FIND_IN_SET(cs.id, mc.crew_skills)"), ">", DB::raw("0"));
+            })
+            ->where('cs.status', 1)
+            ->where('cs.company_id', $company_id)
+            ->where('mc.company_id', $company_id)
+            ->groupBy('cs.id', 'cs.skill_name')
+            ->get();
+        //dd($dashboard_crewskills_data);
+
+        $dashboard_event_data = DB::table('tbl_events as ecd')
+            ->join('master_events as c', 'ecd.event_name', '=', 'c.id')
+            ->select('ecd.event_name', 'c.name', DB::raw('COUNT(*) as count'))
+            //->where('ecd.status', 1)
+            ->where('ecd.company_id', $company_id)
+            ->groupBy('ecd.event_name', 'c.name')
+            ->get();
+
+        $dashboard_ceremony_data = DB::table('tbl_event_ceremony_details as ecd')
+            ->join('master_ceremonies as c', 'ecd.ceremony_name', '=', 'c.id')
+            ->select('ecd.ceremony_name', 'c.name', DB::raw('COUNT(*) as count'))
+            ->where('ecd.status', 1)
+            ->where('ecd.company_id', $company_id)
+            ->groupBy('ecd.ceremony_name', 'c.name')
+            ->get();
+
+        $dashboard_state_data = DB::table('master_customers')
+            ->select('state as name', DB::raw('count(*) as count'))
+            ->where('company_id', $company_id)
+            ->groupBy('state')
+            ->get();
+
+        $dashboard_city_data = DB::table('master_customers')
+            ->select('city as name', DB::raw('count(*) as count'))
+            ->where('company_id', $company_id)
+            ->groupBy('city')
+            ->get();
+
+        $dashboard_month_data = DB::table('tbl_event_ceremony_details')
+            ->select(
+                DB::raw("DATE_FORMAT(ceremony_start_date, '%M - %Y') as name"),
+                DB::raw('COUNT(*) as count')
+            )
+            ->where('company_id', $company_id)
+            ->whereNotNull('ceremony_start_date')
+            ->groupBy(DB::raw("DATE_FORMAT(ceremony_start_date, '%M - %Y')"))
+            ->orderBy(DB::raw("MIN(ceremony_start_date)"), 'asc')
+            ->get();
+        $dashboard_crew_data = DB::table('tbl_service_booking_for')
+            ->join('master_crews', 'tbl_service_booking_for.crew_id', '=', 'master_crews.id')
+            ->select(
+                'tbl_service_booking_for.crew_id',
+                'master_crews.crew_name as name',
+                DB::raw('SUM(rating) as total'),
+                DB::raw('ROUND(AVG(rating), 1) as count')
+            )
+            ->whereNotNull('tbl_service_booking_for.rating')
+            ->where('tbl_service_booking_for.company_id', $company_id)
+            ->groupBy('tbl_service_booking_for.crew_id', 'master_crews.crew_name')
+            ->get();
+
+        $customerEventList = EventTable::with('customer', 'eventName', 'getCeremonyData.ceremony')
+            ->where('company_id', $company_id)
+            ->orderBy('id', 'DESC')
+            ->get();
+
+        $customerDobList = Customer::where('company_id', $company_id)
+            ->orderBy('id', 'DESC')
+            ->get();
+
         $companyLogoData = MasterHelper::getCompanyLogo($company_id);
 
         $baseUrl = rtrim($this->apiBaseUrl, '/api');
@@ -54,7 +129,7 @@ class DashboardController extends BaseApiController
                 $breadcrumbTitle = 'Crew & Editor Dashboard';
                 return view('api.crewDashboard', compact('breadcrumbTitle', 'companyLogoData', 'baseUrl'));
             default:
-                return view('api.dashboard', compact('breadcrumbTitle', 'enquiriesData', 'companyLogoData', 'baseUrl'));
+                return view('api.dashboard', compact('breadcrumbTitle', 'enquiriesData', 'companyLogoData', 'baseUrl', 'customerEventList', 'customerDobList', 'dashboard_crewskills_data', 'dashboard_event_data', 'dashboard_ceremony_data', 'dashboard_state_data', 'dashboard_city_data', 'dashboard_month_data', 'dashboard_crew_data'));
         }
     }
 
@@ -64,7 +139,6 @@ class DashboardController extends BaseApiController
         $this->initToken($request);
         $company_id = session('company_id');
         $companyLogoData = MasterHelper::getCompanyLogo($company_id);
-        // dd($companyLogoData);
         $baseUrl = rtrim($this->apiBaseUrl, '/api');
         $breadcrumbTitle = 'Dashboard';
         $user_name = session('user_name');

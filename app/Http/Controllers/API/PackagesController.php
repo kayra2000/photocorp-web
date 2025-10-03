@@ -22,7 +22,7 @@ class PackagesController extends BaseApiController
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request, $id = null)
+      public function index(Request $request, $id = null)
     {
         $this->initToken($request);
         $company_id = session('company_id');
@@ -75,14 +75,15 @@ class PackagesController extends BaseApiController
         ));
     }
 
-    public function getPackages()
+
+  public function getPackages()
     {
         $company_id = session('company_id');
         return Package::where('status', 1)->where('company_id', $company_id)->get();
     }
 
 
-    public function packageEdit(Request $request, $id = null)
+ public function packageEdit(Request $request, $id = null)
     {
         $this->initToken($request);
         $company_id = session('company_id');

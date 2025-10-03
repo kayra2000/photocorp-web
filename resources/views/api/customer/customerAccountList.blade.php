@@ -5,9 +5,9 @@
 
 <!-- [ Header ] end -->
 <style>
-    .table {
-        height: 160px;
-    }
+  .table {
+    height: 160px;
+  }
 </style>
 
 
@@ -19,7 +19,7 @@
             <div class="col-md-12">
                 <ul class="breadcrumb mb-3">
                     <li class="breadcrumb-item"><a href="{{ route('api.dashboard') }}">Home</a></li>
-
+                    
                     <li class="breadcrumb-item" aria-current="page">Master Entry</li>
                     <li class="breadcrumb-item" aria-current="page">Customer Account List</li>
                 </ul>
@@ -299,9 +299,7 @@
                     </table>
                 </div>
 
-                <!-- Modal for Filter -->
-
-
+               
             </div>
         </div>
     </div>

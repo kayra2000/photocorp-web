@@ -2,9 +2,9 @@
 @extends('api.layout.app')
 @section('content')
 <style>
-    .table {
-        height: 160px;
-    }
+  .table {
+    height: 160px;
+  }
 </style>
 
 <!-- [ Main Content ] start -->
@@ -14,7 +14,7 @@
             <div class="col-md-12">
                 <ul class="breadcrumb mb-3">
                     <li class="breadcrumb-item"><a href="{{ route('api.dashboard') }}">Home</a></li>
-
+                    
                     <li class="breadcrumb-item" aria-current="page">Post Production</li>
                     <li class="breadcrumb-item" aria-current="page"> Reports</li>
 
@@ -217,7 +217,7 @@
 
                                                 </ul>
                                             </div> -->
-
+                                 
 
                                     <div class="d-flex align-items-center justify-content-center gap-2">
                                         {{-- Create Icon --}}
@@ -251,7 +251,6 @@
         </div>
     </div>
 </div>
-
 <script>
     class IntegratedTableManager {
         constructor() {

@@ -14,8 +14,6 @@ class EventTable extends Model
   protected $fillable = [
     'company_id',
     'customer_id',
-    'refer_by',
-    'payment_type',
     'com_business_address_id',
     'event_id',
     'groom_name',
@@ -69,7 +67,7 @@ class EventTable extends Model
     return $this->belongsTo(ComBusinessAddress::class, 'com_business_address_id', 'id');
   }
 
-  // In EventTable model
+
 
   public function eventName()
   {
@@ -102,14 +100,14 @@ class EventTable extends Model
   {
     return $this->hasMany(Service::class, 'company_id', 'company_id');
   }
-
+  
   public function crewaccounts()
-  {
+{
     return $this->hasMany(CrewAccount::class, 'event_id', 'id');
-  }
+}
 
-  public function otherincomeexpenseaccounts()
-  {
+public function otherincomeexpenseaccounts()
+{
     return $this->hasMany(ExpenseIncome::class, 'event_id', 'id');
-  }
+}
 }

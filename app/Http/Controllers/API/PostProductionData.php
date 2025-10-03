@@ -51,7 +51,7 @@ class PostProductionData extends BaseApiController
     }
 
 
-   public function eventDetailsCeremony($id, $eventId)
+    public function eventDetailsCeremony($id, $eventId)
     {
         $company_id = session('company_id');
 
@@ -81,7 +81,6 @@ class PostProductionData extends BaseApiController
         $company_id = session('company_id');
 
         $viewPostProductions = $this->PostProductionView();
-        // dd($viewPostProductions);
         return view('api.postProduction.view_report', compact('viewPostProductions'));
     }
 

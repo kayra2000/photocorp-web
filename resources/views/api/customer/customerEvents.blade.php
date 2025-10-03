@@ -454,11 +454,11 @@
                 <td>{{ $customer['customer_id'] ?? '—' }}</td>
                 <td>{{ $customer['customer_name'] ?? '—' }}</td>
                 <td>{{ $customer['mobile_no'] ?? '—' }}</td>
-                <td>{{ count($customer['get_event_table_data_by_customer_id']) ?? 0 }}</td>
-                <td>{{ collect($customer['get_event_table_data_by_customer_id'])->sum('bill_amount') ?? 0 }}</td>
-                <td>{{ collect($customer['get_event_table_data_by_customer_id'])->sum('advanced_taken') ?? 0 }}</td>
-                <td>{{ collect($customer['get_event_table_data_by_customer_id'])->sum('discount') ?? 0 }}</td>
-                <td>{{ collect($customer['get_event_table_data_by_customer_id'])->sum('balance_amount') ?? 0 }}</td>
+                <td>{{ count($customer['GetEventTableDataByCustomerId']) ?? 0 }}</td>
+                <td>{{ collect($customer['GetEventTableDataByCustomerId'])->sum('bill_amount') ?? 0 }}</td>
+                <td>{{ collect($customer['GetEventTableDataByCustomerId'])->sum('advanced_taken') ?? 0 }}</td>
+                <td>{{ collect($customer['GetEventTableDataByCustomerId'])->sum('discount') ?? 0 }}</td>
+                <td>{{ collect($customer['GetEventTableDataByCustomerId'])->sum('balance_amount') ?? 0 }}</td>
 
                 <td>{{ $customer['address'] ?? '—' }}</td>
                 <td>{{ $customer['city'] ?? '—' }}</td>

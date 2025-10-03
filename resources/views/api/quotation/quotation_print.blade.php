@@ -1,6 +1,101 @@
 @extends('api.layout.app')
 @section('content')
 <style>
+  /* Ensure image and canvas take full width of container */
+  .image-container {
+    width: 100%;
+    page-break-inside: avoid;
+    margin-bottom: 15px;
+  }
+
+  .image-container img,
+  .image-container canvas {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    object-fit: contain;
+    display: block;
+    border-radius: 10px;
+  }
+.confirm-quotation-container {
+  height: auto !important;       /* grow only as much as needed */
+  min-height: 0 !important;      /* remove forced minimum height */
+  padding-bottom: 0 !important;  /* remove extra space at bottom */
+  margin-bottom: 0 !important;   /* avoid big gaps between blocks */
+  overflow: visible !important;  /* make sure content is fully shown */
+}
+  #preProImagePlaceholder,
+  #postProImagePlaceholder {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    overflow: hidden;
+    page-break-inside: avoid;
+  }
+
+  /* Adjust print media query */
+  @media print {
+    .image-container,
+    #preProImagePlaceholder,
+    #postProImagePlaceholder,
+    #preProImagePlaceholder canvas,
+    #postProImagePlaceholder canvas {
+      width: 100% !important;
+      max-width: 100% !important;
+      height: auto !important;
+      page-break-inside: avoid !important;
+      display: block !important;
+      visibility: visible !important;
+    }
+    .studio-header {
+      page-break-before: auto; /* Changed to auto to allow content flow */
+    }
+    /*.first-page,*/
+    /*.second-page,*/
+    /*.third-page {*/
+    /*  padding: 20px;*/
+    /*  position: relative;*/
+    /*  page-break-inside: avoid;*/
+    /*}*/
+    .post-pro-image-section {
+      page-break-before: auto; /* Changed to auto */
+    }
+    /*.keep-together, .event-highlight, .studio-table, .section-header, .contact-section, .signature-section {*/
+    /*  page-break-inside: avoid;*/
+    /*}*/
+    li {
+      page-break-inside: avoid;
+    }
+    p, div {
+      orphans: 3;
+      widows: 3;
+    }
+  }
+
+  /* Remove page-break-before from image containers */
+  #preProImageContainer,
+  #postProImageContainer {
+    page-break-before: auto !important;
+  }
+
+  /* Make studio-header full width in print */
+  @media print {
+    .studio-header {
+      flex-direction: row;
+      align-items: center;
+      text-align: left;
+      margin-bottom: 20px;
+    }
+    .studio-logo {
+      width: 20% !important;
+      height: auto;
+    }
+    .studio-logo img {
+      width: 100%;
+      height: auto;
+    }
+  }
+
   /* Responsive */
   @media (max-width: 768px) {
     .action-buttons {
@@ -120,6 +215,14 @@
     overflow: hidden;
     position: relative;
   }
+  
+  .quotation-container {
+  height: auto;       /* let it grow with content */
+  max-height: none;   /* remove any restriction */
+  overflow: visible;  /* ensure text is not hidden */
+  white-space: normal; /* wrap long text */
+  word-break: break-word; /* prevent overflow from long words */
+}
 
   .quotation-container::before {
     content: "";
@@ -147,7 +250,6 @@
     padding-bottom: 15px;
     border-bottom: 3px solid transparent;
     background: linear-gradient(90deg, rgba(2, 0, 36, 1) 0%, rgba(63, 142, 181, 1) 35%, rgba(50, 108, 120, 1) 100%) bottom/100% 3px no-repeat;
-    page-break-before: always;
   }
 
   .studio-header h1 {
@@ -160,6 +262,7 @@
     display: flex;
     align-items: center;
     gap: 15px;
+    margin: 0;
   }
 
   .studio-logo {
@@ -570,7 +673,7 @@
     }
     @page {
       size: A4;
-      margin: 20mm 15mm 20mm 15mm;
+      margin: 15mm; /* Same margin for all sides */
       @top-left { content: none !important; }
       @top-center { content: none !important; }
       @top-right { content: none !important; }
@@ -614,28 +717,28 @@
 </style>
 
 <div class="container py-4">
-  <div class="quotation-container">
+  <div class="quotation-container confirm-quotation-container">
     <div class="first-page">
        <!-- Pre-Production Image -->
-           @isset($quotations['pre_pro_image'])
-    <div class="image-container" id="preProImageContainer">
-        @php
-            $preExt = pathinfo($quotations['pre_pro_image'], PATHINFO_EXTENSION);
-            $preUrl = $baseUrl . '/storage/' . $quotations['pre_pro_image'];
-        @endphp
-        @if(in_array(strtolower($preExt), ['jpg', 'jpeg', 'png', 'webp', 'gif']))
-            <img src="{{ $preUrl }}" alt="Pre Production Image" loading="lazy">
-        @elseif(strtolower($preExt) === 'pdf')
-            <div id="preProImagePlaceholder" class="pdf-loading">
-                <div class="pdf-loading-message">Processing PDF...</div>
-            </div>
-        @endif
-    </div>
+  
+@isset($quotations['pre_pro_image'])
+<div class="image-container" id="preProImageContainer">
+    @php
+        $preExt = pathinfo($quotations['pre_pro_image'], PATHINFO_EXTENSION);
+        $preUrl = $baseUrl . '/storage/' . $quotations['pre_pro_image'];
+    @endphp
+    @if(in_array(strtolower($preExt), ['jpg', 'jpeg', 'png', 'webp', 'gif']))
+        <img src="{{ $preUrl }}" alt="Pre Production Image" loading="lazy">
+    @elseif(strtolower($preExt) === 'pdf')
+        <div id="preProImagePlaceholder" class="pdf-loading">
+            <div class="pdf-loading-message">Processing PDF...</div>
+        </div>
+    @endif
+</div>
 @endisset
 
       <div class="studio-header keep-together">
-
-        @php
+          @php
         $replacements = [
         '[studio name]' => $quotations['studio']['company_name'] ?? '',
         '[event name]' => $quotations['event_name']['name'] ?? '',
@@ -648,7 +751,6 @@
         $quotations['header_text']
         );
         @endphp
-
         <h1>
           <i class="fas fa-camera"></i>
           Pricing Proposal
@@ -662,7 +764,6 @@
           </div>
         </div>
       </div>
-
 
       <div class="main-title  keep-together">
         <h2>{{ $quotations['studio']['company_name'] ?? '' }}</h2>
@@ -741,172 +842,61 @@
       @php $Total = 0; @endphp
       <div class="keep-together">
 
-        <table class="studio-table">
-          <thead>
-            <tr style="color: white;">
-              <th> <i class="fas fa-church"></i> Ceremony</th>
-              <th>
-                <i class="fas fa-concierge-bell"></i> Services
-              </th>
-              <th class="text-end">
-                Amount
-              </th>
-            </tr>
-          </thead>
-
-          <tbody>
-            <!-- Ceremony 1 -->
-            <tr>
-              <td><i class="fas fa-star"></i> Wedding</td>
-              <td>
-                Venue Setup<br>
-                Catering (Team Members: 5)<br>
-                Photography (Team Members: 3)<br>
-              </td>
-              <td class="text-end">
-                <i class="fa fa-inr" aria-hidden="true"></i>1,50,000 <br>
-                <i class="fa fa-inr" aria-hidden="true"></i>50,000 <br>
-                <i class="fa fa-inr" aria-hidden="true"></i>25,000 <br>
-              </td>
-            </tr>
-
-            <!-- Ceremony 2 -->
-            <tr>
-              <td><i class="fas fa-star"></i> Engagement</td>
-              <td>
-                Decoration<br>
-                Catering (Team Members: 4)<br>
-              </td>
-              <td class="text-end">
-                <i class="fa fa-inr" aria-hidden="true"></i>40,000 <br>
-                <i class="fa fa-inr" aria-hidden="true"></i>30,000 <br>
-              </td>
-            </tr>
-
-            <!-- Ceremony 3 -->
-            <tr>
-              <td><i class="fas fa-star"></i> Birthday</td>
-              <td>
-                Balloons Setup<br>
-                Music System (Team Members: 2)<br>
-              </td>
-              <td class="text-end">
-                <i class="fa fa-inr" aria-hidden="true"></i>10,000 <br>
-                <i class="fa fa-inr" aria-hidden="true"></i>15,000 <br>
-              </td>
-            </tr>
-
-            <!-- Ceremony 4 -->
-            <tr>
-              <td><i class="fas fa-star"></i> Anniversary</td>
-              <td>
-                Catering (Team Members: 3)<br>
-                Lighting Setup<br>
-              </td>
-              <td class="text-end">
-                <i class="fa fa-inr" aria-hidden="true"></i>35,000 <br>
-                <i class="fa fa-inr" aria-hidden="true"></i>20,000 <br>
-              </td>
-            </tr>
-
-            <!-- Ceremony 5 -->
-            <tr>
-              <td><i class="fas fa-star"></i> Corporate Event</td>
-              <td>
-                Stage Setup<br>
-                Sound System (Team Members: 4)<br>
-                Catering (Team Members: 6)<br>
-                Catering (Team Members: 6)<br>
-              </td>
-              <td class="text-end">
-                <i class="fa fa-inr" aria-hidden="true"></i>60,000 <br>
-                <i class="fa fa-inr" aria-hidden="true"></i>25,000 <br>
-                <i class="fa fa-inr" aria-hidden="true"></i>40,000 <br>
-              </td>
-            </tr>
-
-            <!-- Ceremony 6 -->
-            <tr>
-              <td><i class="fas fa-star"></i> Housewarming</td>
-              <td>
-                Decoration<br>
-                Catering (Team Members: 2)<br>
-              </td>
-              <td class="text-end">
-                <i class="fa fa-inr" aria-hidden="true"></i>15,000 <br>
-                <i class="fa fa-inr" aria-hidden="true"></i>10,000 <br>
-              </td>
-            </tr>
-
-            <!-- Ceremony 7 -->
-            <tr>
-              <td><i class="fas fa-star"></i> Naming Ceremony</td>
-              <td>
-                Decoration<br>
-                Photography (Team Members: 1)<br>
-              </td>
-              <td class="text-end">
-                <i class="fa fa-inr" aria-hidden="true"></i>20,000 <br>
-                <i class="fa fa-inr" aria-hidden="true"></i>8,000 <br>
-              </td>
-            </tr>
-
-            <!-- Ceremony 8 -->
-            <tr>
-              <td><i class="fas fa-star"></i> Festival</td>
-              <td>
-                Lighting Setup<br>
-                Catering (Team Members: 5)<br>
-              </td>
-              <td class="text-end">
-                <i class="fa fa-inr" aria-hidden="true"></i>25,000 <br>
-                <i class="fa fa-inr" aria-hidden="true"></i>45,000 <br>
-              </td>
-            </tr>
-
-            <!-- Ceremony 9 -->
-            <tr>
-              <td><i class="fas fa-star"></i> Seminar</td>
-              <td>
-                Stage Setup<br>
-                Audio Visual (Team Members: 3)<br>
-              </td>
-              <td class="text-end">
-                <i class="fa fa-inr" aria-hidden="true"></i>30,000 <br>
-                <i class="fa fa-inr" aria-hidden="true"></i>20,000 <br>
-              </td>
-            </tr>
-
-            <!-- Ceremony 10 -->
-            <tr>
-              <td><i class="fas fa-star"></i> Retreat</td>
-              <td>
-                Venue Setup<br>
-                Catering (Team Members: 8)<br>
-                Entertainment (Team Members: 2)<br>
-              </td>
-              <td class="text-end">
-                <i class="fa fa-inr" aria-hidden="true"></i>70,000 <br>
-                <i class="fa fa-inr" aria-hidden="true"></i>55,000 <br>
-                <i class="fa fa-inr" aria-hidden="true"></i>30,000 <br>
-              </td>
-            </tr>
-
-            <!-- Grand Total -->
-            <tr class="total-row">
-              <td colspan="2" class="text-start">
-                <strong><i class="fas fa-calculator"></i> Total Package Value:</strong>
-              </td>
-              <td class="text-end">
-                <strong>
-                  <i class="fa fa-inr" aria-hidden="true"></i>5,76,000
-                </strong>
-              </td>
-            </tr>
-          </tbody>
-
-
-        </table>
+      <!-- Services Table -->
+            @php $Total = 0; @endphp
+            <table class="studio-table">
+                <thead>
+                    <tr>
+                        <th><i class="fas fa-church"></i> Ceremony</th>
+                        <th><i class="fas fa-concierge-bell"></i> Services</th>
+                        <th class="text-end">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @php
+                        $groupedQuotations = collect($quotationsServices ?? [])->groupBy('ceremonyName');
+                    @endphp
+                    @foreach ($groupedQuotations as $ceremonyName => $services)
+                        @php
+                            $ceremonyTotal = $services->sum(function($service) {
+                                return $service->total ?? 0;
+                            });
+                            $Total += $ceremonyTotal;
+                        @endphp
+                        <tr>
+                            <td><i class="fas fa-star"></i> {{ $ceremonyName ?? 'Ceremony' }}</td>
+                            <td>
+                                @foreach ($services as $service)
+                                    {{ $service->service_name ?? '' }}
+                                    @if(!empty($service->qty))
+                                        (Team Members: {{ $service->qty }})
+                                    @endif
+                                    <br>
+                                @endforeach
+                            </td>
+                            <td class="text-end">
+                                @foreach ($services as $service)
+                                    @if (!empty($service->price))
+                                        <i class="fa fa-inr" aria-hidden="true"></i>
+                                        {{ number_format($service->total) }} <br>
+                                    @endif
+                                @endforeach
+                            </td>
+                        </tr>
+                    @endforeach
+                    <tr class="total-row">
+                        <td colspan="2" class="text-start">
+                            <strong><i class="fas fa-calculator"></i> Total Package Value:</strong>
+                        </td>
+                        <td class="text-end">
+                            <strong>
+                                <i class="fa fa-inr" aria-hidden="true"></i>
+                                {{ number_format($quotations['charges'] ?? $Total) }}
+                            </strong>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
       </div>
     </div>
     <div class="second-page">
@@ -938,7 +928,7 @@
 
       </div>
 
-      <div style="margin-top: 8mm;">
+      <div class="keep-together">
         <h4 class="section-header">
           <i class="fas fa-file-contract"></i>
           Terms & Conditions
@@ -981,32 +971,41 @@
               {{ $quotations['studio']['city'] ?? '' }}, {{ $quotations['studio']['state'] ?? '' }},{{ $quotations['studio']['pincode'] ?? '' }}
             </p>
           </div>
-          <div class="col-md-6">
-            @if(!empty($quotations['studio']['email_id'] ?? ''))
-            <p style="margin-bottom: 10px">
-              <i class="fas fa-envelope" style="margin-right: 10px"></i>
-              <a href="">{{ $quotations['studio']['email_id'] ?? '' }}</a>
-            </p>
+             <div class="col-md-6">
+                       @if(!empty($quotations['studio']['email_id']))
+                <p style="margin-bottom: 10px">
+                    <i class="fas fa-envelope" style="margin-right: 10px"></i>
+                    <a href="">
+                        {{ $quotations['studio']['email_id'] }}
+                    </a>
+                </p>
             @endif
-            @if(!empty($quotations['studio']['insta_link'] ?? ''))
-            <p style="margin-bottom: 10px">
-              <i class="fab fa-instagram" style="margin-right: 10px"></i>
-              <a href="https://instagram.com/pixelperfectstudio">{{ $quotations['studio']['insta_link'] ?? '' }}</a>
-            </p>
+            
+            @if(!empty($quotations['studio']['insta_link']))
+                <p style="margin-bottom: 10px">
+                    <i class="fab fa-instagram" style="margin-right: 10px"></i>
+                    <a href="{{ $quotations['studio']['insta_link'] }}" target="_blank">
+                        {{ $quotations['studio']['insta_link'] }}
+                    </a>
+                </p>
             @endif
-            @if(!empty($quotations['studio']['website_link'] ?? ''))
-            <p style="margin-bottom: 10px">
-              <i class="fas fa-globe" style="margin-right: 10px"></i>
-              <a href="https://www.pixelperfectstudio.com">{{ $quotations['studio']['website_link'] ?? '' }}</a>
-            </p>
+            
+            @if(!empty($quotations['studio']['website_link']))
+                <p style="margin-bottom: 10px">
+                    <i class="fas fa-globe" style="margin-right: 10px"></i>
+                    <a href="{{ $quotations['studio']['website_link'] }}" target="_blank">
+                        {{ $quotations['studio']['website_link'] }}
+                    </a>
+                </p>
             @endif
-
-            @if(!empty($quotations['studio']['facebook_link'] ?? ''))
-            <p style="margin-bottom: 0">
-              <i class="fab fa-facebook" style="margin-right: 10px"></i>
-              <a href="">{{ $quotations['studio']['facebook_link'] ?? '' }}</a>
-            </p>
-            @endif
+            
+            
+                        @if(!empty($quotations['studio']['facebook_link'] ?? ''))
+                        <p style="margin-bottom: 0">
+                          <i class="fab fa-facebook" style="margin-right: 10px"></i>
+                          <a href="{{ $quotations['studio']['facebook_link'] ?? '' }}" target="_blank">{{ $quotations['studio']['facebook_link'] ?? '' }}</a>
+                        </p>
+                        @endif
           </div>
         </div>
       </div>
@@ -1033,20 +1032,21 @@
 
     
         <!-- Post-Production Images -->
-       @isset($quotations['post_pro_images'])
-    <div class="image-container" id="postProImageContainer">
-        @php
-            $postExt = pathinfo($quotations['post_pro_images'], PATHINFO_EXTENSION);
-            $postUrl = $baseUrl . '/storage/' . $quotations['post_pro_images'];
-        @endphp
-        @if(in_array(strtolower($postExt), ['jpg', 'jpeg', 'png', 'webp', 'gif']))
-            <img src="{{ $postUrl }}" alt="Post Production Image" loading="lazy">
-        @elseif(strtolower($postExt) === 'pdf')
-            <div id="postProImagePlaceholder" class="pdf-loading">
-                <div class="pdf-loading-message">Processing PDF...</div>
-            </div>
-        @endif
-    </div>
+   
+@isset($quotations['post_pro_images'])
+<div class="image-container" id="postProImageContainer">
+    @php
+        $postExt = pathinfo($quotations['post_pro_images'], PATHINFO_EXTENSION);
+        $postUrl = $baseUrl . '/storage/' . $quotations['post_pro_images'];
+    @endphp
+    @if(in_array(strtolower($postExt), ['jpg', 'jpeg', 'png', 'webp', 'gif']))
+        <img src="{{ $postUrl }}" alt="Post Production Image" loading="lazy">
+    @elseif(strtolower($postExt) === 'pdf')
+        <div id="postProImagePlaceholder" class="pdf-loading">
+            <div class="pdf-loading-message">Processing PDF...</div>
+        </div>
+    @endif
+</div>
 @endisset
 
     <div class="action-buttons no-print pb-3">
@@ -1120,7 +1120,7 @@
 <script>
     pdfjsLib.GlobalWorkerOptions.workerSrc = '{{ asset("assets/js/pdf.worker.min.js") }}';
 
-   function renderPDFAsImage(pdfUrl, containerId, scale = 1.5) {
+ function renderPDFAsImage(pdfUrl, containerId, scale = 1.5) {
   const container = document.getElementById(containerId);
   if (!container) {
     console.error(`Container ${containerId} not found`);
@@ -1136,8 +1136,15 @@
         const viewport = page.getViewport({ scale });
         const canvas = document.createElement('canvas');
         const context = canvas.getContext('2d');
-        canvas.width = viewport.width;
-        canvas.height = viewport.height;
+
+        // Ensure canvas fits within A4 height (approx 700px)
+        const maxHeight = 700;
+        const maxWidth = container.offsetWidth;
+        const scaleFactor = Math.min(maxWidth / viewport.width, maxHeight / viewport.height);
+        const scaledViewport = page.getViewport({ scale: scale * scaleFactor });
+
+        canvas.width = scaledViewport.width;
+        canvas.height = scaledViewport.height;
         canvas.style.marginBottom = '20px';
         canvas.style.borderRadius = '10px';
         canvas.style.width = '100%';
@@ -1146,7 +1153,7 @@
         container.appendChild(canvas);
         return page.render({
           canvasContext: context,
-          viewport: viewport
+          viewport: scaledViewport
         }).promise;
       });
       renderPromises.push(pagePromise);

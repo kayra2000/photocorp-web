@@ -332,21 +332,9 @@
               <tr>
                 <td>
                   <a href="#" class="view-option" data-id="{{ $quotation['id'] ?? '' }}"><i class="fas fa-print text-primary"></i></a>
-                   @if(empty($quotation['enquiry_id']))
+                  @if(empty($quotation['enquiry_id']))
                   <a href="#" class="edit-option" data-id="{{ $quotation['id'] ?? '' }}" data-url="{{ route('api.quotation.edit', ['id' => $quotation['id']]) }}"><i class="fa fa-edit text-warning"></i></a>
                   @endif
-
-
-                  <!-- <i class="fa-solid fa-ellipsis-vertical actionButton"></i>
-                    <div class="actionMenu" style="display: none;">
-                      <ul class="m-0 p-2">
-                        <li>
-                          <a href="#" class="view-option" data-id="{{ $quotation['id'] }}"><i class="fa fa-eye text-primary"></i></a>
-                        </li>
-                        <li><a href="#" class="edit-option" data-id="{{ $quotation['id'] }}"><i class="fa fa-edit text-warning"></i></a></li>
-                        <li><a href="#" class="delete-option" data-id="{{ $quotation['id'] }}"><i class="fa fa-trash text-danger"></i></a></li>
-                      </ul>
-                    </div> -->
                 </td>
                 <td>{{ $quotation['q_id'] ?? '—' }}</td>
                 <td>{{ \Carbon\Carbon::parse($quotation['created_at'] ?? '')->format('d-m-Y') }}</td>
@@ -1056,7 +1044,6 @@
     new IntegratedTableManager();
   });
 </script>
-
 <!-- Footer Start -->
 @endsection
 <!-- Footer End -->

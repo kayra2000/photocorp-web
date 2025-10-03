@@ -6,7 +6,7 @@
       <div class="col-md-12 col-sm-12 col-lg-12">
         <ul class="breadcrumb mb-3">
           <li class="breadcrumb-item"><a href="{{ route('api.dashboard') }}">Home</a></li>
-          
+
           <li class="breadcrumb-item active" aria-current="page">{{ $breadcrumbCrewTitle }}</li>
         </ul>
       </div>
@@ -37,6 +37,18 @@
             @csrf
             <div class="row">
               <input type="hidden" name="company_id" value="{{$company_id}}">
+
+              <div class="d-flex justify-content-between align-items-center">
+                <div class="fs-5 fw-bold"></div>
+
+                <button type="button" class="btn btn-sm btn-outline-dark d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#changePasswordModal">
+                  <svg class="pc-icon me-2" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M6 10v-4c0-3.313 2.687-6 6-6s6 2.687 6 6v4h1c1.103 0 2 .897 2 2v8c0 1.103-.897 2-2 2H5c-1.103 0-2-.897-2-2v-8c0-1.103.897-2 2-2h1zm2 0h8v-4c0-2.206-1.794-4-4-4s-4 1.794-4 4v4z" />
+                  </svg>
+                  <span>Change Password</span>
+                </button>
+              </div>
+
 
 
               <div class="col-md-2 col-sm-2 col-lg-2">
@@ -179,10 +191,10 @@
 
                     <div class="col-md-4">
                       <div class="row align-items-center">
-                        <label for="crewEmail" class="col-sm-6 col-form-label fontweight">Email/Username*</label>
+                        <label for="crewEmail" class="col-sm-6 col-form-label fontweight">Email/Username</label>
                         <div class="col-sm-6">
                           <input type="email" name="crew_email" class="form-control input-design" id="crewEmail"
-                            placeholder="Email" value="{{ $crew['crew_email'] ?? '' }}" required>
+                            placeholder="Email" value="{{ $crew['crew_email'] ?? '' }}">
                         </div>
                       </div>
                     </div>
@@ -190,10 +202,10 @@
                     @if(empty($crew['crew_password']))
                     <div class="col-md-4">
                       <div class="row align-items-center">
-                        <label for="crew_password" class="col-sm-6 col-form-label fontweight">Password*</label>
+                        <label for="crew_password" class="col-sm-6 col-form-label fontweight">Password</label>
                         <div class="col-sm-6 position-relative">
                           <input type="password" name="crew_password" value="{{ $crew['crew_password'] ?? '' }}"
-                            class="form-control input-design" id="crew_password" placeholder="Enter Password" required>
+                            class="form-control input-design" id="crew_password" placeholder="Enter Password">
 
                           <!-- Eye icon -->
                           <i class="bi bi-eye-slash toggle-password" onclick="togglePassword()"
@@ -254,7 +266,7 @@
 
                     <div class="col-md-4">
                       <div class="row">
-                        <label for="crewImage" class="col-sm-6 col-form-label fontweight">Crew Image*
+                        <label for="crewImage" class="col-sm-6 col-form-label fontweight">Crew Image
 
                         </label>
 
@@ -262,7 +274,7 @@
                           <div class="drop-zone d-flex align-items-center gap-2" id="dropZoneImage">
                             <i class="fa fa-upload"></i>
                             <span>Upload</span>
-                            <input type="file" id="crewImage" name="crew_image" accept="image/*" @if(empty($crew['crew_image'])) required @endif>
+                            <input type="file" id="crewImage" name="crew_image" accept="image/*">
                           </div>
 
                           <!-- Image Preview -->
@@ -280,7 +292,7 @@
                     <div class="col-md-4">
                       <div class="row">
                         <label for="crewDocs" class="col-sm-6 col-form-label fontweight">
-                          Crew Doc*
+                          Crew Doc
                         </label>
                         <div class="col-sm-6">
                           <div class="drop-zone d-flex align-items-center gap-2" id="dropZoneDocs">
@@ -289,8 +301,7 @@
                             <input type="file"
                               id="crewDocs"
                               name="crew_doc"
-                              accept=".pdf,.doc,.docx"
-                              @if(empty($crew['crew_doc'])) required @endif>
+                              accept=".pdf,.doc,.docx">
                           </div>
                           <small class="text-muted">* Max file size: 2MB</small>
 
@@ -423,6 +434,55 @@
 </div>
 
 
+<!-- Change Password Modal -->
+<div class="modal fade" id="changePasswordModal" tabindex="-1" aria-labelledby="changePasswordModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="changePasswordModalLabel">
+          <i class="fas fa-key me-2"></i>Change Password
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <!-- Alert for messages -->
+        <div id="alertContainer"></div>
+
+        <form id="crewChangePasswordForm" enctype="multipart/form-data">
+          @csrf
+
+          <!-- New Password -->
+          <div class="mb-3">
+            <label class="form-label fontweight">New Password*</label>
+            <div class="input-group">
+              <input type="password" class="form-control" name="new_password" id="new_password" placeholder="Enter new password" required>
+              <span class="input-group-text toggle-password" data-target="new_password">
+                <i class="fas fa-eye"></i>
+              </span>
+            </div>
+          </div>
+
+          <!-- Confirm Password -->
+          <div class="mb-3">
+            <label class="form-label fontweight">Confirm Password*</label>
+            <div class="input-group">
+              <input type="password" class="form-control" name="new_password_confirmation" id="new_password_confirmation" placeholder="Confirm new password" required>
+              <span class="input-group-text toggle-password" data-target="new_password_confirmation">
+                <i class="fas fa-eye"></i>
+              </span>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer d-flex justify-content-center">
+        <button type="button" class="btn btn-outline-dark btn-sm me-2" style="border-radius: 10px;" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" form="crewChangePasswordForm" class="btn btn-primary btn-sm btn-style">
+          <i class="fas fa-save me-1"></i>Update Password
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
 
 <style>
   .drop-zone {
@@ -457,6 +517,140 @@
     color: #666;
   }
 </style>
+
+
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    // Initialize toggle functionality when the modal is shown
+    const changePasswordModal = document.getElementById('changePasswordModal');
+    if (changePasswordModal) {
+      changePasswordModal.addEventListener('shown.bs.modal', function() {
+        document.querySelectorAll('.toggle-password').forEach(icon => {
+          icon.addEventListener('click', () => {
+            const targetId = icon.getAttribute('data-target');
+            const input = document.getElementById(targetId);
+            const iconElement = icon.querySelector('i');
+
+            if (!input || !iconElement) {
+              console.error(`Input or icon element not found for target: ${targetId}`);
+              return;
+            }
+
+            if (input.type === 'password') {
+              input.type = 'text';
+              iconElement.classList.remove('fa-eye');
+              iconElement.classList.add('fa-eye-slash');
+            } else {
+              input.type = 'password';
+              iconElement.classList.remove('fa-eye-slash');
+              iconElement.classList.add('fa-eye');
+            }
+          });
+        });
+      });
+    }
+  });
+</script>
+
+<script>
+  document.getElementById('crewChangePasswordForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const form = this;
+    const newPassword = form.querySelector('#new_password').value;
+    const confirmPassword = form.querySelector('#new_password_confirmation').value;
+
+    // Client-side match check
+    if (newPassword !== confirmPassword) {
+      await Swal.fire({
+        icon: 'warning',
+        title: 'Mismatch',
+        text: 'New password and confirm password do not match.',
+      });
+      return;
+    }
+
+    const formData = new FormData(form);
+    const jwtToken = await fetchJwtToken();
+    if (!jwtToken) return;
+
+    // ✅ User ID from blade
+    const crewEmail = @json($crew['crew_email'] ?? '');
+
+    if (!crewEmail) {
+      await Swal.fire({
+        icon: 'error',
+        title: 'Error',
+        text: 'User Email not found in blade template.'
+      });
+      return;
+    }
+
+    const url = `${API_BASE_URL}/user/crewChangePassword/${crewEmail}`;
+
+    try {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Authorization': 'Bearer ' + jwtToken,
+          'X-Company-Id': sessionStorage.getItem("company_id") ?? ""
+        },
+        body: formData
+      });
+
+      const result = await response.json();
+
+      if (response.ok) {
+        await Swal.fire({
+          icon: 'success',
+          title: 'Password Changed',
+          text: result.message || 'Your password has been updated successfully.',
+          confirmButtonText: 'OK'
+        });
+
+        form.reset();
+        window.location.href = "{{ route('api.dashboard') }}";
+
+      } else if (response.status === 422) {
+        if (result.errors) {
+          let errorHtml = '<ul class="mb-0 ps-3 small">';
+          for (let field in result.errors) {
+            result.errors[field].forEach(msg => {
+              errorHtml += `<li>${msg}</li>`;
+            });
+          }
+          errorHtml += '</ul>';
+
+          await Swal.fire({
+            icon: 'warning',
+            title: 'Validation Error',
+            html: errorHtml
+          });
+        } else {
+          await Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: result.message || 'Validation failed.'
+          });
+        }
+      } else {
+        await Swal.fire({
+          icon: 'error',
+          title: 'Error',
+          text: result.message || 'Unexpected error occurred.'
+        });
+      }
+
+    } catch (error) {
+      await Swal.fire({
+        icon: 'error',
+        title: 'Exception',
+        text: error.message || 'Something went wrong.'
+      });
+    }
+  });
+</script>
+
 
 
 <script>

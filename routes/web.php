@@ -31,6 +31,8 @@ use App\Http\Controllers\API\InvoiceController;
 use App\Http\Controllers\API\ImageUploadController;
 use App\Http\Controllers\API\ExpenseIncomeController;
 use App\Http\Controllers\API\PostProductionData;
+use App\Http\Controllers\API\AttendanceController;
+use App\Http\Controllers\API\CounterBookingController;
 use Illuminate\Console\Scheduling\Event;
 use Illuminate\Http\Request;
 
@@ -94,7 +96,7 @@ Route::get('/get-token', function () {
 Route::middleware(['check.jwt'])->group(function () {
     Route::prefix('api')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('api.dashboard');
-        Route::get('/home-page', [DashboardController::class, 'homePage'])->name('api.home');
+      Route::get('/home-page', [DashboardController::class, 'homePage'])->name('api.home');
 
         Route::get('/dashboard/crew', [DashboardController::class, 'index'])->name('api.dashboard.crew');
         Route::get('/dashboard/editor', [DashboardController::class, 'index'])->name('api.dashboard.editor');
@@ -102,13 +104,33 @@ Route::middleware(['check.jwt'])->group(function () {
 
 
 
+
+        // counter booking
+        Route::get('/materialMaster', [CounterBookingController::class, 'materialMaster'])->name('api.counterBooking.materialMaster')->middleware('check.menu:15.16');
+        Route::get('/materialEntry', [CounterBookingController::class, 'materialEntry'])->name('api.counterBooking.materialEntry');
+        Route::get('/materialEntryReport', [CounterBookingController::class, 'materialEntryReport'])->name('api.counterBooking.materialEntryReport');
+        Route::get('/productMaster', [CounterBookingController::class, 'productMaster'])->name('api.counterBooking.productMaster')->middleware('check.menu:15.17');
+        Route::get('/productMaster/{id}', [CounterBookingController::class, 'productMaster'])->name('api.counterBooking.productEdit');
+        Route::get('/counterEntry', [CounterBookingController::class, 'counterEntry'])->name('api.counterBooking.counterEntry');
+
+        Route::get('/counterBookingView', [CounterBookingController::class, 'counterBookingView'])->name('api.counterBooking.view');
+        Route::get('/counterBookingDetailsReports', [CounterBookingController::class, 'counterBookingDetailsReports'])->name('api.counterBooking.detailsReports');
+        Route::get('/materialFilterReport', [CounterBookingController::class, 'materialFilterReport'])->name('api.counterBooking.materialFilterReport');
+        Route::get('/materialDamageEntry', [CounterBookingController::class, 'materialDamageEntry'])->name('api.counterBooking.materialDamageEntry');
+        Route::get('/customerPayment/{id}', [CounterBookingController::class, 'customerPayment'])->name('api.counterBooking.customerPayment');
+        Route::get('/counterProfitLoss', [CounterBookingController::class, 'counterProfitLoss'])->name('api.counterBooking.counterProfitLoss');
+
+        //AttendanceController
+         Route::get('/attendance', [AttendanceController::class, 'index'])->name('api.attendance.index')->middleware('check.menu:15.18');
+        Route::get('/attendanceReport', [AttendanceController::class, 'report'])->name('api.attendance.report');
+        // ENDN
+
         //customer Section
-        Route::get('/service-master/customer', [CustomerController::class, 'index'])->name('api.customer.index')->middleware('check.menu:15.6');
+      Route::get('/service-master/customer', [CustomerController::class, 'index'])->name('api.customer.index')->middleware('check.menu:15.6');
         Route::get('/service-master/customer/show', [CustomerController::class, 'show'])->name('api.customer.show')->middleware('check.menu:14.1');
         Route::get('/service-master/customer/accounts', [CustomerController::class, 'customerEventData'])->name('api.customer.accounts')->middleware('check.menu:14.1');
         Route::get('/service-master/customer/{id}', [CustomerController::class, 'index'])->name('api.customer.edit');;
         Route::get('/customer/{id}/events', [CustomerController::class, 'eventList'])->name('api.customer.eventList')->middleware('check.menu:10.1');
-
 
         // ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
@@ -197,7 +219,7 @@ Route::middleware(['check.jwt'])->group(function () {
         Route::get('/eventData/quotationReference', [EventController::class, 'quotationReference'])->name('api.eventData.quotationReference')->middleware('check.menu:4.2');
         Route::get('/eventData/add-more-events/{id}', [EventController::class, 'addMoreEvents'])->name('api.add.more.events');
         Route::get('/eventData/view-events/{id}', [EventController::class, 'viewEvents'])->name('api.view.events');
-        Route::delete('/event/delete/{id}', [EventController::class, 'destroy'])->name('api.event.destroy');
+        Route::delete('/ceremony/delete/{id}/{ceremony_name}', [EventController::class, 'destroy']);
 
 
         Route::get('/event-add-enquiry-reference/{id}', [EventController::class, 'event_enquiry_reference'])->name('api.event_enquiry_Reference');
@@ -241,6 +263,8 @@ Route::middleware(['check.jwt'])->group(function () {
         Route::get('/service-master/packages', [PackagesController::class, 'index'])->name('api.servicesMaster.packages.index')->middleware('check.menu:15.10');
         Route::get('/service-master/packages/{id}', [PackagesController::class, 'index']);
         Route::get('/package-edit/{id}', [PackagesController::class, 'packageEdit'])->name('api.package.edit');
+
+
 
         // Report Section
         Route::get('/bookingReceipt', [ReportsController::class, 'bookingReceiptView'])->name('api.bookingReceipt')->middleware('check.menu:5');

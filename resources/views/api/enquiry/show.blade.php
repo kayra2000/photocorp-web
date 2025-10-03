@@ -17,7 +17,7 @@
       <div class="col-md-12">
         <ul class="breadcrumb">
           <li class="breadcrumb-item"><a href="{{ route('api.dashboard') }}">Home</a></li>
-
+          
           <li class="breadcrumb-item" aria-current="page">Enquiry</li>
           <li class="breadcrumb-item" aria-current="page">Reports</li>
         </ul>
@@ -358,14 +358,14 @@
                   <div class="filter-container">
                     <div class="filter-header">
                       <span> Function Start Date
-                      </span>
+</span>
                       <i
                         class="fas fa-filter filter-icon"
                         data-column="tentative-date"></i>
                     </div>
                     <div class="filter-dropdown" id="filter-tentative-date">
                       <div class="filter-header">Filter Function Start Date
-                      </div>
+</div>
                       <div
                         class="filter-options"
                         id="options-tentative-date"></div>
@@ -412,7 +412,7 @@
                     </div>
                   </div>
                 </th>
-
+                
                 <th>
                   <div class="filter-container">
                     <div class="filter-header">
@@ -441,6 +441,7 @@
                     </div>
                   </div>
                 </th>
+
 
 
                 <th>
@@ -537,20 +538,19 @@
                 @endif
 
                 <td>{{ $row['is_lead_interested'] ?? '—' }}</td>
-                <td
-                  data-date="{{ !empty($row['followup_date']) ? date('Y-m-d', strtotime($row['followup_date'])) : '' }}">
-                  {{ !empty($row['followup_date']) ? date('d-m-Y', strtotime($row['followup_date'])) : '---' }}
+               <td 
+                    data-date="{{ !empty($row['followup_date']) ? date('Y-m-d', strtotime($row['followup_date'])) : '' }}">
+                    {{ !empty($row['followup_date']) ? date('d-m-Y', strtotime($row['followup_date'])) : '---' }}
                 </td>
 
-                <td
-                  data-date="{{ !empty($row['event_tentative_date']) ? date('Y-m-d', strtotime($row['event_tentative_date'])) : '' }}">
-                  {{ !empty($row['event_tentative_date']) ? date('d-m-Y', strtotime($row['event_tentative_date'])) : '---' }}
+                <td 
+                    data-date="{{ !empty($row['event_tentative_date']) ? date('Y-m-d', strtotime($row['event_tentative_date'])) : '' }}">
+                    {{ !empty($row['event_tentative_date']) ? date('d-m-Y', strtotime($row['event_tentative_date'])) : '---' }}
                 </td>
 
                 <td>{{ $row['move_to_opportunity'] ?? '—' }}</td>
                <td>{{ $row['employee']['emp_name'] ?? '—' }}</td>   
-            
-             
+
                 <td>
                   @if(isset($row['quotation']['id']))
                   <a href="#"
@@ -760,7 +760,8 @@
         "contact-person": "search",
         "client-int": "checkbox",
         "move-to-opportunity": "checkbox",
-        "task-assigned": "checkbox",
+         "task-assigned": "checkbox",
+
       };
 
       this.init();

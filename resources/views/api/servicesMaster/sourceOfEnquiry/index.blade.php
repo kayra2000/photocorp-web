@@ -49,6 +49,13 @@
                                         placeholder="Source Of Enquiry Name" required>
                                 </div>
 
+                                <label for="commission" class="col-md-2 col-lg-2 col-12 col-form-label fontweight">
+                                    Commission in Percentage
+                                </label>
+                                <div class="col-md-3 col-lg-2 col-12">
+                                    <input type="number" name="commission" class="form-control input-design" id="commission"
+                                        placeholder="Commission %" step="0.01" min="0" max="100">
+                                </div>
                                 <label for="status"
                                     class="col-md-3 col-12 col-lg-1 col-form-label fontweight mx-4">Status</label>
                                 <div class="col-md-3 col-lg-2 col-12">
@@ -57,7 +64,7 @@
                                         <option value="0">Inactive</option>
                                     </select>
                                 </div>
-                                <div class="col-md-12 col-12 col-lg-3 mx-5 mt-1 gap-2">
+                                <div class="col-md-12 mt-3 text-center">
                                     <button type="button" class="btn btn-outline-dark btn-sm"
                                         style="border-radius: 10px;">Cancel</button>
                                     <button type="submit" id="submitBtn"
@@ -84,6 +91,7 @@
                                 <th scope="col">Action</th>
                                 <th scope="col"> SN</th>
                                 <th scope="col">Source of Name</th>
+                                <th scope="col">Commission in Percentage</th>
                                 <th scope="col">Status</th>
 
                             </tr>
@@ -119,7 +127,7 @@
                 const config = {
                     api: API_BASE_URL + '/source_enquiry',
                     tableBodyId: 'sourceOfEnquiryTableBody',
-                    fields: ['name', 'status'],
+                    fields: ['name', 'commission', 'status'],
                     isAdmin: true
                 };
 
@@ -131,7 +139,7 @@
 
                 setupModuleHandler({
                     tableBodyId: 'sourceOfEnquiryTableBody',
-                    formFields: ['name', 'status'],
+                    formFields: ['name', 'commission', 'status'],
                     apiEndpoint: 'source_enquiry',
                     reloadFunction: () => loadData(config),
                     isAdmin: config.isAdmin

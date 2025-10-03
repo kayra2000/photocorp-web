@@ -32,9 +32,18 @@
                     <input type="hidden" name="company_id" value="{{$company_id}}">
                     <div class="card-body pt-0">
                         <div class="row">
-                            <div class="header-bg mb-2">
+                            <div class="header-bg mb-2 d-flex justify-content-between align-items-center">
                                 <div class="fs-5 fw-bold">Employee Details :-</div>
+
+                                <button type="button" class="btn btn-sm btn-outline-dark d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#changePasswordModal">
+                                    <svg class="pc-icon me-2" fill="currentColor" viewBox="0 0 24 24">
+                                        <path d="M6 10v-4c0-3.313 2.687-6 6-6s6 2.687 6 6v4h1c1.103 0 2 .897 2 2v8c0 1.103-.897 2-2 2H5c-1.103 0-2-.897-2-2v-8c0-1.103.897-2 2-2h1zm2 0h8v-4c0-2.206-1.794-4-4-4s-4 1.794-4 4v4z" />
+                                    </svg>
+                                    <span>Change Password</span>
+                                </button>
                             </div>
+
+
                             <div class="col-md-12 col-lg-12  col-sm-12">
                                 <div class="container-design">
                                     <div class="row g-3">
@@ -47,7 +56,7 @@
                                                         class="form-control input-design" id="employeeIdInput" value="{{ $employeeDetails['employeeId'] ?? 'EMP01' }}"
                                                         placeholder="Employee Id" readonly>
                                                 </div>
-                                               
+
                                             </div>
                                         </div>
 
@@ -169,12 +178,12 @@
                                         <div class="col-md-4">
                                             <div class="row align-items-center">
                                                 <label for="aadharInput" class="col-sm-6 col-form-label fontweight"
-                                                    id="aadharLabel">Aadhar No.*</label>
+                                                    id="aadharLabel">Aadhar No.</label>
                                                 <div class="col-sm-6">
                                                     <input type="text" name="aadhar"
                                                         class="form-control input-design validate-numeric"
                                                         id="altMobileNoInput" maxlength="12"
-                                                        placeholder="Enter Aadhar No." value="{{ $employeeDetails['aadhar'] ?? '' }}" required>
+                                                        placeholder="Enter Aadhar No." value="{{ $employeeDetails['aadhar'] ?? '' }}" >
                                                 </div>
                                             </div>
                                         </div>
@@ -486,45 +495,193 @@
 </div>
 
 
+<!-- Change Password Modal -->
+<div class="modal fade" id="changePasswordModal" tabindex="-1" aria-labelledby="changePasswordModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="changePasswordModalLabel">
+                    <i class="fas fa-key me-2"></i>Change Password
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Alert for messages -->
+                <div id="alertContainer"></div>
+
+                <form id="empChangePasswordForm" enctype="multipart/form-data">
+                    @csrf
+
+                    <!-- New Password -->
+                    <div class="mb-3">
+                        <label class="form-label fontweight">New Password*</label>
+                        <div class="input-group">
+                            <input type="password" class="form-control" name="new_password" id="new_password" placeholder="Enter new password" required>
+                            <span class="input-group-text toggle-password" data-target="new_password">
+                                <i class="fas fa-eye"></i>
+                            </span>
+                        </div>
+                    
+                    </div>
+
+                    <!-- Confirm Password -->
+                    <div class="mb-3">
+                        <label class="form-label fontweight">Confirm Password*</label>
+                        <div class="input-group">
+                            <input type="password" class="form-control" name="new_password_confirmation" id="new_password_confirmation" placeholder="Confirm new password" required>
+                            <span class="input-group-text toggle-password" data-target="new_password_confirmation">
+                                <i class="fas fa-eye"></i>
+                            </span>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer d-flex justify-content-center">
+                <button type="button" class="btn btn-outline-dark btn-sm me-2" style="border-radius: 10px;" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" form="empChangePasswordForm" class="btn btn-primary btn-sm btn-style">
+                    <i class="fas fa-save me-1"></i>Update Password
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <style>
-  .drop-zone {
-    position: relative;
-    cursor: pointer;
-    padding: 4px 12px;
-    border: 1px dashed #ccc;
-    border-radius: 5px;
-    background-color: #f8f9fa;
-  }
+    .drop-zone {
+        position: relative;
+        cursor: pointer;
+        padding: 4px 12px;
+        border: 1px dashed #ccc;
+        border-radius: 5px;
+        background-color: #f8f9fa;
+    }
 
 
-  .drop-zone input[type="file"] {
-    top: 0;
-    left: 0;
-    height: 100%;
-    width: 100%;
-    opacity: 0;
-    cursor: pointer;
-    z-index: 2;
-    pointer-events: auto;
-  }
+    .drop-zone input[type="file"] {
+        top: 0;
+        left: 0;
+        height: 100%;
+        width: 100%;
+        opacity: 0;
+        cursor: pointer;
+        z-index: 2;
+        pointer-events: auto;
+    }
 
-  .drop-zone.dragover {
-    background-color: #f0f8ff;
-    border-color: #007bff;
-  }
+    .drop-zone.dragover {
+        background-color: #f0f8ff;
+        border-color: #007bff;
+    }
 
-  .file-name {
-    margin-left: 10px;
-    font-size: 0.85rem;
-    color: #666;
-  }
+    .file-name {
+        margin-left: 10px;
+        font-size: 0.85rem;
+        color: #666;
+    }
 </style>
+
+<script>
+    document.getElementById('empChangePasswordForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        const form = this;
+        const newPassword = form.querySelector('#new_password').value;
+        const confirmPassword = form.querySelector('#new_password_confirmation').value;
+
+        // Client-side match check
+        if (newPassword !== confirmPassword) {
+            await Swal.fire({
+                icon: 'warning',
+                title: 'Mismatch',
+                text: 'New password and confirm password do not match.',
+            });
+            return;
+        }
+
+        const formData = new FormData(form);
+        const jwtToken = await fetchJwtToken();
+        if (!jwtToken) return;
+
+        // ✅ User ID from blade
+        const userEmail = @json($employeeDetails['personalEmail'] ?? '');
+
+        if (!userEmail) {
+            await Swal.fire({
+                icon: 'error',
+                title: 'Error',
+                text: 'User Email not found in blade template.'
+            });
+            return;
+        }
+
+        const url = `${API_BASE_URL}/user/empChangePassword/${userEmail}`;
+
+        try {
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Authorization': 'Bearer ' + jwtToken,
+                    'X-Company-Id': sessionStorage.getItem("company_id") ?? ""
+                },
+                body: formData
+            });
+
+            const result = await response.json();
+
+            if (response.ok) {
+                await Swal.fire({
+                    icon: 'success',
+                    title: 'Password Changed',
+                    text: result.message || 'Your password has been updated successfully.',
+                    confirmButtonText: 'OK'
+                });
+
+                form.reset();
+                window.location.href = "{{ route('api.dashboard') }}";
+
+            } else if (response.status === 422) {
+                if (result.errors) {
+                    let errorHtml = '<ul class="mb-0 ps-3 small">';
+                    for (let field in result.errors) {
+                        result.errors[field].forEach(msg => {
+                            errorHtml += `<li>${msg}</li>`;
+                        });
+                    }
+                    errorHtml += '</ul>';
+
+                    await Swal.fire({
+                        icon: 'warning',
+                        title: 'Validation Error',
+                        html: errorHtml
+                    });
+                } else {
+                    await Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: result.message || 'Validation failed.'
+                    });
+                }
+            } else {
+                await Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: result.message || 'Unexpected error occurred.'
+                });
+            }
+
+        } catch (error) {
+            await Swal.fire({
+                icon: 'error',
+                title: 'Exception',
+                text: error.message || 'Something went wrong.'
+            });
+        }
+    });
+</script>
 
 <script>
     window.loginUrl = "{{ route('api.login') }}";
 </script>
-
-
 
 <script>
     const employeeDetailsId = @json($employeeDetails['id'] ?? null);
@@ -678,6 +835,26 @@
             toggleIcon.classList.add("bi-eye-slash");
         }
     }
+</script>
+
+
+
+<script>
+    document.querySelectorAll('.toggle-password').forEach(icon => {
+        icon.addEventListener('click', () => {
+            const input = document.getElementById(icon.getAttribute('data-target'));
+            const iconElement = icon.querySelector('i');
+            if (input.type === 'password') {
+                input.type = 'text';
+                iconElement.classList.remove('fa-eye');
+                iconElement.classList.add('fa-eye-slash');
+            } else {
+                input.type = 'password';
+                iconElement.classList.remove('fa-eye-slash');
+                iconElement.classList.add('fa-eye');
+            }
+        });
+    });
 </script>
 
 

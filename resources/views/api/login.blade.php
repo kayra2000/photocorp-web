@@ -365,8 +365,8 @@
 <body>
 
     <div class="header">
-        <!-- <img src="../asset/IndicorpLogo.jpg" alt="Logo 1" style="background: transparent; mix-blend-mode: multiply; border-radius: 4px;"
-            height="32">  -->
+        <!--<img src="../asset/IndicorpLogo.jpg" alt="Logo 1" style="background: transparent; mix-blend-mode: multiply; border-radius: 4px;"-->
+        <!--    height="32"> -->
         <img src="../asset/PhotoCorpLogo.PNG" alt="Logo 2"> <!-- Right Logo -->
     </div>
 

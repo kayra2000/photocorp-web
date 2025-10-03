@@ -8,9 +8,6 @@
         height: 160px;
     }
 </style>
-
-
-
 <!-- [ Main Content ] start -->
 
 <div class="page-header">
@@ -19,7 +16,7 @@
             <div class="col-md-12">
                 <ul class="breadcrumb mb-3">
                     <li class="breadcrumb-item"><a href="{{ route('api.dashboard') }}">Home</a></li>
-
+                    
                     <li class="breadcrumb-item" aria-current="page">Event Booking</li>
                     <li class="breadcrumb-item" aria-current="page">With Reference</li>
                     <li class="breadcrumb-item" aria-current="page">{{$breadcrumbTitle}}</li>
@@ -469,20 +466,20 @@
                             </div>
                             <div class="modal-body">
                                 <div class="table-responsive">
-                                    <table class="table table-striped table-hover remarks-table">
-                                        <thead>
-                                            <tr>
-                                                <th scope="col">Created On</th>
-                                                <th scope="col">Created By</th>
-                                                <th scope="col">Remarks</th>
+                                <table class="table table-striped table-hover remarks-table">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Created On</th>
+                                            <th scope="col">Created By</th>
+                                            <th scope="col">Remarks</th>
 
-                                            </tr>
-                                        </thead>
-                                        <tbody id="remarksTableBody">
-                                            {{-- Dynamic rows will be loaded here --}}
-                                        </tbody>
-                                    </table>
-                                </div>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="remarksTableBody">
+                                        {{-- Dynamic rows will be loaded here --}}
+                                    </tbody>
+                                </table>
+                                 </div>
                                 <button type="reset" class="btn btn-secondary float-end"
                                     data-bs-dismiss="modal">Close</button>
 
@@ -490,7 +487,6 @@
                         </div>
                     </div>
                 </div>
-
 
 
             </div>

@@ -7,7 +7,7 @@
             <div class="col-md-12 col-sm-12 col-lg-12">
                 <ul class="breadcrumb my-2">
                     <li class="breadcrumb-item"><a href="{{ route('api.dashboard') }}">Home</a></li>
-
+                    
                     <li class="breadcrumb-item" aria-current="page">Lab Booking</li>
                     <li class="breadcrumb-item" aria-current="page">Create</li>
                 </ul>
@@ -92,28 +92,20 @@
                                         </div>
                                         <label class="col-md-4 col-form-label fontweight">Studio Billing Address</label>
                                         @foreach($quotationAddressResponse ?? [] as $index => $address)
-
-
                                         @php
-                                        $fullAddress = ($address['business_address'] ?? '') .
-                                        (!empty($address['business_city']) ? ", {$address['business_city']}" : '') .
-                                        (!empty($address['business_state']) ? ", {$address['business_state']}" : '') .
-                                        (!empty($address['business_pincode']) ? " - {$address['business_pincode']}" : '');
-
-                                        $gstInfo = !empty($address['gst_no']) ? "GST - {$address['gst_no']}" : "Without GST";
+                                        $fullAddress = "{$address['business_address']}, {$address['business_city']}, {$address['business_state']} - {$address['business_pincode']}";
+                                        $gstInfo = $address['gst_no'] ? "GST - {$address['gst_no']}" : "Without GST";
                                         $tooltipHtml = $fullAddress . "<br>" . $gstInfo;
                                         @endphp
-
-
                                         <div class="col-md-2 d-flex align-items-center">
                                             <div class="form-check position-relative me-3" data-bs-toggle="tooltip"
                                                 data-bs-placement="top"
                                                 data-bs-html="true"
                                                 title="{!! $tooltipHtml !!}">
                                                 <input class="form-check-input address-radio" type="radio" name="studioAddress" id="quotationAddressRadio{{ $index }}"
-                                                    value="{{ $address['id'] ?? '' }}" {{ isset($orderName['business_address']) && $address['id'] == $orderName['business_address']['id'] ? 'checked' : '' }} {{ $index === 0 ? 'checked' : '' }}>
+                                                    value="{{ $address['id'] }}" {{ isset($orderName['business_address']) && $address['id'] == $orderName['business_address']['id'] ? 'checked' : '' }} {{ $index === 0 ? 'checked' : '' }}>
                                                 <label class="form-check-label fw-semibold" for="quotationAddressRadio{{ $index }}">
-                                                    {{ $address['address_title'] ?? '' }}
+                                                    {{ $address['address_title'] }}
                                                 </label>
                                             </div>
                                         </div>

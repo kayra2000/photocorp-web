@@ -373,7 +373,10 @@
                                                     <input type="date" name="quotation_valid_date" id="quotation_valid_date"
                                                         class="form-control input-design"
                                                         placeholder="Quotation Valid Upto" autocomplete="off" required
-                                                        value="{{ $quotationEdit['quotation_valid_date'] ?? \Carbon\Carbon::now()->addDays(30)->format('Y-m-d') }}">
+                                                        value="{{ (!empty($quotationEdit['quotation_valid_date']) && $quotationEdit['quotation_valid_date'] !== '0000-00-00') 
+            ? $quotationEdit['quotation_valid_date'] 
+            : \Carbon\Carbon::now()->addDays(30)->format('Y-m-d') }}">
+
                                                 </div>
 
                                                 <!-- Function Start Date -->
@@ -905,6 +908,8 @@
                                             <div class="row mt-4" id="packageDetails"
                                                 style="display:none;">
                                                 <div class="col-12">
+                                                    <input type="hidden" name="package_name" id="selected_package_name" value="">
+                                                    <input type="hidden" name="package_type" id="selected_package_type" value="">
                                                     <!-- <h5>Package Details</h5> -->
                                                     <div id="packageContent" class="mt-4">
                                                     </div>
@@ -972,57 +977,57 @@
                                                             </tr>
                                                         </thead>
                                                         <tbody id="servicesTableBody">
-                                                       @php
-$processedCeremonies = [];
-@endphp
-@foreach($quotationEdit['getQuotationCeremony'] ?? [] as $index => $ceremonyService)
-@php
-$ceremonyId = $ceremonyService['ceremony']['id'] ?? null;
-$showDropdown = !in_array($ceremonyId, $processedCeremonies);
-if($ceremonyId) {
-    $processedCeremonies[] = $ceremonyId;
-}
-@endphp
-<tr class="ceremony-row" data-ceremony-id="ceremony-{{ $index }}">
-    <td>
-        @if($showDropdown)
-            <select class="form-control input-design" name="ceremony_name[]">
-                <option value="" disabled>Select Ceremony</option>
-                @foreach($ceremoniesData as $ceremony)
-                <option value="{{ $ceremony['id'] }}"
-                    {{ isset($ceremonyService['ceremony']['id']) && $ceremonyService['ceremony']['id'] == $ceremony['id'] ? 'selected' : '' }}>
-                    {{ $ceremony['name'] }}
-                </option>
-                @endforeach
-            </select>
-        @else
-            <input type="hidden" name="ceremony_name[]" value="{{ $ceremonyId }}">
-            <span class="text-muted">{{ $ceremonyService['ceremony']['name'] ?? 'Same as above' }}</span>
-        @endif
-    </td>
-    <td>
-        <select class="form-control input-design" name="services[]">
-            <option value="" disabled>Select Service</option>
-            @foreach($services as $service)
-            <option value="{{ $service['id'] }}"
-                {{ isset($ceremonyService['servicesData']['id']) && $ceremonyService['servicesData']['id'] == $service['id'] ? 'selected' : '' }}>
-                {{ $service['name'] }}
-            </option>
-            @endforeach
-        </select>
-    </td>
-    <td>
-        <input type="text" name="qty[]"
-            value="{{ $ceremonyService['qty'] ?? '' }}"
-            class="form-control input-design validate-numeric"
-            placeholder="Enter Team Members">
-    </td>
-    <td>
-        <button type="button" class="btn btn-sm btn-outline-success add-service-btn">+</button>
-        <button type="button" class="btn btn-sm btn-outline-danger remove-btn">×</button>
-    </td>
-</tr>
-@endforeach
+                                                            @php
+                                                            $processedCeremonies = [];
+                                                            @endphp
+                                                            @foreach($quotationEdit['getQuotationCeremony'] ?? [] as $index => $ceremonyService)
+                                                            @php
+                                                            $ceremonyId = $ceremonyService['ceremony']['id'] ?? null;
+                                                            $showDropdown = !in_array($ceremonyId, $processedCeremonies);
+                                                            if($ceremonyId) {
+                                                            $processedCeremonies[] = $ceremonyId;
+                                                            }
+                                                            @endphp
+                                                            <tr class="ceremony-row" data-ceremony-id="ceremony-{{ $index }}">
+                                                                <td>
+                                                                    @if($showDropdown)
+                                                                    <select class="form-control input-design" name="ceremony_name[]">
+                                                                        <option value="" disabled>Select Ceremony</option>
+                                                                        @foreach($ceremoniesData as $ceremony)
+                                                                        <option value="{{ $ceremony['id'] }}"
+                                                                            {{ isset($ceremonyService['ceremony']['id']) && $ceremonyService['ceremony']['id'] == $ceremony['id'] ? 'selected' : '' }}>
+                                                                            {{ $ceremony['name'] }}
+                                                                        </option>
+                                                                        @endforeach
+                                                                    </select>
+                                                                    @else
+                                                                    <input type="hidden" name="ceremony_name[]" value="{{ $ceremonyId }}">
+
+                                                                    @endif
+                                                                </td>
+                                                                <td>
+                                                                    <select class="form-control input-design" name="services[]">
+                                                                        <option value="" disabled>Select Service</option>
+                                                                        @foreach($services as $service)
+                                                                        <option value="{{ $service['id'] }}"
+                                                                            {{ isset($ceremonyService['servicesData']['id']) && $ceremonyService['servicesData']['id'] == $service['id'] ? 'selected' : '' }}>
+                                                                            {{ $service['name'] }}
+                                                                        </option>
+                                                                        @endforeach
+                                                                    </select>
+                                                                </td>
+                                                                <td>
+                                                                    <input type="text" name="qty[]"
+                                                                        value="{{ $ceremonyService['qty'] ?? '' }}"
+                                                                        class="form-control input-design validate-numeric"
+                                                                        placeholder="Enter Team Members">
+                                                                </td>
+                                                                <td>
+                                                                    <button type="button" class="btn btn-sm btn-outline-success add-service-btn">+</button>
+                                                                    <button type="button" class="btn btn-sm btn-outline-danger remove-btn">×</button>
+                                                                </td>
+                                                            </tr>
+                                                            @endforeach
                                                         </tbody>
 
                                                         <!-- JSON DATA FOR JAVASCRIPT -->
@@ -1054,58 +1059,58 @@ if($ceremonyId) {
                                                             </thead>
                                                             <tbody id="ceremonyTableBody">
                                                                 @if(isset($quotationEdit['getQuotationCeremony']) && !empty($quotationEdit['getQuotationCeremony']))
-                                                                    @php
-                                                                    $processedCeremonies = [];
-                                                                    @endphp
-                                                                    @foreach($quotationEdit['getQuotationCeremony'] as $index => $item)
-                                                                    @php
-                                                                    $ceremonyId = $item['ceremony']['id'] ?? null;
-                                                                    $showDropdown = !in_array($ceremonyId, $processedCeremonies);
-                                                                    if($ceremonyId) {
-                                                                        $processedCeremonies[] = $ceremonyId;
-                                                                    }
-                                                                    @endphp
-                                                                        <tr class="ceremony-row" data-ceremony-id="ceremony-{{ $index }}">
-                                                                            <td>
-                                                                                @if($showDropdown)
-                                                                                    <select class="form-control input-design" name="ceremony_name[]">
-                                                                                        <option value="" disabled>Select Ceremony</option>
-                                                                                        @foreach($ceremoniesData as $ceremony)
-                                                                                            <option value="{{ $ceremony['id'] }}" {{ isset($item['ceremony']['id']) && $item['ceremony']['id'] == $ceremony['id'] ? 'selected' : '' }}>
-                                                                                                {{ $ceremony['name'] }}
-                                                                                            </option>
-                                                                                        @endforeach
-                                                                                    </select>
-                                                                                @else
-                                                                                    <input type="hidden" name="ceremony_name[]" value="{{ $ceremonyId }}">
-                                                                                    <span class="text-muted">{{ $item['ceremony']['name'] ?? 'Same as above' }}</span>
-                                                                                @endif
-                                                                            </td>
-                                                                            <td>
-                                                                                <select class="form-control input-design service-select" name="services[]">
-                                                                                    <option value="" disabled>Select Service</option>
-                                                                                    @foreach($services as $service)
-                                                                                        <option value="{{ $service['id'] }}" data-prices="{{ $service['charges'] ?? '' }}" {{ isset($item['servicesData']['id']) && $item['servicesData']['id'] == $service['id'] ? 'selected' : '' }}>
-                                                                                            {{ $service['name'] }}
-                                                                                        </option>
-                                                                                    @endforeach
-                                                                                </select>
-                                                                            </td>
-                                                                            <td>
-                                                                                <input type="text" name="price[]" class="form-control input-design validate-numeric price-input" placeholder="Enter Price" value="{{ $item['price'] ?? '' }}">
-                                                                            </td>
-                                                                            <td>
-                                                                                <input type="text" name="qty[]" class="form-control input-design validate-numeric qty-input" placeholder="Enter Quantity" value="{{ $item['qty'] ?? '' }}">
-                                                                            </td>
-                                                                            <td>
-                                                                                <input type="text" name="total[]" class="form-control input-design total-input validate-numeric" placeholder="Enter Total" value="{{ $item['total'] ?? '' }}">
-                                                                            </td>
-                                                                            <td class="text-center">
-                                                                                <button type="button" class="btn btn-sm btn-outline-success add-service-btn">+</button>
-                                                                                <button type="button" class="btn btn-sm btn-outline-danger remove-btn">×</button>
-                                                                            </td>
-                                                                        </tr>
-                                                                    @endforeach
+                                                                @php
+                                                                $processedCeremonies = [];
+                                                                @endphp
+                                                                @foreach($quotationEdit['getQuotationCeremony'] as $index => $item)
+                                                                @php
+                                                                $ceremonyId = $item['ceremony']['id'] ?? null;
+                                                                $showDropdown = !in_array($ceremonyId, $processedCeremonies);
+                                                                if($ceremonyId) {
+                                                                $processedCeremonies[] = $ceremonyId;
+                                                                }
+                                                                @endphp
+                                                                <tr class="ceremony-row" data-ceremony-id="ceremony-{{ $index }}">
+                                                                    <td>
+                                                                        @if($showDropdown)
+                                                                        <select class="form-control input-design" name="ceremony_name[]">
+                                                                            <option value="" disabled>Select Ceremony</option>
+                                                                            @foreach($ceremoniesData as $ceremony)
+                                                                            <option value="{{ $ceremony['id'] }}" {{ isset($item['ceremony']['id']) && $item['ceremony']['id'] == $ceremony['id'] ? 'selected' : '' }}>
+                                                                                {{ $ceremony['name'] }}
+                                                                            </option>
+                                                                            @endforeach
+                                                                        </select>
+                                                                        @else
+                                                                        <input type="hidden" name="ceremony_name[]" value="{{ $ceremonyId }}">
+                                                                      
+                                                                        @endif
+                                                                    </td>
+                                                                    <td>
+                                                                        <select class="form-control input-design service-select" name="services[]">
+                                                                            <option value="" disabled>Select Service</option>
+                                                                            @foreach($services as $service)
+                                                                            <option value="{{ $service['id'] }}" data-prices="{{ $service['charges'] ?? '' }}" {{ isset($item['servicesData']['id']) && $item['servicesData']['id'] == $service['id'] ? 'selected' : '' }}>
+                                                                                {{ $service['name'] }}
+                                                                            </option>
+                                                                            @endforeach
+                                                                        </select>
+                                                                    </td>
+                                                                    <td>
+                                                                        <input type="text" name="price[]" class="form-control input-design validate-numeric price-input" placeholder="Enter Price" value="{{ $item['price'] ?? '' }}">
+                                                                    </td>
+                                                                    <td>
+                                                                        <input type="text" name="qty[]" class="form-control input-design validate-numeric qty-input" placeholder="Enter Quantity" value="{{ $item['qty'] ?? '' }}">
+                                                                    </td>
+                                                                    <td>
+                                                                        <input type="text" name="total[]" class="form-control input-design total-input validate-numeric" placeholder="Enter Total" value="{{ $item['total'] ?? '' }}">
+                                                                    </td>
+                                                                    <td class="text-center">
+                                                                        <button type="button" class="btn btn-sm btn-outline-success add-service-btn">+</button>
+                                                                        <button type="button" class="btn btn-sm btn-outline-danger remove-btn">×</button>
+                                                                    </td>
+                                                                </tr>
+                                                                @endforeach
                                                                 @else
                                                                 <tr class="ceremony-row" data-ceremony-id="ceremony-0">
                                                                     <td>
@@ -1133,7 +1138,7 @@ if($ceremonyId) {
                                                                     <td>
                                                                         <input type="text" name="total[]" class="form-control input-design total-input validate-numeric" placeholder="Enter Total">
                                                                     </td>
-                                                                    <td class="text-center">
+                                                                    <td>
                                                                         <button type="button" class="btn btn-sm btn-outline-success add-service-btn">+</button>
                                                                         <button type="button" class="btn btn-sm btn-outline-danger remove-btn">×</button>
                                                                     </td>
@@ -1354,13 +1359,39 @@ if($ceremonyId) {
     </div>
 </div>
 
-<script>
-    sessionStorage.setItem('company_id', "{{ session('company_id') }}");
+<script id="ceremony-data" type="application/json">
+    {!! json_encode($ceremoniesData) !!}
+</script>
+
+<script id="services-data" type="application/json">
+    {!! json_encode($services) !!}
 </script>
 
 <script>
+    window.quotationEditId = {{ $quotationEdit['id'] }};
+</script>
+<script>
+    sessionStorage.setItem('company_id', "{{ session('company_id') }}");
+    console.log('Services data element:', document.getElementById('services-data'));
+    console.log('Services data content:', document.getElementById('services-data')?.textContent);
+    console.log('Ceremony data element:', document.getElementById('ceremony-data'));
+    console.log('Ceremony data content:', document.getElementById('ceremony-data')?.textContent);
+</script>
+<script>
+    // Cache for ceremony data by eventId
+    const ceremonyCache = new Map();
+    const eventIdSelect = document.getElementById('event_name');
+    let jwtToken = null;
     let editorInstance;
 
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        initializeTextEditor();
+        setupEventListeners();
+        initializeFormData();
+    });
+
+    // Text Editor Class
     class TextEditor {
         constructor() {
             this.headerEditor = document.getElementById('headerEditor');
@@ -1487,9 +1518,7 @@ if($ceremonyId) {
                 });
             });
 
-            // +++++++++++++++++++++++++
-
-            // Font size dropdowns (fix to use px properly)
+            // Font size dropdowns
             const fontSizeSelects = document.querySelectorAll('.font-size-select');
             fontSizeSelects.forEach(select => {
                 select.addEventListener('change', (e) => {
@@ -1525,10 +1554,7 @@ if($ceremonyId) {
                     });
                 });
             });
-
         }
-
-
 
         createColorGrid(editor, type, colors) {
             const grid = document.getElementById(`${editor}${type}Colors`);
@@ -1631,31 +1657,81 @@ if($ceremonyId) {
         getFooter() {
             return this.footerEditor.innerHTML;
         }
-
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
+    // Initialize Text Editor
+    function initializeTextEditor() {
         editorInstance = new TextEditor();
+    }
 
-        if (typeof headerContent !== 'undefined' && typeof footerContent !== 'undefined') {
-            editorInstance.setEditorContents(headerContent, footerContent);
+    // Setup all event listeners
+    function setupEventListeners() {
+        setupQuotationTemplateListener();
+        setupRadioButtonListeners();
+        setupPackageDropdownListener();
+        setupServiceSelectListeners();
+        setupFormSubmitListener();
+        setupCustomerAutocomplete();
+        setupImageUploadListeners();
+        setupFontFamilyListeners();
+        setupEventServiceRowHandling();
+    }
+
+    // Initialize form data
+    function initializeFormData() {
+        const selectElement = document.querySelector('select[name="title"]');
+        if (selectElement && selectElement.value) {
+            fetchQuotationData(selectElement.value);
         }
-    });
-</script>
 
-<script>
+        // ✅ FIX: Initialize package data if in edit mode with package
+        const selectedType = document.querySelector('input[name="quotation_type"]:checked')?.value;
+
+        if (selectedType === 'Package') {
+            const packageDropdown = document.getElementById('packageNameDropdown');
+            if (packageDropdown && packageDropdown.value) {
+                // Show the package section and details first
+                updateVisibility('Package');
+
+                // Then trigger the package data load
+                setTimeout(() => {
+                    const event = new Event('change', {
+                        bubbles: true
+                    });
+                    packageDropdown.dispatchEvent(event);
+                }, 100);
+            }
+        }
+    }
+    // Fetch JWT Token
+    async function fetchJwtToken() {
+        if (jwtToken) return jwtToken;
+        try {
+            const tokenRes = await fetch('/get-token');
+            const tokenJson = await tokenRes.json();
+            if (tokenJson.token) {
+                jwtToken = tokenJson.token;
+                return jwtToken;
+            } else {
+                throw new Error("Token not found");
+            }
+        } catch (err) {
+            handleSessionExpiry();
+            return null;
+        }
+    }
+
+    // Fetch quotation data for template
     async function fetchQuotationData(selectedId) {
         const jwtToken = await fetchJwtToken();
-
         if (!jwtToken) {
             console.warn('JWT Token missing');
             return;
         }
 
-        // PREPOST PRODUCTION IMAGES Reset image previews
+        // Reset image previews
         resetImagePreview('preProduction');
         resetImagePreview('postProduction');
-
 
         try {
             const response = await fetch(`${API_BASE_URL}/getOneQuotationFormat/${selectedId}`, {
@@ -1690,231 +1766,125 @@ if($ceremonyId) {
         }
     }
 
-    const selectElement = document.querySelector('select[name="title"]');
-
-    // onchange handler
-    selectElement.addEventListener('change', function() {
-        const selectedId = this.value;
-        if (selectedId) {
-            fetchQuotationData(selectedId);
-        } else {
-            editorInstance.setEditorContents('', '');
-        }
-    });
-
-    // page load par already selected option ka data fetch karna
-    document.addEventListener('DOMContentLoaded', function() {
-        if (selectElement.value) {
-            fetchQuotationData(selectElement.value);
-        }
-    });
-
-    function updateImagePreview(type, filePath, baseUrl) {
-        if (!filePath) {
-            console.warn(`No file path provided for ${type}`);
-            return;
-        }
-        const previewLink = document.getElementById(`${type}PreviewLink`);
-        const previewImg = document.getElementById(`${type}Preview`);
-        const ext = filePath.split('.').pop().toLowerCase();
-        const isImage = ['jpg', 'jpeg', 'png', 'gif', 'webp'].includes(ext);
-
-        if (isImage) {
-            const fullPath = baseUrl + filePath;
-            previewLink.href = fullPath;
-            previewImg.src = fullPath;
-            previewImg.classList.remove('d-none');
-            previewLink.classList.remove('d-none');
-            previewLink.innerHTML = `<img id="${type}Preview" src="${fullPath}" class="img-thumbnail doc-preview" style="max-height: 40px;">`;
-
-            // Set the relative path in the hidden input
-            const hiddenInput = document.getElementById(`${type === 'preProduction' ? 'pre_pro_image_hidden' : 'post_pro_images_hidden'}`);
-            if (hiddenInput) {
-                hiddenInput.value = filePath; // Store only the relative path
-            }
-        } else {
-            previewLink.href = baseUrl + filePath;
-            previewLink.classList.remove('d-none');
-            previewLink.innerHTML = '<i class="fa fa-file-alt"></i> View Document';
-            previewImg.classList.add('d-none');
-
-            // Set the relative path in the hidden input for non-image files
-            const hiddenInput = document.getElementById(`${type === 'preProduction' ? 'pre_pro_image_hidden' : 'post_pro_images_hidden'}`);
-            if (hiddenInput) {
-                hiddenInput.value = filePath;
-            }
-        }
-    }
-
-    // Helper function to reset image preview
-    function resetImagePreview(type) {
-        const previewLink = document.getElementById(`${type}PreviewLink`);
-        const previewImg = document.getElementById(`${type}Preview`);
-
-        if (previewLink) {
-            previewLink.href = '#';
-            previewLink.classList.add('d-none');
-            previewLink.innerHTML = `<img id="${type}Preview" src="#" class="img-thumbnail d-none" width="40">`;
-        }
-
-        if (previewImg) {
-            previewImg.src = '#';
-            previewImg.classList.add('d-none');
-        }
-    }
-</script>
-
-<script>
-    const services = JSON.parse(document.getElementById('services-data').textContent);
-    const ceremonies = JSON.parse(document.getElementById('ceremony-data').textContent);
-</script>
-
-<script>
-    document.getElementById('servicesTableBody').addEventListener('click', function(e) {
-        const target = e.target;
-        if (target.tagName === 'BUTTON') {
-            e.preventDefault();
-        }
-        if (target.classList.contains('add-service-btn')) {
-            const ceremonyRow = target.closest('tr');
-
-            const ceremonySelect = ceremonyRow.querySelector('select[name="ceremony_name[]"]');
-            const selectedCeremonyId = ceremonySelect ? ceremonySelect.value : null;
-
-            addServiceRow(selectedCeremonyId); // Pass the selected ceremony ID to the new row
-
-            const newRow = document.createElement('tr');
-            newRow.classList.add('service-row');
-            newRow.setAttribute('data-ceremony-id', ceremonyRow.dataset.ceremonyId);
-
-            let optionsHtml = `<option value="" disabled selected>Select Service</option>`;
-            services.forEach(service => {
-                optionsHtml += `<option value="${service.id}">${service.name}</option>`;
-            });
-
-            if (target.classList.contains('remove-btn')) {
-                const row = target.closest('tr');
-                if (row.classList.contains('ceremony-row')) {
-                    const ceremonyId = row.dataset.ceremonyId;
-                    row.remove();
-                    const rows = document.querySelectorAll(`tr[data-ceremony-id="${ceremonyId}"]`);
-                    rows.forEach(r => r.remove());
+    // Setup quotation template listener
+    function setupQuotationTemplateListener() {
+        const selectElement = document.querySelector('select[name="title"]');
+        if (selectElement) {
+            selectElement.addEventListener('change', function() {
+                const selectedId = this.value;
+                if (selectedId) {
+                    fetchQuotationData(selectedId);
                 } else {
-                    row.remove();
+                    editorInstance.setEditorContents('', '');
                 }
-            }
-
-            newRow.innerHTML = `
-                            <td>
-                                <input type="hidden" name="ceremony_name[]" value="${selectedCeremonyId}">
-                            </td>
-                            <td>
-                                <select class="form-control input-design" name="services[]">
-                                    ${optionsHtml}
-                                </select>
-                            </td>
-                            <td>
-                                <input type="text" name="qty[]" class="form-control input-design validate-numeric" placeholder="Enter Team Members">
-                            </td>
-                            <td>
-                                <button type="button" class="btn btn-sm btn-outline-danger remove-btn">×</button>
-                            </td>
-                            `;
-
-            ceremonyRow.parentNode.insertBefore(newRow, ceremonyRow.nextSibling);
-        }
-
-        if (target.classList.contains('remove-btn')) {
-            const row = target.closest('tr');
-
-            if (row.classList.contains('ceremony-row')) {
-                const ceremonyId = row.dataset.ceremonyId;
-                row.remove();
-                const rows = document.querySelectorAll(`tr[data-ceremony-id="${ceremonyId}"]`);
-                rows.forEach(r => r.remove());
-            } else {
-                row.remove();
-            }
-        }
-    });
-</script>
-
-<script>
-    document.getElementById('ceremonyTableBody').addEventListener('click', function(e) {
-        const target = e.target;
-        if (target.tagName === 'BUTTON') {
-            e.preventDefault();
-        }
-
-        if (target.classList.contains('add-service-btn')) {
-            const ceremonyRow = target.closest('tr');
-
-            const ceremonySelect = ceremonyRow.querySelector('select[name="ceremony_name[]"]');
-            const selectedCeremonyId = ceremonySelect?.value || '';
-
-            const newRow = document.createElement('tr');
-            newRow.classList.add('service-row');
-            newRow.setAttribute('data-ceremony-id', ceremonyRow.dataset.ceremonyId);
-
-            let optionsHtml = `<option value="" disabled selected>Select Service</option>`;
-            services.forEach(service => {
-                optionsHtml += `<option value="${service.id}"data-prices="${service.charges ?? ''}">${service.name}</option>`;
             });
-
-            newRow.innerHTML = `
-                                <td>
-                                    <input type="hidden" name="ceremony_name[]" value="${selectedCeremonyId}">
-                                    </td>
-                                <td>
-                                    <select class="form-control input-design service-select" name="services[]">
-                                        ${optionsHtml}
-                                    </select>
-                                </td>
-                                <td>
-                                    <input type="text" name="price[]" 
-                                            class="form-control input-design validate-numeric price-input"
-                                            placeholder="Enter Price">
-                                </td>
-                                <td>
-                                    <input type="text" name="qty[]" 
-                                            class="form-control input-design validate-numeric qty-input"
-                                            placeholder="Enter Quantity">
-                                </td>
-                                <td>
-                                    <input type="text" name="total[]" 
-                                            class="form-control input-design total-input validate-numeric"
-                                            placeholder="Enter Total">
-                                </td>
-                                <td>
-                                    <button type="button" class="btn btn-sm btn-outline-success add-service-btn">+</button>
-                                    <button type="button" class="btn btn-sm btn-outline-danger remove-btn">×</button>
-                                </td>
-                                `;
-            ceremonyRow.parentNode.insertBefore(newRow, ceremonyRow.nextSibling);
-
-            // ✅ Add total calculation for the new row
-            addCeremonyTotalEvent(newRow);
-            addRemoveEvent(newRow);
-
         }
+    }
 
-        if (target.classList.contains('remove-btn')) {
-            const row = target.closest('tr');
 
-            if (row.classList.contains('ceremony-row')) {
-                const ceremonyId = row.dataset.ceremonyId;
-                row.remove();
-                const rows = document.querySelectorAll(`tr[data-ceremony-id="${ceremonyId}"]`);
-                rows.forEach(r => r.remove());
+    function setupPackageRadioHandling() {
+        const packageRadio = document.getElementById('package');
+        const packageSection = document.getElementById('packageRadio');
+        const packageNameDropdown = document.getElementById('packageNameDropdown');
+        const packageDetailsDiv = document.getElementById('packageDetails');
+        const eventSection = document.getElementById('eventRadio');
+        const ceremonySection = document.getElementById('ceremonyRadio');
+
+        if (packageRadio) {
+            packageRadio.addEventListener('change', function() {
+                if (this.checked) {
+                    // Show package section and hide others
+                    if (packageSection) packageSection.style.display = 'block';
+                    if (packageNameDropdown) packageNameDropdown.style.display = 'block';
+                    if (eventSection) eventSection.style.display = 'none';
+                    if (ceremonySection) ceremonySection.style.display = 'none';
+
+                    // Clear other sections
+                    if (document.getElementById('servicesTableBody')) {
+                        document.getElementById('servicesTableBody').innerHTML = '';
+                    }
+                    if (document.getElementById('ceremonyTableBody')) {
+                        document.getElementById('ceremonyTableBody').innerHTML = '';
+                    }
+
+                    // Hide package details initially
+                    if (packageDetailsDiv) {
+                        packageDetailsDiv.style.display = 'none';
+                    }
+
+                    // Enable package dropdown
+                    if (packageNameDropdown) {
+                        packageNameDropdown.disabled = false;
+                        packageNameDropdown.value = ''; // Reset selection
+                    }
+                }
+            });
+        }
+    }
+
+
+    function updateVisibility(selectedType) {
+        const isEvent = selectedType === 'Event';
+        const isCeremony = selectedType === 'Ceremony';
+        const isPackage = selectedType === 'Package';
+
+        const packageSection = document.getElementById('packageRadio');
+        const packageNameDropdown = document.getElementById('packageNameDropdown');
+        const packageDetailsDiv = document.getElementById('packageDetails');
+        const eventSection = document.getElementById('eventRadio');
+        const ceremonySection = document.getElementById('ceremonyRadio');
+        const servicesTableBody = document.getElementById('servicesTableBody');
+        const ceremonyTableBody = document.getElementById('ceremonyTableBody');
+
+        // Show/hide sections based on type
+        if (eventSection) eventSection.style.display = isEvent ? 'block' : 'none';
+        if (ceremonySection) ceremonySection.style.display = isCeremony ? 'block' : 'none';
+
+        // Handle Package visibility
+        if (packageSection) packageSection.style.display = isPackage ? 'block' : 'none';
+        if (packageNameDropdown) packageNameDropdown.style.display = isPackage ? 'block' : 'none';
+
+        // Show/hide tables
+        const servicesTable = servicesTableBody?.closest('table');
+        const ceremonyTable = ceremonyTableBody?.closest('table');
+        if (servicesTable) servicesTable.style.display = isEvent ? 'table' : 'none';
+        if (ceremonyTable) ceremonyTable.style.display = isCeremony ? 'table' : 'none';
+
+        // ✅ FIX: For Package type in EDIT mode, show details if a package is already selected
+        if (isPackage && packageDetailsDiv) {
+            if (packageNameDropdown && packageNameDropdown.value) {
+                packageDetailsDiv.style.display = 'block';
             } else {
-                row.remove();
+                packageDetailsDiv.style.display = 'none';
             }
+        } else if (packageDetailsDiv) {
+            packageDetailsDiv.style.display = 'none';
         }
-    });
-</script>
 
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
+        // Clear opposite sections if switching
+        if (isEvent) {
+            if (ceremonyTableBody) ceremonyTableBody.innerHTML = '';
+            if (packageNameDropdown) packageNameDropdown.value = '';
+        } else if (isCeremony) {
+            if (servicesTableBody) servicesTableBody.innerHTML = '';
+            if (packageNameDropdown) packageNameDropdown.value = '';
+            if (ceremonyTableBody && ceremonyTableBody.innerHTML === '') {
+                addCeremonyRow();
+            }
+        } else if (isPackage) {
+            if (servicesTableBody) servicesTableBody.innerHTML = '';
+            if (ceremonyTableBody) ceremonyTableBody.innerHTML = '';
+        }
+
+        // Update grand total for Ceremony mode
+        if (isCeremony) {
+            updateGrandTotal();
+        }
+    }
+
+
+    // Setup radio button listeners
+    function setupRadioButtonListeners() {
         const eventRadio = document.getElementById('event');
         const ceremonyRadio = document.getElementById('ceremony');
         const packageRadio = document.getElementById('package');
@@ -1930,175 +1900,623 @@ if($ceremonyId) {
         const addMoreBtn2 = document.getElementById('addMoreBtn2');
         const grandTotalDisplay = document.getElementById('grandTotal');
 
+        // Add package radio handling
+        setupPackageRadioHandling();
+
         let ceremonyCounter1 = 1;
         let ceremonyCounter2 = 1;
         let lastSelectedRadio = document.querySelector('input[name="quotation_type"]:checked');
         let lastCeremonyId = null;
 
-
-        if (ceremonyTableBody.lastElementChild) {
-            const lastCeremonySelect = ceremonyTableBody.lastElementChild.querySelector('select[name="ceremony_name[]"]');
-            if (lastCeremonySelect) {
-                lastCeremonyId = lastCeremonySelect.value;
-            }
-        }
-
-        // Log initial state for debugging
-        console.log('Initial elements:', {
-            eventRadio,
-            ceremonyRadio,
-            packageRadio,
-            eventSection,
-            ceremonySection,
-            packageSection,
-            servicesTableBody,
-            ceremonyTableBody
-        });
-
-        // Check if a section has filled fields
-        function hasFilledFields(container) {
-            if (!container) return false;
-            const fields = container.querySelectorAll('input, select');
-            for (let field of fields) {
-                if (field.value && field.value.trim() !== '') {
-                    return true;
-                }
-            }
-            return false;
-        }
-
-        // Update visibility based on selected radio
-        function updateVisibility(selectedType) {
-            console.log('updateVisibility called with:', selectedType);
-            const isEvent = selectedType === 'Event';
-            const isCeremony = selectedType === 'Ceremony';
-            const isPackage = selectedType === 'Package';
-            console.log('isCeremony:', isCeremony);
-
-            // Show/hide sections (handle null gracefully)
-            if (eventSection) {
-                eventSection.style.display = isEvent ? 'block' : 'none';
-            }
-            if (ceremonySection) {
-                ceremonySection.style.display = isCeremony ? 'block' : 'none';
-                console.log('ceremonySection display:', ceremonySection.style.display);
-            }
-            if (packageSection) {
-                packageSection.style.display = isPackage ? 'block' : 'none';
-            }
-
-            // Show/hide tables
-            const servicesTable = servicesTableBody?.closest('table');
-            const ceremonyTable = ceremonyTableBody?.closest('table');
-            if (servicesTable) {
-                servicesTable.style.display = isEvent ? 'table' : 'none';
-            }
-            if (ceremonyTable) {
-                ceremonyTable.style.display = isCeremony ? 'table' : 'none';
-                console.log('ceremonyTable display:', ceremonyTable.style.display);
-            }
-
-            // Disable/enable inputs in sections
-            if (eventSection) {
-                document.querySelectorAll('#eventRadio input:not([type=radio]), #eventRadio select').forEach(el => {
-                    el.disabled = !isEvent;
-                    if (!isEvent) el.value = '';
-                });
-            }
-            if (ceremonySection) {
-                document.querySelectorAll('#ceremonyRadio input:not([type=radio]), #ceremonyRadio select').forEach(el => {
-                    el.disabled = !isCeremony;
-                    if (!isCeremony) el.value = '';
-                });
-            }
-
-            // Clear opposite table and reset fields if switching
-            if (isEvent && ceremonyTableBody) {
-                ceremonyTableBody.innerHTML = '';
-                if (packageNameDropdown) packageNameDropdown.value = '';
-                if (packageDetailsDiv) packageDetailsDiv.style.display = 'none';
-                if (packageContent) packageContent.innerHTML = '';
-            } else if (isCeremony && servicesTableBody && ceremonyTableBody) {
-                servicesTableBody.innerHTML = '';
-                if (packageNameDropdown) packageNameDropdown.value = '';
-                if (packageDetailsDiv) packageDetailsDiv.style.display = 'none';
-                if (packageContent) packageContent.innerHTML = '';
-                if (ceremonyTableBody.innerHTML === '' && Array.isArray(ceremonies)) {
-                    console.log('Adding ceremony row');
-                    addCeremonyRow();
-                } else if (!Array.isArray(ceremonies)) {
-                    console.warn('ceremonies is not an array:', ceremonies);
-                }
-            } else if (isPackage && servicesTableBody && ceremonyTableBody) {
-                servicesTableBody.innerHTML = '';
-                ceremonyTableBody.innerHTML = '';
-            }
-
-            // Update grand total for Ceremony mode
-            if (isCeremony && grandTotalDisplay) {
-                updateGrandTotal();
-            }
-        }
-
-        // Confirm switching between radio buttons
-        async function confirmSwitch(currentRadio, checkTableBody) {
-            if (hasFilledFields(checkTableBody)) {
-                const result = await Swal.fire({
-                    title: 'Are you sure?',
-                    text: 'You will lose your filled data. Do you want to switch?',
-                    icon: 'warning',
-                    showCancelButton: true,
-                    confirmButtonText: 'Yes, switch it!',
-                    cancelButtonText: 'No, keep it',
-                    reverseButtons: true
-                });
-
-                if (!result.isConfirmed) {
-                    if (lastSelectedRadio) {
-                        lastSelectedRadio.checked = true;
-                    }
-                    currentRadio.checked = false;
-                    return false;
-                }
-            }
-
-            lastSelectedRadio = currentRadio;
-            updateVisibility(currentRadio.value);
-            return true;
-        }
-
-        // Event listeners for radio buttons
+        // Your existing event listeners for event and ceremony
         if (eventRadio) {
             eventRadio.addEventListener('change', function() {
-                console.log('Event radio clicked, value:', this.value);
-                confirmSwitch(this, ceremonyTableBody);
+                confirmSwitch(this, document.getElementById('ceremonyTableBody'));
             });
         }
         if (ceremonyRadio) {
             ceremonyRadio.addEventListener('change', function() {
-                console.log('Ceremony radio clicked, value:', this.value);
-                confirmSwitch(this, servicesTableBody);
-            });
-        }
-        if (packageRadio) {
-            packageRadio.addEventListener('change', function() {
-                console.log('Package radio clicked, value:', this.value);
-                updateVisibility('Package');
+                confirmSwitch(this, document.getElementById('servicesTableBody'));
             });
         }
 
         // Initialize visibility on page load
         let initialType = document.querySelector('input[name="quotation_type"]:checked')?.value || 'Event';
-        if (!['Event', 'Ceremony', 'Package'].includes(initialType)) {
-            console.warn(`Invalid initial type: ${initialType}, defaulting to Event`);
-            if (eventRadio) {
-                eventRadio.checked = true;
-                initialType = 'Event';
-            }
-        }
-        console.log('Initial type:', initialType);
+
         updateVisibility(initialType);
 
+        // ✅ FIX: If it's Package type and we have package data, ensure it's loaded
+        if (initialType === 'Package') {
+            const packageDropdown = document.getElementById('packageNameDropdown');
+            if (packageDropdown && packageDropdown.value) {
+                setTimeout(() => {
+                    packageDropdown.dispatchEvent(new Event('change'));
+                }, 200);
+            }
+        }
+
+        updateVisibility(initialType);
+        // Add more buttons event listeners
+        if (addMoreBtn1) {
+            addMoreBtn1.addEventListener('click', function(event) {
+                event.preventDefault();
+                addServiceRow();
+            });
+        }
+
+
+        if (addMoreBtn2) {
+            addMoreBtn2.addEventListener('click', function(event) {
+                event.preventDefault();
+                addCeremonyRow();
+            });
+        }
+
+        // Initialize remove and total events for existing rows
+        if (servicesTableBody) {
+            servicesTableBody.querySelectorAll('.remove-btn').forEach(btn => {
+                addRemoveEvent(btn.closest('tr'));
+            });
+        }
+        if (ceremonyTableBody) {
+            ceremonyTableBody.querySelectorAll('.remove-btn').forEach(btn => {
+                addRemoveEvent(btn.closest('tr'));
+                addCeremonyTotalEvent(btn.closest('tr'));
+            });
+        }
+
+        // Force update visibility after initialization
+        setTimeout(() => {
+            updateVisibility(initialType);
+        }, 0);
+    }
+
+    // Setup package dropdown listener
+    function setupPackageDropdownListener() {
+        const packageNameDropdown = document.getElementById("packageNameDropdown");
+        if (packageNameDropdown) {
+            packageNameDropdown.addEventListener("change", handlePackageSelection);
+        }
+    }
+
+    // Handle package selection
+    async function handlePackageSelection() {
+    const selectedPackageName = this.value;
+    const quotationId = window.quotationEditId;
+    const packageType = this.options[this.selectedIndex].getAttribute('data-type') || 'Ceremony'; // Get package_type from data-type attribute
+
+    // Only proceed if a valid package name is selected (not empty or default)
+    if (!selectedPackageName || selectedPackageName === "") {
+        clearPackageFields();
+        document.getElementById("packageDetails").style.display = 'none'; // Hide details if no selection
+        document.getElementById("selected_package_name").value = ''; // Clear hidden input
+        document.getElementById("selected_package_type").value = ''; // Clear package_type hidden input
+        return;
+    }
+
+    const jwtToken = await fetchJwtToken();
+    if (!jwtToken) {
+        Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Authentication token missing. Please log in again.',
+        });
+        return;
+    }
+
+    try {
+        const response = await fetch(`${API_BASE_URL}/packages/get-package-details/${selectedPackageName}?quotation_id=${quotationId || ''}`, {
+            headers: {
+                'Authorization': 'Bearer ' + jwtToken,
+                'Accept': 'application/json',
+                'X-Company-Id': sessionStorage.getItem("company_id") ?? ""
+            }
+        });
+
+        const data = await response.json();
+
+        if (!data.success) {
+            document.getElementById("packageContent").innerHTML = `<p>${data.message || 'No quotation details found.'}</p>`;
+            document.getElementById("packageDetails").style.display = 'block';
+            clearPackageFields();
+            document.getElementById("selected_package_name").value = selectedPackageName;
+            document.getElementById("selected_package_type").value = packageType; // Set package_type on error
+            return;
+        }
+
+        const quotation = data.quotation;
+        const quotationServices = data.quotation_services;
+        document.getElementById("packageDetails").style.display = "block";
+        document.getElementById("addMoreBtn2").style.display = "none"; // Hide addMoreBtn2
+        updatePackageFields(quotation); // Adjust updatePackageFields to handle quotation data if needed
+
+        // Set the hidden input values
+        document.getElementById("selected_package_name").value = selectedPackageName;
+        document.getElementById("selected_package_type").value = packageType;
+
+        const packageContent = document.getElementById("packageContent");
+        packageContent.innerHTML = '';
+
+        // Handle package type-specific rendering based on packageType from dropdown
+        if (packageType === "Event") {
+            document.querySelector('input[value="Event"]').checked = true;
+            toggleSections();
+            document.getElementById("eventRadio").style.display = "block";
+            document.getElementById("ceremonyRadio").style.display = "none";
+
+            const ceremonies = safelyParseJSONFromElement('ceremony-data', []);
+            const services = safelyParseJSONFromElement('services-data', []);
+            const ceremonyOptions = ceremonies.length ?
+                '<option value="" disabled selected>Select Ceremony</option>' +
+                ceremonies.map(c => `<option value="${c.id}">${c.name}</option>`).join('') :
+                '<option value="" disabled selected>No ceremonies available</option>';
+            const serviceOptions = services.length ?
+                '<option value="" disabled>Select Service</option>' +
+                services.map(s => `<option value="${s.id}">${s.name}</option>`).join('') :
+                '<option value="" disabled selected>No services available</option>';
+
+            let processedCeremonies = [];
+            packageContent.innerHTML = `
+                <div class="row mt-3">
+                    <div class="col-md-3">
+                        <label class="fontweight">Event Name</label>
+                        <input type="text" name="event_name" class="form-control input-design" value="${quotation.event_name || ''}" placeholder="Enter Event Name">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="fontweight">Charges</label>
+                        <input type="text" name="charges" class="form-control input-design validate-numeric" value="${quotation.charges || ''}" placeholder="Enter Charges">
+                    </div>
+                </div>
+                <div class="row mt-3">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Ceremony Name</th>
+                                <th>Service Name</th>
+                                <th>Team Members</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="packageServicesTableBody">
+                            ${quotationServices.map((service, index) => {
+                                const ceremonyId = service.ceremony_id || service.ceremony_name; // Adjust based on your schema
+                                const showDropdown = !processedCeremonies.includes(ceremonyId);
+                                if (showDropdown && ceremonyId) processedCeremonies.push(ceremonyId);
+
+                                return `
+                                    <tr>
+                                        <td>${showDropdown ? `<select class="form-control input-design" name="ceremony_name[]">${ceremonyOptions.replace(`value="${ceremonyId}"`, `value="${ceremonyId}" selected`)}</select>` : `<input type="hidden" name="ceremony_name[]" value="${ceremonyId}"><span class="text-muted">${service.ceremony_name || 'Same as above'}</span>`}</td>
+                                        <td><select class="form-control input-design" name="services[]">${serviceOptions.replace(`value="${service.service_id}"`, `value="${service.service_id}" selected`)}</select></td> <!-- Adjust service_id based on schema -->
+                                        <td><input type="text" name="qty[]" class="form-control input-design validate-numeric" value="${service.qty || 1}" placeholder="Enter Team Members"></td>
+                                        <td><button type="button" class="btn btn-sm btn-outline-danger remove-btn">×</button></td>
+                                    </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                    <button type="button" id="addPackageServiceBtn" class="btn btn-outline-primary btn-sm mt-2">Add Service</button>
+                </div>
+            `;
+        } else if (packageType === "Ceremony") {
+            document.querySelector('input[value="Ceremony"]').checked = true;
+            toggleSections();
+            document.getElementById("eventRadio").style.display = "none";
+            document.getElementById("ceremonyRadio").style.display = "block";
+
+            let ceremonies;
+            try {
+                ceremonies = safelyParseJSONFromElement('ceremony-data', []);
+                console.log('Parsed ceremonies data:', ceremonies); // Debug log
+            } catch (parseError) {
+                console.error('Error parsing ceremony data:', parseError);
+                ceremonies = [];
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Warning',
+                    text: 'Failed to parse ceremony data. Using empty list.',
+                });
+            }
+            const services = safelyParseJSONFromElement('services-data', []);
+            const ceremonyOptions = ceremonies.length ?
+                '<option value="" disabled>Select Ceremony</option>' +
+                ceremonies.map(c => `<option value="${c.id}">${c.name}</option>`).join('') :
+                '<option value="" disabled selected>No ceremonies available</option>';
+            const serviceOptions = services.length ?
+                '<option value="" disabled>Select Service</option>' +
+                services.map(s => `<option value="${s.id}" data-prices="${s.charges ?? ''}">${s.name}</option>`).join('') :
+                '<option value="" disabled selected>No services available</option>';
+
+            let processedCeremonies = [];
+            packageContent.innerHTML = `
+                <div class="row mt-3">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Ceremony Name</th>
+                                <th>Service Name</th>
+                                <th>Price</th>
+                                <th>Quantity</th>
+                                <th>Total</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="packageCeremonyTableBody">
+                            ${quotationServices.map((service, index) => {
+                                const ceremonyId = service.ceremony_id || service.ceremony_name; // Adjust based on your schema
+                                const showDropdown = !processedCeremonies.includes(ceremonyId);
+                                if (showDropdown && ceremonyId) processedCeremonies.push(ceremonyId);
+
+                                return `
+                                    <tr class="ceremony-row" data-ceremony-id="ceremony-${index}">
+                                        <td>${showDropdown ? `<select class="form-control input-design" name="ceremony_name[]">${ceremonyOptions.replace(`value="${ceremonyId}"`, `value="${ceremonyId}" selected`)}</select>` : `<input type="hidden" name="ceremony_name[]" value="${ceremonyId}"><span class="text-muted">${service.ceremony_name || 'Same as above'}</span>`}</td>
+                                        <td><select class="form-control input-design service-select" name="services[]">${serviceOptions.replace(`value="${service.service_id}"`, `value="${service.service_id}" selected`)}</select></td> <!-- Adjust service_id based on schema -->
+                                        <td><input type="text" name="price[]" class="form-control input-design validate-numeric price-input" value="${service.price || ''}" placeholder="Enter Price"></td>
+                                        <td><input type="text" name="qty[]" class="form-control input-design validate-numeric qty-input" value="${service.qty || ''}" placeholder="Enter Quantity"></td>
+                                        <td><input type="text" name="total[]" class="form-control input-design total-input validate-numeric" value="${service.total || ''}" placeholder="Enter Total"></td>
+                                        <td><button type="button" class="btn btn-sm btn-outline-danger remove-btn">×</button></td>
+                                    </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="3"></td>
+                                <th scope="col" class="fs-5 text-end">Grand Total:</th>
+                                <td><input type="text" name="grand_total" id="packageGrandTotal" class="form-control input-design validate-numeric" value="${quotationServices.reduce((sum, s) => sum + (parseFloat(s.total) || 0), 0).toFixed(2)}" readonly></td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                    <div class="text-left">
+                        <button type="button" id="addPackageCeremonyBtn" class="btn btn-outline-primary add-more-btn add-more-btn-style btn-sm">Add Ceremony</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Setup dynamic row handling after rendering
+        setupPackageRowHandling();
+    } catch (error) {
+        console.error('Error fetching quotation:', error);
+        document.getElementById("packageContent").innerHTML = `<p>Error fetching quotation details.</p>`;
+        document.getElementById("packageDetails").style.display = 'block';
+        document.getElementById("addMoreBtn2").style.display = "none"; // Hide addMoreBtn2 on error
+        document.getElementById("selected_package_name").value = selectedPackageName;
+        document.getElementById("selected_package_type").value = packageType; // Set package_type on error
+        Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Failed to load quotation details. Please try again.',
+        });
+    }
+}
+    function setupPackageRowHandling() {
+        // Handle adding service rows for Event package
+        document.getElementById('addPackageServiceBtn')?.addEventListener('click', function() {
+            const tbody = document.getElementById('packageServicesTableBody');
+
+            // Get ceremonies and services data
+            let ceremonies = [];
+            let services = [];
+            try {
+                const ceremonyElement = document.getElementById('ceremony-data');
+                const servicesElement = document.getElementById('services-data');
+                if (ceremonyElement && ceremonyElement.textContent) {
+                    ceremonies = JSON.parse(ceremonyElement.textContent);
+                }
+                if (servicesElement && servicesElement.textContent) {
+                    services = JSON.parse(servicesElement.textContent);
+                }
+            } catch (error) {
+                console.error('Error parsing data:', error);
+            }
+
+            // Generate options
+            const ceremonyOptions = '<option value="" disabled selected>Select Ceremony</option>' +
+                ceremonies.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+
+            const serviceOptions = '<option value="" disabled selected>Select Service</option>' +
+                services.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+
+            const newRow = document.createElement('tr');
+            newRow.innerHTML = `
+            <td>
+                <select class="form-control input-design" name="ceremony_name[]">
+                    ${ceremonyOptions}
+                </select>
+            </td>
+            <td>
+                <select class="form-control input-design" name="services[]">
+                    ${serviceOptions}
+                </select>
+            </td>
+            <td><input type="text" name="qty[]" class="form-control input-design validate-numeric" placeholder="Enter Team Members"></td>
+            <td><button type="button" class="btn btn-sm btn-outline-danger remove-btn">×</button></td>
+        `;
+            tbody.appendChild(newRow);
+            addRemoveEvent(newRow);
+        });
+
+        // Handle adding ceremony rows for Ceremony package
+        document.getElementById('addPackageCeremonyBtn')?.addEventListener('click', function() {
+            const tbody = document.getElementById('packageCeremonyTableBody');
+
+            // Get ceremonies and services data
+            let ceremonies = [];
+            let services = [];
+            try {
+                const ceremonyElement = document.getElementById('ceremony-data');
+                const servicesElement = document.getElementById('services-data');
+                if (ceremonyElement && ceremonyElement.textContent) {
+                    ceremonies = JSON.parse(ceremonyElement.textContent);
+                }
+                if (servicesElement && servicesElement.textContent) {
+                    services = JSON.parse(servicesElement.textContent);
+                }
+            } catch (error) {
+                console.error('Error parsing data:', error);
+            }
+
+            // Generate options
+            const ceremonyOptions = '<option value="" disabled selected>Select Ceremony</option>' +
+                ceremonies.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+
+            const serviceOptions = '<option value="" disabled selected>Select Service</option>' +
+                services.map(s => `<option value="${s.id}" data-prices="${s.charges ?? ''}">${s.name}</option>`).join('');
+
+            const newRow = document.createElement('tr');
+            newRow.classList.add('ceremony-row');
+            newRow.innerHTML = `
+            <td>
+                <select class="form-control input-design" name="ceremony_name[]">
+                    ${ceremonyOptions}
+                </select>
+            </td>
+            <td>
+                <select class="form-control input-design service-select" name="services[]">
+                    ${serviceOptions}
+                </select>
+            </td>
+            <td><input type="text" name="price[]" class="form-control input-design validate-numeric price-input" placeholder="Enter Price"></td>
+            <td><input type="text" name="qty[]" class="form-control input-design validate-numeric qty-input" placeholder="Enter Quantity"></td>
+            <td><input type="text" name="total[]" class="form-control input-design total-input validate-numeric" placeholder="Enter Total"></td>
+            <td><button type="button" class="btn btn-sm btn-outline-danger remove-btn">×</button></td>
+        `;
+            tbody.appendChild(newRow);
+            addRemoveEvent(newRow);
+            addCeremonyTotalEvent(newRow);
+            updatePackageGrandTotal();
+        });
+
+        // Handle total calculation for Ceremony package rows - needs to be on dynamically added rows
+        document.addEventListener('input', function(e) {
+            if (e.target.closest('#packageCeremonyTableBody') &&
+                (e.target.classList.contains('price-input') || e.target.classList.contains('qty-input'))) {
+                const row = e.target.closest('tr');
+                const priceInput = row.querySelector('.price-input');
+                const qtyInput = row.querySelector('.qty-input');
+                const totalInput = row.querySelector('.total-input');
+
+                if (priceInput && qtyInput && totalInput) {
+                    const price = parseFloat(priceInput.value) || 0;
+                    const qty = parseFloat(qtyInput.value) || 0;
+                    totalInput.value = (price * qty).toFixed(2);
+                    updatePackageGrandTotal();
+                }
+            }
+        });
+
+        // Handle remove buttons for dynamically added rows
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('remove-btn') &&
+                (e.target.closest('#packageServicesTableBody') || e.target.closest('#packageCeremonyTableBody'))) {
+                const row = e.target.closest('tr');
+                row.remove();
+                if (e.target.closest('#packageCeremonyTableBody')) {
+                    updatePackageGrandTotal();
+                }
+            }
+        });
+    }
+
+    function updatePackageGrandTotal() {
+        const tbody = document.getElementById('packageCeremonyTableBody');
+        if (!tbody) return;
+
+        let grandTotal = 0;
+        tbody.querySelectorAll('input[name="total[]"]').forEach(input => {
+            grandTotal += parseFloat(input.value) || 0;
+        });
+        document.getElementById('packageGrandTotal').value = grandTotal.toFixed(2);
+    }
+
+    // Clear package fields
+    function clearPackageFields() {
+        const fields = {
+            album_type: document.getElementById("albumType"),
+            no_of_sheets: document.getElementById("no_of_sheets"),
+            photo_print_no: document.getElementById("photo_print_no"),
+            media_print: document.getElementById("mediaPrint"),
+            no_of_photos: document.getElementById("no_of_photos"),
+            post_production_remarks: document.getElementById("post_production_remarks"),
+            cover_type: document.getElementById("coverType"),
+            photo_print_size: document.getElementById("photo_print_size"),
+            pen_drive: document.getElementById("pen_drive"),
+            e_invitation_card: document.getElementById("e_invitation_card"),
+            reel: document.getElementById("reel"),
+            full_movie: document.getElementById("full_movie"),
+            teaser: document.getElementById("teaser"),
+            highlight: document.getElementById("highlight"),
+        };
+
+        Object.values(fields).forEach(field => {
+            if (field) field.value = "";
+        });
+
+        document.getElementById("packageDetails").style.display = "none";
+        document.getElementById("packageContent").innerHTML = "";
+        resetEventNameSelect();
+    }
+
+    // Update package fields
+    function updatePackageFields(pkg) {
+        const fields = {
+            album_type: document.getElementById("albumType"),
+            media_print: document.getElementById("mediaPrint"),
+            cover_type: document.getElementById("coverType"),
+            photo_print_size: document.getElementById("photo_print_size"),
+            no_of_sheets: document.getElementById("no_of_sheets"),
+            photo_print_no: document.getElementById("photo_print_no"),
+            no_of_photos: document.getElementById("no_of_photos"),
+            post_production_remarks: document.getElementById("post_production_remarks"),
+            pen_drive: document.getElementById("pen_drive"),
+            e_invitation_card: document.getElementById("e_invitation_card"),
+            reel: document.getElementById("reel"),
+            full_movie: document.getElementById("full_movie"),
+            teaser: document.getElementById("teaser"),
+            highlight: document.getElementById("highlight"),
+        };
+
+        if (fields.album_type) fields.album_type.value = pkg.album_type?.id ? String(pkg.album_type.id) : "";
+        if (fields.media_print) fields.media_print.value = pkg.media_print?.id ? String(pkg.media_print.id) : "";
+        if (fields.cover_type) fields.cover_type.value = pkg.cover_type?.id ? String(pkg.cover_type.id) : "";
+        if (fields.photo_print_size) fields.photo_print_size.value = pkg.photo_print_size?.id ? String(pkg.photo_print_size.id) : "";
+        if (fields.no_of_sheets) fields.no_of_sheets.value = pkg.no_of_sheets || "";
+        if (fields.photo_print_no) fields.photo_print_no.value = pkg.photo_print_no || "";
+        if (fields.no_of_photos) fields.no_of_photos.value = pkg.no_of_photos || "";
+        if (fields.post_production_remarks) fields.post_production_remarks.value = pkg.post_production_remarks || "";
+        if (fields.pen_drive) fields.pen_drive.value = pkg.pen_drive || "";
+        if (fields.e_invitation_card) fields.e_invitation_card.value = pkg.e_invitation_card || "";
+        if (fields.reel) fields.reel.value = pkg.reel || "";
+        if (fields.full_movie) fields.full_movie.value = pkg.full_movie || "";
+        if (fields.teaser) fields.teaser.value = pkg.teaser || "";
+        if (fields.highlight) fields.highlight.value = pkg.highlight || "";
+
+        // Update charges if applicable
+        if (document.getElementById("charges")) {
+            document.getElementById("charges").value = pkg.charges || "";
+        }
+
+        // Add hidden inputs for package name and type
+        document.getElementById("selected_package_name")?.remove();
+        document.getElementById("hidden_package_type")?.remove();
+        document.getElementById("packageContent").insertAdjacentHTML("beforeend", `
+            <input type="hidden" name="package_name" id="selected_package_name" value="${pkg.package_name || ''}">
+            <input type="hidden" name="package_type" id="hidden_package_type" value="${pkg.package_type || ''}">
+        `);
+    }
+
+    // Handle event package
+    async function handleEventPackage(pkg) {
+        document.querySelector('input[value="Event"]').checked = true;
+        toggleSections();
+        document.getElementById("eventRadio").style.display = "block";
+        document.getElementById("ceremonyRadio").style.display = "none";
+
+        const eventSelect = document.getElementById("event_name");
+        if (eventSelect) {
+            eventSelect.value = pkg.event_name || "";
+            Array.from(eventSelect.options).forEach(option => {
+                option.disabled = option.value !== pkg.event_name;
+            });
+            eventSelect.disabled = false;
+        }
+
+        const tbody = document.getElementById("servicesTableBody");
+        if (tbody) {
+            tbody.innerHTML = "";
+            let lastCeremony = null;
+
+            for (let index = 0; index < pkg.get_package_services.length; index++) {
+                const service = pkg.get_package_services[index];
+                const ceremonySelectId = `ceremony-${index}`;
+                const ceremonyOptions = await getCeremonyOptionsHTML(pkg.event_name, service.ceremony_name);
+
+                const ceremonyCell = lastCeremony !== service.ceremony_name ?
+                    `<select class="form-control input-design ceremonyDropdown" name="ceremony_name[]" id="${ceremonySelectId}">${ceremonyOptions}</select>` :
+                    `<input type="hidden" name="ceremony_name[]" value="${service.ceremony_name || ''}">`;
+
+                const row = `
+                <tr class="ceremony-row" data-ceremony-id="${ceremonySelectId}">
+                    <td>${ceremonyCell}</td>
+                    <td>
+                        <select class="form-control input-design" name="services[]">
+                            ${getServiceName(service.services)}
+                        </select>
+                    </td>
+                    <td>
+                        <input type="text" name="qty[]" class="form-control input-design validate-numeric" value="${service.qty || 1}" placeholder="Enter Team Members">
+                    </td>
+                    <td>
+                        <button type="button" class="btn btn-sm btn-outline-success add-service-btn">+</button>
+                        <button type="button" class="btn btn-sm btn-outline-danger remove-btn">×</button>
+                    </td>
+                </tr>
+            `;
+                tbody.insertAdjacentHTML("beforeend", row);
+                lastCeremony = service.ceremony_name;
+            }
+        }
+    }
+
+    // Handle ceremony package
+    async function handleCeremonyPackage(pkg) {
+        document.querySelector('input[value="Ceremony"]').checked = true;
+        toggleSections();
+        document.getElementById("eventRadio").style.display = "none";
+        document.getElementById("ceremonyRadio").style.display = "block";
+
+        const tbody = document.getElementById("ceremonyTableBody");
+        if (tbody) {
+            tbody.innerHTML = "";
+            let grandTotal = 0;
+            let lastCeremony = null;
+
+            for (let index = 0; index < pkg.get_package_services.length; index++) {
+                const service = pkg.get_package_services[index];
+                const ceremonySelectId = `ceremony-${index}`;
+                const ceremonyOptions = await getCeremonyOptionsHTML(pkg.event_name, service.ceremony_name);
+
+                const ceremonyCell = lastCeremony !== service.ceremony_name ?
+                    `<select class="form-control input-design ceremonyDropdown" name="ceremony_name[]" id="${ceremonySelectId}">${ceremonyOptions}</select>` :
+                    `<input type="text" name="ceremony_name[]" value="${service.ceremony_name || ''}">`;
+
+                const row = `
+                <tr class="ceremony-row" data-ceremony-id="${ceremonySelectId}">
+                    <td>${ceremonyCell}</td>
+                    <td>
+                        <select class="form-control input-design service-select" name="services[]">
+                            ${getServiceName(service.services)}
+                        </select>
+                    </td>
+                    <td>
+                        <input type="text" name="price[]" class="form-control input-design validate-numeric price-input" value="${service.price || ''}" placeholder="Enter Price">
+                    </td>
+                    <td>
+                        <input type="text" name="qty[]" class="form-control input-design validate-numeric qty-input" value="${service.qty || ''}" placeholder="Enter Quantity">
+                    </td>
+                    <td>
+                        <input type="text" name="total[]" class="form-control input-design validate-numeric total-input" value="${service.total || ''}" placeholder="Enter Total">
+                    </td>
+                    <td>
+                        <button type="button" class="btn btn-sm btn-outline-success add-service-btn">+</button>
+                        <button type="button" class="btn btn-sm btn-outline-danger remove-btn">×</button>
+                    </td>
+                </tr>
+            `;
+                tbody.insertAdjacentHTML("beforeend", row);
+                lastCeremony = service.ceremony_name;
+                grandTotal += parseFloat(service.total) || 0;
+            }
+
+            if (document.getElementById("grandTotal")) {
+                document.getElementById("grandTotal").value = grandTotal.toFixed(2);
+            }
+        }
+    }
+
+    // Setup service select listeners
+    function setupServiceSelectListeners() {
         // Handle service select change
         document.addEventListener('change', function(e) {
             if (e.target.classList.contains('service-select')) {
@@ -2134,922 +2552,250 @@ if($ceremonyId) {
                 }
             }
         });
-
-        // Get ceremony options
-    function getCeremonyOptions(selectedId = null) {
-    let options = `<option value="" disabled ${selectedId === null ? 'selected' : ''}>Select Ceremony</option>`;
-    if (Array.isArray(ceremonies)) {
-        options += ceremonies.map(c => {
-            const selected = selectedId == c.id ? 'selected' : '';
-            return `<option value="${c.id}" ${selected}>${c.name}</option>`;
-        }).join('');
-    } else {
-        console.warn('ceremonies is not an array:', ceremonies);
-        options += `<option disabled>No ceremonies available</option>`;
-    }
-    return options;
-}
-        // Get service options
-       function getServiceOptions(selectedId = null) {
-    let options = `<option value="" disabled ${selectedId === null ? 'selected' : ''}>Select Service</option>`;
-    if (Array.isArray(services)) {
-        options += services.map(s => {
-            const selected = selectedId == s.id ? 'selected' : '';
-            return `<option value="${s.id}" data-prices="${s.charges ?? ''}" ${selected}>${s.name}</option>`;
-        }).join('');
-    } else {
-        console.warn('services is not an array:', services);
-        options += `<option disabled>No services available</option>`;
-    }
-    return options;
-}
-
-        // Add a new service row (for Event mode)
- function addServiceRow(ceremonyIdToUse = null) {
-    const ceremonyId = `ceremony-${ceremonyCounter1++}`;
-    const newRow = document.createElement('tr');
-    newRow.classList.add('ceremony-row');
-    newRow.setAttribute('data-ceremony-id', ceremonyId);
-
-    // Check if we should use the same ceremony as the last row
-    let ceremonyCell;
-    
-    if (ceremonyIdToUse && lastCeremonyId === ceremonyIdToUse) {
-        // Use hidden input for duplicate ceremony
-        ceremonyCell = `<input type="hidden" name="ceremony_name[]" value="${ceremonyIdToUse}">
-                       <span class="text-muted">Same as above</span>`;
-    } else {
-        // Use dropdown for new ceremony or first occurrence - pass the ceremonyIdToUse to select it
-        ceremonyCell = `<select class="form-control input-design ceremonyDropdown" name="ceremony_name[]" id="${ceremonyId}" data-ceremony-id="${ceremonyId}">
-                           ${getCeremonyOptions(ceremonyIdToUse)}
-                       </select>`;
-        if (ceremonyIdToUse) {
-            lastCeremonyId = ceremonyIdToUse;
-        }
     }
 
-    newRow.innerHTML = `
-        <td>${ceremonyCell}</td>
-        <td>
-            <select class="form-control input-design service-select" name="services[]">
-                ${getServiceOptions()} 
-            </select>
-        </td>
-        <td>
-            <input type="text" class="form-control input-design validate-numeric qty-input" name="qty[]" placeholder="Enter Quantity">
-        </td>
-        <td class="text-center">
-            <button type="button" class="btn btn-sm btn-outline-success add-service-btn" data-ceremony-id="${ceremonyId}">+</button>
-            <button type="button" class="btn btn-sm btn-outline-danger remove-btn" data-ceremony-id="${ceremonyId}">×</button>
-        </td>
-    `;
 
-    if (servicesTableBody) {
-        servicesTableBody.appendChild(newRow);
-        const eventId = document.getElementById('event_name')?.value;
-        const dropdown = document.getElementById(ceremonyId);
-        if (eventId && dropdown) {
-            fetchCeremoniesByEventId(eventId, dropdown);
-        }
-        addRemoveEvent(newRow);
-    }
-}
-        // Add a new ceremony row (for Ceremony mode)
-      function addCeremonyRow(selectedCeremonyId = null, selectedServiceId = null) {
-    console.log('addCeremonyRow called');
-    const ceremonyId = `ceremony-${ceremonyCounter2++}`;
-    const newRow = document.createElement('tr');
-    newRow.classList.add('ceremony-row');
-    newRow.setAttribute('data-ceremony-id', ceremonyId);
 
-    // Check if we should use the same ceremony as the last row
-    let ceremonyCell;
-    
-    if (selectedCeremonyId && lastCeremonyId === selectedCeremonyId) {
-        // Use hidden input for duplicate ceremony
-        ceremonyCell = `<input type="hidden" name="ceremony_name[]" value="${selectedCeremonyId}">
-                       <span class="text-muted">Same as above</span>`;
-    } else {
-        // Use dropdown for new ceremony or first occurrence
-        ceremonyCell = `<select class="form-control input-design ceremonyDropdown" name="ceremony_name[]" id="${ceremonyId}" data-ceremony-id="${ceremonyId}">
-                           ${getCeremonyOptions(selectedCeremonyId)}
-                       </select>`;
-        if (selectedCeremonyId) {
-            lastCeremonyId = selectedCeremonyId;
-        }
-    }
+    // Setup form submit listener
+    // Setup form submit listener
+    function setupFormSubmitListener() {
+        document.getElementById('quotationForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
 
-    newRow.innerHTML = `
-        <td>${ceremonyCell}</td>
-        <td>
-            <select class="form-control input-design service-select" name="services[]">
-                ${getServiceOptions(selectedServiceId)}
-            </select>
-        </td>
-        <td>
-            <input type="text" name="price[]" class="form-control input-design validate-numeric price-input" placeholder="Enter Price">
-        </td>
-        <td>
-            <input type="text" name="qty[]" class="form-control input-design validate-numeric qty-input" placeholder="Enter Quantity">
-        </td>
-        <td>
-            <input type="text" name="total[]" class="form-control input-design total-input validate-numeric" placeholder="Enter Total">
-        </td>
-        <td class="text-center">
-            <button type="button" class="btn btn-sm btn-outline-success add-service-btn">+</button>
-            <button type="button" class="btn btn-sm btn-outline-danger remove-btn">×</button>
-        </td>
-    `;
+            const form = e.target;
+            const type = form.querySelector('input[name="quotation_type"]:checked').value;
 
-    if (ceremonyTableBody) {
-        console.log('Appending row to ceremonyTableBody');
-        ceremonyTableBody.appendChild(newRow);
-
-        // Update lastCeremonyId if a dropdown was used
-        const ceremonySelect = newRow.querySelector('select[name="ceremony_name[]"]');
-        if (ceremonySelect) {
-            ceremonySelect.addEventListener('change', function() {
-                lastCeremonyId = this.value;
+            // Confirm save with Swal
+            const willSave = await Swal.fire({
+                title: 'Are you sure?',
+                text: "Do you want to save this quotation?",
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, save it!',
+                cancelButtonText: 'Cancel'
             });
-        }
 
-        addCeremonyTotalEvent(newRow);
-        addRemoveEvent(newRow);
-        updateGrandTotal();
-    }
-}
+            if (!willSave.isConfirmed) return;
 
-        // Add remove event to a row
-        function addRemoveEvent(row) {
-            const removeBtn = row.querySelector('.remove-btn');
-            if (removeBtn) {
-                removeBtn.addEventListener('click', function() {
-                    row.remove();
-                    updateGrandTotal();
-                });
-            }
-        }
-
-        // Update grand total
-        function updateGrandTotal() {
-            if (!grandTotalDisplay || !ceremonyTableBody) return;
-            let grandTotal = 0;
-            const totalInputs = ceremonyTableBody.querySelectorAll('input[name="total[]"]');
-            totalInputs.forEach(input => {
-                grandTotal += parseFloat(input.value) || 0;
-            });
-            grandTotalDisplay.value = grandTotal.toFixed(2);
-        }
-
-        // Add total calculation event for ceremony row
-        function addCeremonyTotalEvent(row) {
-            const priceInput = row.querySelector('.price-input');
-            const qtyInput = row.querySelector('.qty-input');
-            const totalInput = row.querySelector('.total-input');
-
-            if (priceInput && qtyInput && totalInput) {
-                function calculateTotal() {
-                    const price = parseFloat(priceInput.value) || 0;
-                    const quantity = parseFloat(qtyInput.value) || 0;
-                    totalInput.value = (price * quantity).toFixed(2);
-                    updateGrandTotal();
+            // Validate and structure ceremony data
+            let formData = new FormData(form);
+            if (type === "Ceremony") {
+                const ceremonyData = collectCeremonyData();
+                if (!ceremonyData.valid) {
+                    await Swal.fire({
+                        icon: 'warning',
+                        title: 'Validation Error!',
+                        html: `<div style="text-align: left;"><strong>Please fix the following issues:</strong><ul class="mb-0 ps-3 small">${ceremonyData.errors.map(err => `<li>${err}</li>`).join('')}</ul></div>`,
+                    });
+                    return;
                 }
-
-                priceInput.removeEventListener('input', calculateTotal);
-                qtyInput.removeEventListener('input', calculateTotal);
-                priceInput.addEventListener('input', calculateTotal);
-                qtyInput.addEventListener('input', calculateTotal);
-
-                if (priceInput.value || qtyInput.value) {
-                    calculateTotal();
-                }
-            }
-        }
-
-        // Add more buttons event listeners
-        if (addMoreBtn1) {
-            addMoreBtn1.addEventListener('click', function(event) {
-                event.preventDefault();
-                addServiceRow();
-            });
-        }
-        if (addMoreBtn2) {
-            addMoreBtn2.addEventListener('click', function(event) {
-                event.preventDefault();
-                addCeremonyRow();
-            });
-        }
-
-        // Initialize remove and total events for existing rows
-        if (servicesTableBody) {
-            servicesTableBody.querySelectorAll('.remove-btn').forEach(btn => {
-                addRemoveEvent(btn.closest('tr'));
-            });
-        }
-        if (ceremonyTableBody) {
-            ceremonyTableBody.querySelectorAll('.remove-btn').forEach(btn => {
-                addRemoveEvent(btn.closest('tr'));
-                addCeremonyTotalEvent(btn.closest('tr'));
-            });
-        }
-
-        // Fetch ceremonies by event ID
-        async function fetchCeremoniesByEventId(eventId, dropdown) {
-            if (!eventId || !dropdown) {
-                console.warn('fetchCeremoniesByEventId: Missing eventId or dropdown');
-                return;
-            }
-            const jwtToken = await fetchJwtToken();
-            if (!jwtToken) {
-                console.warn('fetchCeremoniesByEventId: No JWT token');
-                return;
-            }
-
-            fetch(`${API_BASE_URL}/ceremonies/getCeremonyByEventId/${eventId}`, {
-                    headers: {
-                        'Authorization': 'Bearer ' + jwtToken,
-                        'Accept': 'application/json',
-                        'X-Company-Id': sessionStorage.getItem('company_id') ?? ''
-                    },
-                })
-                .then(response => response.json())
-                .then(data => {
-                    dropdown.innerHTML = '';
-                    if (!data || data.length === 0) {
-                        dropdown.innerHTML = `<option disabled selected>No ceremonies available</option>`;
-                        return;
+                // Append structured ceremony data
+                formData.append('ceremony_data', JSON.stringify(ceremonyData.data));
+                // Clear individual arrays to avoid duplication
+                formData.delete('ceremony_name[]');
+                formData.delete('services[]');
+                formData.delete('price[]');
+                formData.delete('qty[]');
+                formData.delete('total[]');
+            } else if (type === "Event") {
+                document.querySelectorAll('#servicesTableBody tr').forEach(row => {
+                    const qtyInput = row.querySelector('input[name="qty[]"]');
+                    if (!qtyInput || qtyInput.value.trim() === "") {
+                        row.remove();
                     }
-
-                    dropdown.innerHTML = `<option value="" disabled selected>Select</option>` + data.map(ceremony => {
-                        const selected = dropdown.closest('tr').dataset.ceremonyValue == ceremony.id ? 'selected' : '';
-                        return `<option value="${ceremony.id}" ${selected}>${ceremony.name}</option>`;
-                    }).join('');
-                })
-                .catch(error => {
-                    console.error('Error fetching ceremonies:', error);
-                    dropdown.outerHTML = `<span class="text-danger">Error loading ceremonies</span>`;
                 });
-        }
-
-        // Force update visibility after initialization
-        setTimeout(() => {
-            updateVisibility(initialType);
-        }, 0);
-    });
-</script>
-
-<script>
-    document.querySelectorAll('input[name="quotation_type"]').forEach(radio => {
-        radio.addEventListener('change', function() {
-            if (this.value !== "Package") {
-                resetEventNameSelect(); // Enable all event names
-            }
-        });
-    });
-</script>
-
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const eventSelect = document.getElementById('event_name');
-        const chargesInput = document.getElementById('charges');
-
-        function updateCharges() {
-            const selectedOption = eventSelect.options[eventSelect.selectedIndex];
-            const charges = selectedOption ? selectedOption.getAttribute('data-charges') : '';
-            chargesInput.value = charges || '';
-        }
-
-        // Set initial charges based on quotationEdit if it exists, otherwise use the selected option's data-charges
-        const initialCharges = '{{ $quotationEdit['charges'] ?? '' }}';
-
-        if (initialCharges) {
-            chargesInput.value = initialCharges;
-        } else {
-            updateCharges();
-        }
-        eventSelect.addEventListener('change', updateCharges);
-    });
-</script>
-
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        document.addEventListener('change', function(e) {
-            if (e.target && e.target.classList.contains('service-select')) {
-                const selectedOption = e.target.options[e.target.selectedIndex];
-                const price = selectedOption ? selectedOption.getAttribute('data-prices') : '';
-
-                const row = e.target.closest('tr');
-                const priceInput = row.querySelector('.price-input');
-
-                if (priceInput) {
-                    priceInput.value = price;
-                }
-            }
-        });
-    });
-</script>
-
-
-<script>
-    document.addEventListener("DOMContentLoaded", function() {
-        // Initialize ceremonies safely
-        let ceremonies = [];
-        try {
-            const ceremonyDataElement = document.getElementById('ceremony-data');
-            if (ceremonyDataElement && ceremonyDataElement.textContent) {
-                ceremonies = JSON.parse(ceremonyDataElement.textContent);
-                if (!Array.isArray(ceremonies)) {
-                    console.warn('ceremony-data is not an array:', ceremonies);
-                    ceremonies = [];
-                }
-            } else {
-                console.warn('ceremony-data element not found or empty');
-            }
-        } catch (error) {
-            console.error('Error parsing ceremony-data:', error);
-            ceremonies = [];
-        }
-
-        const packageNameDropdown = document.getElementById("packageNameDropdown");
-        const packageDetailsDiv = document.getElementById("packageDetails");
-        const packageContent = document.getElementById("packageContent");
-
-        const fields = {
-            album_type: document.getElementById("albumType"),
-            no_of_sheets: document.getElementById("no_of_sheets"),
-            photo_print_no: document.getElementById("photo_print_no"),
-            media_print: document.getElementById("mediaPrint"),
-            no_of_photos: document.getElementById("no_of_photos"),
-            post_production_remarks: document.getElementById("post_production_remarks"),
-            cover_type: document.getElementById("coverType"),
-            photo_print_size: document.getElementById("photo_print_size"),
-            pen_drive: document.getElementById("pen_drive"),
-            e_invitation_card: document.getElementById("e_invitation_card"),
-            reel: document.getElementById("reel"),
-            full_movie: document.getElementById("full_movie"),
-            teaser: document.getElementById("teaser"),
-            highlight: document.getElementById("highlight"),
-        };
-
-        packageNameDropdown.addEventListener("change", async function() {
-            const selectedPackageName = this.value;
-
-            // If no package is selected, clear fields and hide details
-            if (!selectedPackageName) {
-                Object.values(fields).forEach(field => (field.value = ""));
-                packageDetailsDiv.style.display = "none";
-                packageContent.innerHTML = "";
-                resetEventNameSelect();
-                return;
+                document.querySelector('#ceremonyTableBody').innerHTML = '';
+            } else if (type === "Package") {
+                document.querySelector('#servicesTableBody').innerHTML = '';
+                document.querySelector('#ceremonyTableBody').innerHTML = '';
             }
 
-            const jwtToken = await fetchJwtToken();
-            if (!jwtToken) {
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Error',
-                    text: 'Authentication token missing. Please log in again.',
-                });
-                return;
-            }
+            const qId = form.getAttribute('data-qid') || null;
+
+            const isEdit = qId !== null;
 
             try {
-                const response = await fetch(`${API_BASE_URL}/packages/get-package-details/${selectedPackageName}`, {
+                const jwtToken = await fetchJwtToken();
+                if (!jwtToken) {
+                    await Swal.fire({
+                        icon: 'error',
+                        title: 'Authentication Error',
+                        text: 'Authentication token missing. Please log in again.',
+                    });
+                    return;
+                }
+
+                if (isEdit) {
+                    formData.append('_method', 'PUT');
+                }
+
+                console.log('--- Form Data Submitted ---');
+                for (let [key, value] of formData.entries()) {
+                    console.log(`${key}:`, value);
+                }
+
+
+                formData.append('header_text', editorInstance.getHeader());
+                formData.append('footer_text', editorInstance.getFooter());
+
+                const url = isEdit ?
+                    `${API_BASE_URL}/quotationsData/${qId}` :
+                    `${API_BASE_URL}/quotationsData`;
+
+                const response = await fetch(url, {
+                    method: 'POST',
                     headers: {
                         'Authorization': 'Bearer ' + jwtToken,
                         'Accept': 'application/json',
                         'X-Company-Id': sessionStorage.getItem("company_id") ?? ""
-                    }
+                    },
+                    body: formData,
                 });
 
-                const data = await response.json();
+                const result = await response.json();
 
-                if (!data.success || !Array.isArray(data.package) || data.package.length === 0) {
-                    packageContent.innerHTML = `<p>No package details found.</p>`;
-                    packageDetailsDiv.style.display = 'block';
-                    Object.values(fields).forEach(field => (field.value = ""));
-                    return;
-                }
+                if (response.ok) {
+                    const qIdGenerated = formData.get('q_id');
 
-                const pkg = data.package[0];
-                packageDetailsDiv.style.display = "block";
-
-                // Update post-production fields
-                fields.album_type.value = pkg.album_type?.id ? String(pkg.album_type.id) : "";
-                fields.media_print.value = pkg.media_print?.id ? String(pkg.media_print.id) : "";
-                fields.cover_type.value = pkg.cover_type?.id ? String(pkg.cover_type.id) : "";
-                fields.photo_print_size.value = pkg.photo_print_size?.id ? String(pkg.photo_print_size.id) : "";
-                fields.no_of_sheets.value = pkg.no_of_sheets || "";
-                fields.photo_print_no.value = pkg.photo_print_no || "";
-                fields.no_of_photos.value = pkg.no_of_photos || "";
-                fields.post_production_remarks.value = pkg.post_production_remarks || "";
-                fields.pen_drive.value = pkg.pen_drive || "";
-                fields.e_invitation_card.value = pkg.e_invitation_card || "";
-                fields.reel.value = pkg.reel || "";
-                fields.full_movie.value = pkg.full_movie || "";
-                fields.teaser.value = pkg.teaser || "";
-                fields.highlight.value = pkg.highlight || "";
-
-                // Update charges if applicable
-                if (document.getElementById("charges")) {
-                    document.getElementById("charges").value = pkg.charges || "";
-                }
-
-                // Add hidden inputs for package name and type
-                document.getElementById("selected_package_name")?.remove();
-                document.getElementById("hidden_package_type")?.remove();
-                packageContent.insertAdjacentHTML("beforeend", `
-                <input type="hidden" name="package_name" id="selected_package_name" value="${pkg.package_name || ''}">
-                <input type="hidden" name="package_type" id="hidden_package_type" value="${pkg.package_type || ''}">
-            `);
-
-                // Handle Event or Ceremony type
-                if (pkg.package_type === "Event") {
-                    document.querySelector('input[value="Event"]').checked = true;
-                    toggleSections();
-                    document.getElementById("eventRadio").style.display = "block";
-                    document.getElementById("ceremonyRadio").style.display = "none";
-
-                    const eventSelect = document.getElementById("event_name");
-                    eventSelect.value = pkg.event_name || "";
-                    Array.from(eventSelect.options).forEach(option => {
-                        option.disabled = option.value !== pkg.event_name;
+                    await Swal.fire({
+                        icon: 'success',
+                        title: 'Quotation Saved',
+                        html: `Quotation No. <strong>${qIdGenerated}</strong> ${isEdit ? 'updated' : 'created'} successfully.`,
+                        confirmButtonText: 'OK'
                     });
-                    eventSelect.disabled = false;
 
-                    const tbody = document.getElementById("servicesTableBody");
-                    tbody.innerHTML = "";
-                    let lastCeremony = null;
-
-                    for (let index = 0; index < pkg.get_package_services.length; index++) {
-                        const service = pkg.get_package_services[index];
-                        const ceremonySelectId = `ceremony-${index}`;
-                        const ceremonyOptions = await getCeremonyOptionsHTML(pkg.event_name, service.ceremony_name);
-
-                        const ceremonyCell = lastCeremony !== service.ceremony_name ?
-                            `<select class="form-control input-design ceremonyDropdown" name="ceremony_name[]" id="${ceremonySelectId}">${ceremonyOptions}</select>` :
-                            `<input type="hidden" name="ceremony_name[]" value="${service.ceremony_name || ''}">`;
-
-                        const row = `
-                        <tr class="ceremony-row" data-ceremony-id="${ceremonySelectId}">
-                            <td>${ceremonyCell}</td>
-                            <td>
-                                <select class="form-control input-design" name="services[]">
-                                    ${getServiceName(service.services)}
-                                </select>
-                            </td>
-                            <td>
-                                <input type="text" name="qty[]" class="form-control input-design validate-numeric" value="${service.qty || 1}" placeholder="Enter Team Members">
-                            </td>
-                            <td>
-                                <button type="button" class="btn btn-sm btn-outline-success add-service-btn">+</button>
-                                <button type="button" class="btn btn-sm btn-outline-danger remove-btn">×</button>
-                            </td>
-                        </tr>
-                    `;
-                        tbody.insertAdjacentHTML("beforeend", row);
-                        lastCeremony = service.ceremony_name;
-                    }
-                } else if (pkg.package_type === "Ceremony") {
-                    document.querySelector('input[value="Ceremony"]').checked = true;
-                    toggleSections();
-                    document.getElementById("eventRadio").style.display = "none";
-                    document.getElementById("ceremonyRadio").style.display = "block";
-
-                    const tbody = document.getElementById("ceremonyTableBody");
-                    tbody.innerHTML = "";
-                    let grandTotal = 0;
-                    let lastCeremony = null;
-
-                    for (let index = 0; index < pkg.get_package_services.length; index++) {
-                        const service = pkg.get_package_services[index];
-                        const ceremonySelectId = `ceremony-${index}`;
-                        const ceremonyOptions = await getCeremonyOptionsHTML(pkg.event_name, service.ceremony_name);
-
-                        const ceremonyCell = lastCeremony !== service.ceremony_name ?
-                            `<select class="form-control input-design ceremonyDropdown" name="ceremony_name[]" id="${ceremonySelectId}">${ceremonyOptions}</select>` :
-                            `<input type="hidden" name="ceremony_name[]" value="${service.ceremony_name || ''}">`;
-
-                        const row = `
-                        <tr class="ceremony-row" data-ceremony-id="${ceremonySelectId}">
-                            <td>${ceremonyCell}</td>
-                            <td>
-                                <select class="form-control input-design service-select" name="services[]">
-                                    ${getServiceName(service.services)}
-                                </select>
-                            </td>
-                            <td>
-                                <input type="text" name="price[]" class="form-control input-design validate-numeric price-input" value="${service.price || ''}" placeholder="Enter Price">
-                            </td>
-                            <td>
-                                <input type="text" name="qty[]" class="form-control input-design validate-numeric qty-input" value="${service.qty || ''}" placeholder="Enter Quantity">
-                            </td>
-                            <td>
-                                <input type="text" name="total[]" class="form-control input-design validate-numeric total-input" value="${service.total || ''}" placeholder="Enter Total">
-                            </td>
-                            <td>
-                                <button type="button" class="btn btn-sm btn-outline-success add-service-btn">+</button>
-                                <button type="button" class="btn btn-sm btn-outline-danger remove-btn">×</button>
-                            </td>
-                        </tr>
-                    `;
-                        tbody.insertAdjacentHTML("beforeend", row);
-                        lastCeremony = service.ceremony_name;
-                        grandTotal += parseFloat(service.total) || 0;
-                    }
-
-                    document.getElementById("grandTotal").value = grandTotal.toFixed(2);
-                }
-
-                // Trigger toggleSections to ensure correct visibility
-                toggleSections();
-            } catch (error) {
-                console.error('Error fetching package:', error);
-                packageContent.innerHTML = `<p>Error fetching package details.</p>`;
-                packageDetailsDiv.style.display = 'block';
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Error',
-                    text: 'Failed to load package details. Please try again.',
-                });
-            }
-        });
-
-        function getCeremonyName(selectedId = null) {
-            if (!ceremonies || !Array.isArray(ceremonies) || ceremonies.length === 0) {
-                return `<option value="" disabled selected>No ceremonies available</option>`;
-            }
-            return ceremonies.map(c => {
-                const selected = selectedId == c.id ? 'selected' : '';
-                return `<option value="${c.id}" ${selected}>${c.name}</option>`;
-            }).join('');
-        }
-
-        function getServiceName(selectedId = null) {
-            return services.map(s => {
-                const selected = selectedId == s.id ? 'selected' : '';
-                return `<option value="${s.id}" data-prices="${s.charges ?? ''}" ${selected}>${s.name}</option>`;
-            }).join('');
-        }
-
-        // Ensure toggleSections is defined globally
-        function toggleSections() {
-            const selectedOption = document.getElementById("packageNameDropdown").selectedOptions[0];
-            const selectedType = selectedOption?.getAttribute("data-type") || "";
-
-            const isEvent = selectedType === "Event";
-            if (selectedType && selectedType.trim() !== "") {
-                document.getElementById("package").checked = true;
-            }
-
-            document.getElementById("eventRadio").style.display = isEvent ? "block" : "none";
-            document.getElementById("ceremonyRadio").style.display = isEvent ? "none" : "block";
-
-            document.querySelectorAll("#eventRadio input, #eventRadio select").forEach(el => {
-                el.disabled = !isEvent;
-                if (!isEvent) el.value = '';
-            });
-
-            document.querySelectorAll("#ceremonyRadio input, #ceremonyRadio select").forEach(el => {
-                el.disabled = isEvent;
-                if (isEvent) el.value = '';
-            });
-        }
-    });
-</script>
-
-<script>
-    document.getElementById("packageNameDropdown").addEventListener("change", function() {
-
-        toggleSections();
-    });
-
-    function toggleSections() {
-        const selectedOption = document.getElementById("packageNameDropdown").selectedOptions[0];
-        const selectedType = selectedOption.getAttribute("data-type");
-
-        const isEvent = selectedType === "Event";
-        if (selectedType && selectedType.trim() !== "") {
-            document.getElementById("package").checked = true;
-        }
-        document.getElementById("eventRadio").style.display = isEvent ? "block" : "none";
-        document.getElementById("ceremonyRadio").style.display = isEvent ? "none" : "block";
-
-        document.querySelectorAll("#eventRadio input, #eventRadio select").forEach(el => {
-            el.disabled = !isEvent;
-            if (!isEvent) el.value = '';
-        });
-
-        document.querySelectorAll("#ceremonyRadio input, #ceremonyRadio select").forEach(el => {
-            el.disabled = isEvent;
-            if (isEvent) el.value = '';
-        });
-    }
-</script>
-
-<script>
-    // Cache for ceremony data by eventId
-    const ceremonyCache = new Map();
-    const eventIdSelect = document.getElementById('event_name');
-    const ceremonyDropdown = document.getElementById('ceremony-0');
-    let jwtToken = null;
-
-    // Fetch JWT token once and cache it
-    async function fetchJwtToken() {
-        if (jwtToken) return jwtToken; // reuse cached token
-        try {
-            const tokenRes = await fetch('/get-token');
-            const tokenJson = await tokenRes.json();
-
-            if (tokenJson.token) {
-                jwtToken = tokenJson.token; // cache it
-                return jwtToken;
-            } else {
-                throw new Error("Token not found");
-            }
-        } catch (err) {
-            handleSessionExpiry(); // make sure this function exists
-            return null;
-        }
-    }
-
-    // Fetch ceremonies and cache the result
-    async function fetchCeremoniesByEventId(eventId) {
-        if (!eventId) return [];
-        if (ceremonyCache.has(eventId)) {
-            return ceremonyCache.get(eventId);
-        }
-
-        const token = await fetchJwtToken();
-        if (!token) return [];
-
-        try {
-            const response = await fetch(`${API_BASE_URL}/ceremonies/getCeremonyByEventId/${eventId}`, {
-                headers: {
-                    'Authorization': 'Bearer ' + token,
-                    'Accept': 'application/json',
-                    'X-Company-Id': sessionStorage.getItem("company_id") ?? ""
-                }
-            });
-            const data = await response.json();
-            ceremonyCache.set(eventId, data || []);
-            return data;
-        } catch (error) {
-            console.error('Error fetching ceremonies:', error);
-            return [];
-        }
-    }
-
-    // Populate a single dropdown with ceremony options
-    function populateCeremonyDropdown(dropdown, ceremonies, selectedCeremonies = []) {
-        if (!dropdown) return;
-
-        const fragment = document.createDocumentFragment();
-
-        if (!ceremonies || ceremonies.length === 0) {
-            const option = document.createElement('option');
-            option.textContent = 'No ceremonies available for this event';
-            option.disabled = true;
-            option.selected = true;
-            fragment.appendChild(option);
-        } else {
-            ceremonies.forEach((ceremony, index) => {
-                const option = document.createElement('option');
-                option.value = ceremony.id;
-                option.textContent = ceremony.name;
-
-                // select if in selectedCeremonies OR if it's the first one
-                if (
-                    selectedCeremonies.includes(String(ceremony.id)) ||
-                    selectedCeremonies.includes(Number(ceremony.id)) ||
-                    (selectedCeremonies.length === 0 && index === 0)
-                ) {
-                    option.selected = true;
-                }
-
-                fragment.appendChild(option);
-            });
-        }
-
-        dropdown.innerHTML = '';
-        dropdown.appendChild(fragment);
-    }
-
-    // Update all ceremony dropdowns
-    async function updateAllCeremonyDropdowns(eventId, selectedCeremonies = []) {
-        const ceremonies = await fetchCeremoniesByEventId(eventId);
-        const dropdowns = document.querySelectorAll('.ceremony-row select[name="ceremony_name[]"]');
-        dropdowns.forEach(dropdown =>
-            populateCeremonyDropdown(dropdown, ceremonies, selectedCeremonies)
-        );
-    }
-
-    // Event listener for event selection change
-    eventIdSelect.addEventListener('change', async function() {
-        const selectedEventId = this.value;
-        await updateAllCeremonyDropdowns(selectedEventId, selectedCeremonies);
-    });
-
-    // Initialize on page load
-    window.addEventListener('DOMContentLoaded', async function() {
-        const selectedEventId = eventIdSelect.value;
-        if (selectedEventId) {
-            await updateAllCeremonyDropdowns(selectedEventId, selectedCeremonies);
-        }
-    });
-
-    // Optimized getCeremonyOptionsHTML for dynamic row addition
-    async function getCeremonyOptionsHTML(eventId, selectedId = null) {
-        const ceremonies = await fetchCeremoniesByEventId(eventId);
-        if (!ceremonies || ceremonies.length === 0) {
-            return '<option value="" disabled selected>No ceremonies available</option>';
-        }
-        return ceremonies
-            .map((c, index) => {
-                const selected =
-                    selectedId == c.id || (selectedId == null && index === 0) ?
-                    'selected' :
-                    '';
-                return `<option value="${c.id}" ${selected}>${c.name}</option>`;
-            })
-            .join('');
-    }
-</script>
-
-<script>
-    function resetEventNameSelect() {
-        const eventSelect = document.getElementById("event_name");
-        Array.from(eventSelect.options).forEach(option => {
-            option.disabled = false;
-        });
-        eventSelect.disabled = false;
-    }
-</script>
-
-<script>
-    const selectedCeremonies = @json($selectedCeremonies ?? []);
-</script>
-
-<script>
-    const qId = @json($quotationEdit['id'] ?? null);
-</script>
-<script>
-    document.getElementById('quotationForm').addEventListener('submit', async function(e) {
-        e.preventDefault();
-
-        const form = e.target;
-        const type = form.querySelector('input[name="quotation_type"]:checked').value;
-        // First confirm with Swal
-        const willSave = await Swal.fire({
-            title: 'Are you sure?',
-            text: "Do you want to save this quotation?",
-            icon: 'question',
-            showCancelButton: true,
-            confirmButtonText: 'Yes, save it!',
-            cancelButtonText: 'Cancel'
-        });
-
-        if (!willSave.isConfirmed) return;
-
-
-        if (type === "Event") {
-            document.querySelectorAll('#servicesTableBody tr').forEach(row => {
-                const qtyInput = row.querySelector('input[name="qty[]"]');
-                if (!qtyInput || qtyInput.value.trim() === "") {
-                    row.remove();
-                }
-            });
-
-            document.querySelector('#ceremonyTableBody').innerHTML = '';
-        } else if (type === "Ceremony") {
-            document.querySelectorAll('#ceremonyTableBody tr').forEach(row => {
-                const qtyInput = row.querySelector('input[name="qty[]"]');
-                if (!qtyInput || qtyInput.value.trim() === "") {
-                    row.remove();
-                }
-            });
-
-            document.querySelector('#servicesTableBody').innerHTML = '';
-        }
-
-        const formData = new FormData(form);
-        for (let [key, val] of formData.entries()) {
-            console.log(`${key}:`, val);
-        }
-
-        if (type === "Ceremony" && !formData.has('ceremony_name[]')) {
-            alert("No Ceremony data found! Please fill at least one row.");
-            return;
-        }
-        const qId = form.getAttribute('data-qid') || null;
-        const isEdit = qId !== null;
-
-        try {
-            const jwtToken = await fetchJwtToken();
-            if (!jwtToken) {
-                alert("JWT token missing");
-                return;
-            }
-
-            // console.log("Form Data:");
-            // for (let [key, value] of formData.entries()) {
-            //     console.log(`${key}:`, value);
-            // }
-
-            if (isEdit) {
-                formData.append('_method', 'PUT');
-            }
-
-            formData.append('header_text', editorInstance.getHeader());
-            formData.append('footer_text', editorInstance.getFooter());
-
-            const url = isEdit ?
-                `${API_BASE_URL}/quotationsData/${qId}` :
-                `${API_BASE_URL}/quotationsData`;
-
-            const response = await fetch(url, {
-                method: 'POST',
-                headers: {
-                    'Authorization': 'Bearer ' + jwtToken,
-                    'Accept': 'application/json',
-                    'X-Company-Id': sessionStorage.getItem("company_id") ?? ""
-                },
-                body: formData,
-            });
-
-            const result = await response.json();
-
-            if (response.ok) {
-                const qIdGenerated = formData.get('q_id');
-
-                // Final success message after save
-                await Swal.fire({
-                    icon: 'success',
-                    title: 'Quotation Saved',
-                    html: `Quotation No. <strong>${qIdGenerated}</strong> ${isEdit ? 'updated' : 'created'} successfully.`,
-                    confirmButtonText: 'OK'
-                });
-
-                if (!isEdit) {
-                    form.reset();
-                    window.location.href = "/api/quotation-report";
-                } else {
-                    setTimeout(() => {
+                    if (!isEdit) {
+                        form.reset();
                         window.location.href = "/api/quotation-report";
-                    }, 500);
-                }
-            } else if (response.status === 422) {
-                let errorHtml = '<ul class="mb-0 ps-3 small">';
-                for (let field in result.errors) {
-                    result.errors[field].forEach(msg => {
-                        errorHtml += `<li>${msg}</li>`;
+                    } else {
+                        setTimeout(() => {
+                            window.location.href = "/api/quotation-report";
+                        }, 500);
+                    }
+                } else if (response.status === 422) {
+                    let errorHtml = '<ul class="mb-0 ps-3 small">';
+                    for (let field in result.errors) {
+                        result.errors[field].forEach(msg => {
+                            errorHtml += `<li>${msg}</li>`;
+                        });
+                    }
+                    errorHtml += '</ul>';
+                    await Swal.fire({
+                        icon: 'warning',
+                        title: 'Validation Error!',
+                        html: `<div style="text-align: left;"><strong class="d-block">Please fix the following issues:</strong>${errorHtml}</div>`,
                     });
-                }
-                errorHtml += '</ul>';
-                await Swal.fire({
-                    icon: 'warning',
-                    title: 'Validation Error!',
-                    html: `<div style="text-align: left;"><strong class="d-block">Please fix the following issues:</strong>${errorHtml}</div>`,
-                });
-
-            } else if (response.status === 401) {
-                const errorMsg = result.error || result.message || '';
-                if (errorMsg.toLowerCase().includes("token has expired")) {
-                    alert("Token expired. Redirecting to login...");
-                    await fetch('/clear-session', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-                        }
-                    });
-                    window.location.href = "/";
+                } else if (response.status === 401) {
+                    const errorMsg = result.error || result.message || '';
+                    if (errorMsg.toLowerCase().includes("token has expired")) {
+                        await Swal.fire({
+                            icon: 'error',
+                            title: 'Session Expired',
+                            text: 'Your session has expired. Please log in again.',
+                        });
+                        await fetch('/clear-session', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                            }
+                        });
+                        window.location.href = "/";
+                    } else {
+                        await Swal.fire({
+                            icon: 'error',
+                            title: 'Unauthorized',
+                            text: errorMsg || 'Unauthorized. Please log in.',
+                        });
+                    }
                 } else {
-                    showAlert('error', errorMsg || 'Unauthorized. Please log in.');
+                    await Swal.fire({
+                        icon: 'error',
+                        title: 'Error!',
+                        text: result.message || 'An error occurred while saving the quotation.',
+                    });
                 }
-            } else {
+            } catch (error) {
+                console.error("Fetch error:", error);
                 await Swal.fire({
                     icon: 'error',
-                    title: 'Error!',
-                    text: result.message || 'An error occurred while saving the quotation.',
+                    title: 'Unexpected Error',
+                    text: error.message || 'Something went wrong while submitting the form.',
                 });
-
             }
-        } catch (error) {
-            console.error("Fetch error:", error);
-            await Swal.fire({
-                icon: 'error',
-                title: 'Unexpected Error',
-                text: error.message || 'Something went wrong while submitting the form.',
-            });
+        });
+    }
 
-        }
-    });
-</script>
+    // Collect and validate ceremony data
+    function collectCeremonyData() {
+        const ceremonyTableBody = document.getElementById('ceremonyTableBody');
+        const rows = ceremonyTableBody.querySelectorAll('tr.ceremony-row, tr.service-row');
+        const ceremonyData = [];
+        const errors = [];
+        let currentCeremony = null;
+        let rowIndex = 0;
 
+        rows.forEach(row => {
+            const ceremonySelect = row.querySelector('select[name="ceremony_name[]"]');
+            const ceremonyInput = row.querySelector('input[name="ceremony_name[]"]');
+            const serviceSelect = row.querySelector('select[name="services[]"]');
+            const priceInput = row.querySelector('input[name="price[]"]');
+            const qtyInput = row.querySelector('input[name="qty[]"]');
+            const totalInput = row.querySelector('input[name="total[]"]');
 
-<script>
-    $(function() {
+            const ceremonyId = ceremonySelect ? ceremonySelect.value : (ceremonyInput ? ceremonyInput.value : '');
+            const serviceId = serviceSelect ? serviceSelect.value : '';
+            const price = priceInput ? parseFloat(priceInput.value) || 0 : 0;
+            const qty = qtyInput ? parseFloat(qtyInput.value) || 0 : 0;
+            const total = totalInput ? parseFloat(totalInput.value) || 0 : 0;
+
+            // Validation
+            if (ceremonySelect && !ceremonyId) {
+                errors.push(`Row ${rowIndex + 1}: Please select a ceremony.`);
+            }
+            if (!serviceId) {
+                errors.push(`Row ${rowIndex + 1}: Please select a service.`);
+            }
+            if (price <= 0) {
+                errors.push(`Row ${rowIndex + 1}: Price must be greater than 0.`);
+            }
+            if (qty <= 0) {
+                errors.push(`Row ${rowIndex + 1}: Quantity must be greater than 0.`);
+            }
+            if (total <= 0) {
+                errors.push(`Row ${rowIndex + 1}: Total must be greater than 0.`);
+            }
+
+            if (ceremonySelect) {
+                // Start a new ceremony group
+                currentCeremony = {
+                    ceremony_id: ceremonyId,
+                    services: []
+                };
+                ceremonyData.push(currentCeremony);
+            }
+
+            if (currentCeremony && serviceId) {
+                currentCeremony.services.push({
+                    service_id: serviceId,
+                    price: price,
+                    qty: qty,
+                    total: total
+                });
+            }
+
+            rowIndex++;
+        });
+
+        return {
+            valid: errors.length === 0,
+            errors: errors,
+            data: ceremonyData
+        };
+    }
+
+    // Setup customer autocomplete
+    function setupCustomerAutocomplete() {
         const customersList = @json($customers ?? []);
 
         function autofillCustomerFields(data) {
@@ -3093,34 +2839,819 @@ if($ceremonyId) {
         bindAutocomplete('#customer_name', 'customer_name', c => `${c.customer_name} (${c.customer_id})`);
         bindAutocomplete('#customer_phone', 'mobile_no', c => `${c.mobile_no} - ${c.customer_name}`);
         bindAutocomplete('#customer_email', 'customer_email', c => `${c.customer_email} - ${c.customer_name}`);
-    });
-</script>
+    }
 
+    // Setup image upload listeners
+    function setupImageUploadListeners() {
+        // Pre-production image upload
+        const dropZonePreProduction = document.getElementById('dropZonePreProduction');
+        if (dropZonePreProduction) {
+            dropZonePreProduction.addEventListener('click', function() {
+                this.querySelector('input[type="file"]').click();
+            });
 
+            dropZonePreProduction.querySelector('input[type="file"]').addEventListener('change', function(e) {
+                handleFileUpload(e, 'preProduction');
+            });
+        }
 
-<script>
-    //font family
-    function loadGoogleFont(fontName) {
-        const linkId = "google-font-" + fontName.replace(/\s+/g, '-');
-        if (!document.getElementById(linkId)) {
-            const link = document.createElement("link");
-            link.id = linkId;
-            link.rel = "stylesheet";
-            link.href = "https://fonts.googleapis.com/css2?family=" + fontName.replace(/\s+/g, '+') + ":wght@400;700&display=swap";
-            document.head.appendChild(link);
+        // Post-production image upload
+        const dropZonePostProduction = document.getElementById('dropZonePostProduction');
+        if (dropZonePostProduction) {
+            dropZonePostProduction.addEventListener('click', function() {
+                this.querySelector('input[type="file"]').click();
+            });
+
+            dropZonePostProduction.querySelector('input[type="file"]').addEventListener('change', function(e) {
+                handleFileUpload(e, 'postProduction');
+            });
         }
     }
 
-    document.querySelectorAll('.font-family-select').forEach(select => {
-        select.addEventListener('change', function() {
-            const fontName = this.value;
-            loadGoogleFont(fontName);
-            document.execCommand("fontName", false, fontName);
-        });
+    // Handle file upload
+    function handleFileUpload(e, type) {
+        const file = e.target.files[0];
+        if (!file) return;
 
-        Array.from(select.options).forEach(option => {
-            loadGoogleFont(option.value);
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const previewLink = document.getElementById(`${type}PreviewLink`);
+            const previewImg = document.getElementById(`${type}Preview`);
+
+            if (file.type.startsWith('image/')) {
+                previewLink.href = e.target.result;
+                previewImg.src = e.target.result;
+                previewImg.classList.remove('d-none');
+                previewLink.classList.remove('d-none');
+            } else {
+                previewLink.href = '#';
+                previewLink.classList.remove('d-none');
+                previewLink.innerHTML = '<i class="fa fa-file-alt"></i> View Document';
+                previewImg.classList.add('d-none');
+            }
+        };
+        reader.readAsDataURL(file);
+    }
+
+    // Setup font family listeners
+    function setupFontFamilyListeners() {
+        function loadGoogleFont(fontName) {
+            const linkId = "google-font-" + fontName.replace(/\s+/g, '-');
+            if (!document.getElementById(linkId)) {
+                const link = document.createElement("link");
+                link.id = linkId;
+                link.rel = "stylesheet";
+                link.href = "https://fonts.googleapis.com/css2?family=" + fontName.replace(/\s+/g, '+') + ":wght@400;700&display=swap";
+                document.head.appendChild(link);
+            }
+        }
+
+        document.querySelectorAll('.font-family-select').forEach(select => {
+            select.addEventListener('change', function() {
+                const fontName = this.value;
+                loadGoogleFont(fontName);
+                document.execCommand("fontName", false, fontName);
+            });
+
+            Array.from(select.options).forEach(option => {
+                loadGoogleFont(option.value);
+            });
         });
+    }
+
+    // Helper functions
+    function updateImagePreview(type, filePath, baseUrl) {
+        if (!filePath) {
+            console.warn(`No file path provided for ${type}`);
+            return;
+        }
+        const previewLink = document.getElementById(`${type}PreviewLink`);
+        const previewImg = document.getElementById(`${type}Preview`);
+        const ext = filePath.split('.').pop().toLowerCase();
+        const isImage = ['jpg', 'jpeg', 'png', 'gif', 'webp'].includes(ext);
+
+        if (isImage) {
+            const fullPath = baseUrl + filePath;
+            previewLink.href = fullPath;
+            previewImg.src = fullPath;
+            previewImg.classList.remove('d-none');
+            previewLink.classList.remove('d-none');
+            previewLink.innerHTML = `<img id="${type}Preview" src="${fullPath}" class="img-thumbnail doc-preview" style="max-height: 40px;">`;
+
+            // Set the relative path in the hidden input
+            const hiddenInput = document.getElementById(`${type === 'preProduction' ? 'pre_pro_image_hidden' : 'post_pro_images_hidden'}`);
+            if (hiddenInput) {
+                hiddenInput.value = filePath; // Store only the relative path
+            }
+        } else {
+            previewLink.href = baseUrl + filePath;
+            previewLink.classList.remove('d-none');
+            previewLink.innerHTML = '<i class="fa fa-file-alt"></i> View Document';
+            previewImg.classList.add('d-none');
+
+            // Set the relative path in the hidden input for non-image files
+            const hiddenInput = document.getElementById(`${type === 'preProduction' ? 'pre_pro_image_hidden' : 'post_pro_images_hidden'}`);
+            if (hiddenInput) {
+                hiddenInput.value = filePath;
+            }
+        }
+    }
+
+    function resetImagePreview(type) {
+        const previewLink = document.getElementById(`${type}PreviewLink`);
+        const previewImg = document.getElementById(`${type}Preview`);
+
+        if (previewLink) {
+            previewLink.href = '#';
+            previewLink.classList.add('d-none');
+            previewLink.innerHTML = `<img id="${type}Preview" src="#" class="img-thumbnail d-none" width="40">`;
+        }
+
+        if (previewImg) {
+            previewImg.src = '#';
+            previewImg.classList.add('d-none');
+        }
+    }
+
+    function getServiceName(selectedId = null, services = null) {
+        // If services not provided, try to get them
+        if (!services) {
+            try {
+                const servicesElement = document.getElementById('services-data');
+                if (servicesElement && servicesElement.textContent) {
+                    services = JSON.parse(servicesElement.textContent);
+                }
+            } catch (error) {
+                console.error('Error parsing services data:', error);
+                services = [];
+            }
+        }
+
+        let options = `<option value="" disabled ${selectedId === null ? 'selected' : ''}>Select Service</option>`;
+        if (Array.isArray(services)) {
+            options += services.map(s => {
+                const selected = selectedId == s.id ? 'selected' : '';
+                return `<option value="${s.id}" data-prices="${s.charges ?? ''}" ${selected}>${s.name}</option>`;
+            }).join('');
+        } else {
+            console.warn('services is not an array:', services);
+            options += `<option disabled>No services available</option>`;
+        }
+        return options;
+    }
+
+    function getCeremonyName(selectedId = null) {
+        // Safely get ceremonies data
+        let ceremonies = [];
+        try {
+            const ceremonyElement = document.getElementById('ceremony-data');
+            if (ceremonyElement && ceremonyElement.textContent) {
+                ceremonies = JSON.parse(ceremonyElement.textContent);
+            }
+        } catch (error) {
+            console.error('Error parsing ceremony data:', error);
+            ceremonies = [];
+        }
+
+        if (!ceremonies || ceremonies.length === 0) {
+            return `<option value="" disabled selected>No ceremonies available</option>`;
+        }
+
+        return ceremonies.map(c => {
+            const selected = selectedId == c.id ? 'selected' : '';
+            return `<option value="${c.id}" ${selected}>${c.name}</option>`;
+        }).join('');
+    }
+
+    async function getCeremonyOptionsHTML(eventId, selectedId = null) {
+        const ceremonies = await fetchCeremoniesByEventId(eventId);
+
+        // Handle cases where ceremonies might not be an array
+        let ceremonyArray = [];
+        if (Array.isArray(ceremonies)) {
+            ceremonyArray = ceremonies;
+        } else if (typeof ceremonies === 'object' && ceremonies !== null) {
+            ceremonyArray = Object.values(ceremonies);
+        }
+
+        if (!ceremonyArray || ceremonyArray.length === 0) {
+            return '<option value="" disabled selected>No ceremonies available</option>';
+        }
+
+        return ceremonyArray
+            .map((c, index) => {
+                const selected =
+                    selectedId == c.id || (selectedId == null && index === 0) ?
+                    'selected' :
+                    '';
+                return `<option value="${c.id}" ${selected}>${c.name}</option>`;
+            })
+            .join('');
+    }
+
+    function resetEventNameSelect() {
+        const eventSelect = document.getElementById("event_name");
+        if (eventSelect) {
+            Array.from(eventSelect.options).forEach(option => {
+                option.disabled = false;
+            });
+            eventSelect.disabled = false;
+        }
+    }
+
+    function toggleSections() {
+        const selectedOption = document.getElementById("packageNameDropdown")?.selectedOptions[0];
+        const selectedType = selectedOption?.getAttribute("data-type") || "";
+
+        const isEvent = selectedType === "Event";
+        if (selectedType && selectedType.trim() !== "") {
+            const packageRadio = document.getElementById("package");
+            if (packageRadio) {
+                packageRadio.checked = true;
+                updateVisibility('Package');
+            }
+        }
+
+        const eventRadio = document.getElementById("eventRadio");
+        const ceremonyRadio = document.getElementById("ceremonyRadio");
+
+        if (eventRadio) eventRadio.style.display = isEvent ? "block" : "none";
+        if (ceremonyRadio) ceremonyRadio.style.display = isEvent ? "none" : "block";
+
+        if (eventRadio) {
+            document.querySelectorAll("#eventRadio input, #eventRadio select").forEach(el => {
+                el.disabled = !isEvent;
+                if (!isEvent) el.value = '';
+            });
+        }
+
+        if (ceremonyRadio) {
+            document.querySelectorAll("#ceremonyRadio input, #ceremonyRadio select").forEach(el => {
+                el.disabled = isEvent;
+                if (isEvent) el.value = '';
+            });
+        }
+    }
+
+    function handleSessionExpiry() {
+        alert("Your session has expired. Please log in again.");
+        window.location.href = "/";
+    }
+
+    // Add service row (for Event mode)
+    // Add service row (for Event mode)
+    async function addServiceRow(ceremonyIdToUse = null) {
+        let services = [];
+        try {
+            const servicesElement = document.getElementById('services-data');
+            if (servicesElement && servicesElement.textContent) {
+                services = JSON.parse(servicesElement.textContent);
+            }
+        } catch (error) {
+            console.error('Error parsing services data:', error);
+            services = [];
+        }
+
+        const ceremonyId = `ceremony-${Date.now()}`;
+        const newRow = document.createElement('tr');
+        newRow.classList.add('ceremony-row');
+        newRow.setAttribute('data-ceremony-id', ceremonyId);
+
+        let ceremonyCell;
+        if (ceremonyIdToUse && lastCeremonyId === ceremonyIdToUse) {
+            ceremonyCell = `<input type="hidden" name="ceremony_name[]" value="${ceremonyIdToUse}">
+                       `;
+        } else {
+            const eventId = document.getElementById('event_name')?.value;
+
+            // ✅ Now wait for ceremonies to be fetched
+            const ceremonies = await fetchCeremoniesByEventId(eventId);
+
+            const ceremonyOptions = ceremonies.length ?
+                ceremonies.map(c => `<option value="${c.id}">${c.name}</option>`).join('') :
+                `<option value="">No ceremonies available</option>`;
+
+            ceremonyCell = `<select class="form-control input-design ceremonyDropdown" 
+                                name="ceremony_name[]" 
+                                id="${ceremonyId}" 
+                                data-ceremony-id="${ceremonyId}">
+                           ${ceremonyOptions}
+                       </select>`;
+
+            if (ceremonyIdToUse) {
+                lastCeremonyId = ceremonyIdToUse;
+            }
+        }
+
+        newRow.innerHTML = `
+        <td>${ceremonyCell}</td>
+        <td>
+            <select class="form-control input-design" name="services[]">
+                ${getServiceName(null, services)}
+            </select>
+        </td>
+        <td>
+            <input type="text" class="form-control input-design validate-numeric qty-input" 
+                   name="qty[]" placeholder="Enter Team Members">
+        </td>
+        <td>
+            <button type="button" class="btn btn-sm btn-outline-success add-service-btn" 
+                    data-ceremony-id="${ceremonyId}">+</button>
+            <button type="button" class="btn btn-sm btn-outline-danger remove-btn" 
+                    data-ceremony-id="${ceremonyId}">×</button>
+        </td>
+    `;
+
+        const servicesTableBody = document.getElementById('servicesTableBody');
+        if (servicesTableBody) {
+            servicesTableBody.appendChild(newRow);
+            addRemoveEvent(newRow);
+        }
+    }
+
+    // Add ceremony row (for Ceremony mode)
+    // Update the addCeremonyRow function to properly handle ceremony options
+    // Add ceremony row (for Ceremony mode) - Fixed version
+    async function addCeremonyRow(selectedCeremonyId = null, selectedServiceId = null) {
+        // Safely get services data
+        let services = [];
+        try {
+            const servicesElement = document.getElementById('services-data');
+            if (servicesElement && servicesElement.textContent) {
+                const parsedData = JSON.parse(servicesElement.textContent.trim());
+                // Handle both array and object formats
+                if (Array.isArray(parsedData)) {
+                    services = parsedData;
+                } else if (typeof parsedData === 'object' && parsedData !== null) {
+                    // Convert object to array if needed
+                    services = Object.values(parsedData);
+                }
+            }
+        } catch (error) {
+            console.error('Error parsing services data:', error);
+            console.log('Raw services data:', document.getElementById('services-data')?.textContent);
+            services = [];
+        }
+
+        // Safely get ceremonies data
+        let ceremonies = [];
+        try {
+            const ceremonyElement = document.getElementById('ceremony-data');
+            if (ceremonyElement && ceremonyElement.textContent) {
+                const parsedData = JSON.parse(ceremonyElement.textContent.trim());
+                // Handle both array and object formats
+                if (Array.isArray(parsedData)) {
+                    ceremonies = parsedData;
+                } else if (typeof parsedData === 'object' && parsedData !== null) {
+                    // Convert object to array if needed
+                    ceremonies = Object.values(parsedData);
+                }
+            }
+        } catch (error) {
+            console.error('Error parsing ceremony data:', error);
+            console.log('Raw ceremony data:', document.getElementById('ceremony-data')?.textContent);
+            ceremonies = [];
+        }
+
+        const ceremonyId = `ceremony-${Date.now()}`;
+        const newRow = document.createElement('tr');
+        newRow.classList.add('ceremony-row');
+        newRow.setAttribute('data-ceremony-id', ceremonyId);
+
+        let ceremonyCell;
+        let ceremonyOptions;
+
+        // Generate ceremony options from the ceremonies data
+        if (ceremonies && ceremonies.length > 0) {
+            ceremonyOptions = '<option value="" disabled>Select Ceremony</option>' +
+                ceremonies.map(c => {
+                    const selected = selectedCeremonyId == c.id ? 'selected' : '';
+                    return `<option value="${c.id}" ${selected}>${c.name}</option>`;
+                }).join('');
+        } else {
+            ceremonyOptions = '<option value="" disabled selected>No ceremonies available</option>';
+        }
+
+        ceremonyCell = `<select class="form-control input-design ceremonyDropdown" name="ceremony_name[]" id="${ceremonyId}" data-ceremony-id="${ceremonyId}">
+                       ${ceremonyOptions}
+                   </select>`;
+
+        // Generate service options
+        let serviceOptions = '<option value="" disabled>Select Service</option>';
+        if (services && services.length > 0) {
+            serviceOptions += services.map(s => {
+                const selected = selectedServiceId == s.id ? 'selected' : '';
+                return `<option value="${s.id}" data-prices="${s.charges ?? ''}" ${selected}>${s.name}</option>`;
+            }).join('');
+        } else {
+            serviceOptions += '<option disabled>No services available</option>';
+        }
+
+        newRow.innerHTML = `
+        <td>${ceremonyCell}</td>
+        <td>
+            <select class="form-control input-design service-select" name="services[]">
+                ${serviceOptions}
+            </select>
+        </td>
+        <td>
+            <input type="text" name="price[]" class="form-control input-design validate-numeric price-input" placeholder="Enter Price">
+        </td>
+        <td>
+            <input type="text" name="qty[]" class="form-control input-design validate-numeric qty-input" placeholder="Enter Quantity">
+        </td>
+        <td>
+            <input type="text" name="total[]" class="form-control input-design total-input validate-numeric" placeholder="Enter Total">
+        </td>
+        <td>
+            <button type="button" class="btn btn-sm btn-outline-success add-service-btn">+</button>
+            <button type="button" class="btn btn-sm btn-outline-danger remove-btn">×</button>
+        </td>
+    `;
+
+        const ceremonyTableBody = document.getElementById('ceremonyTableBody');
+        if (ceremonyTableBody) {
+            ceremonyTableBody.appendChild(newRow);
+
+            const ceremonySelect = newRow.querySelector('select[name="ceremony_name[]"]');
+            if (ceremonySelect) {
+                ceremonySelect.addEventListener('change', function() {
+                    lastCeremonyId = this.value;
+                });
+            }
+
+            addCeremonyTotalEvent(newRow);
+            addRemoveEvent(newRow);
+            updateGrandTotal();
+        }
+    }
+
+    function parseDataFromElement(elementId, defaultValue = []) {
+        try {
+            const element = document.getElementById(elementId);
+            if (element && element.textContent) {
+                const parsedData = JSON.parse(element.textContent);
+                if (Array.isArray(parsedData)) {
+                    return parsedData;
+                } else if (typeof parsedData === 'object' && parsedData !== null) {
+                    return Object.values(parsedData);
+                }
+            }
+        } catch (error) {
+            console.error(`Error parsing data from ${elementId}:`, error);
+        }
+        return defaultValue;
+    }
+
+    // Usage in addCeremonyRow:
+    let services = parseDataFromElement('services-data', []);
+    let ceremonies = parseDataFromElement('ceremony-data', []);
+    // Add remove event to a row
+    // Add remove event to a row
+    function addRemoveEvent(row) {
+        const removeBtn = row.querySelector('.remove-btn');
+        if (removeBtn) {
+            removeBtn.addEventListener('click', function() {
+                // Check if this is a ceremony row or service row
+                if (row.classList.contains('ceremony-row')) {
+                    const ceremonyId = row.dataset.ceremonyId;
+                    // Remove all rows with this ceremony ID
+                    const allRows = document.querySelectorAll(`tr[data-ceremony-id="${ceremonyId}"]`);
+                    allRows.forEach(r => r.remove());
+                } else {
+                    // Just remove this service row
+                    row.remove();
+                }
+            });
+        }
+    }
+    // Update grand total
+    function updateGrandTotal() {
+        const grandTotalDisplay = document.getElementById('grandTotal');
+        const ceremonyTableBody = document.getElementById('ceremonyTableBody');
+        if (!grandTotalDisplay || !ceremonyTableBody) return;
+
+        let grandTotal = 0;
+        const totalInputs = ceremonyTableBody.querySelectorAll('input[name="total[]"]');
+        totalInputs.forEach(input => {
+            grandTotal += parseFloat(input.value) || 0;
+        });
+        grandTotalDisplay.value = grandTotal.toFixed(2);
+    }
+
+    // Add total calculation event for ceremony row
+    function addCeremonyTotalEvent(row) {
+        const priceInput = row.querySelector('.price-input');
+        const qtyInput = row.querySelector('.qty-input');
+        const totalInput = row.querySelector('.total-input');
+
+        if (priceInput && qtyInput && totalInput) {
+            function calculateTotal() {
+                const price = parseFloat(priceInput.value) || 0;
+                const quantity = parseFloat(qtyInput.value) || 0;
+                totalInput.value = (price * quantity).toFixed(2);
+                updateGrandTotal();
+            }
+
+            priceInput.removeEventListener('input', calculateTotal);
+            qtyInput.removeEventListener('input', calculateTotal);
+            priceInput.addEventListener('input', calculateTotal);
+            qtyInput.addEventListener('input', calculateTotal);
+
+            if (priceInput.value || qtyInput.value) {
+                calculateTotal();
+            }
+        }
+    }
+
+    // Fetch ceremonies by event ID
+    // Fetch ceremonies by event ID
+    async function fetchCeremoniesByEventId(eventId) {
+        if (!eventId) return [];
+
+        // ✅ Already fetched once → return cached
+        if (ceremonyCache.has(eventId)) {
+            return ceremonyCache.get(eventId);
+        }
+
+        const token = await fetchJwtToken();
+        if (!token) return [];
+
+        try {
+            const response = await fetch(`${API_BASE_URL}/ceremonies/getCeremonyByEventId/${eventId}`, {
+                headers: {
+                    'Authorization': 'Bearer ' + token,
+                    'Accept': 'application/json',
+                    'X-Company-Id': sessionStorage.getItem("company_id") ?? ""
+                }
+            });
+
+            if (!response.ok) {
+                if (response.status === 429) {
+                    console.warn("Rate limit hit. Using empty list.");
+                    return [];
+                }
+                throw new Error(`HTTP error ${response.status}`);
+            }
+
+            const data = await response.json().catch(() => []);
+            const ceremonies = Array.isArray(data) ? data : [];
+
+            // ✅ Save in cache for next time
+            ceremonyCache.set(eventId, ceremonies);
+
+            return ceremonies;
+        } catch (error) {
+            console.error("Error fetching ceremonies:", error);
+            return [];
+        }
+    }
+
+
+    // In getServiceName function, replace the try-catch with:
+    services = safelyParseJSONFromElement('services-data', []);
+
+    // In getCeremonyName function, replace the try-catch with:
+    ceremonies = safelyParseJSONFromElement('ceremony-data', []);
+
+    // Helper function to safely parse JSON data from elements
+    function safelyParseJSONFromElement(elementId, defaultValue = []) {
+        try {
+            const element = document.getElementById(elementId);
+            if (element && element.textContent) {
+                const parsed = JSON.parse(element.textContent);
+                return Array.isArray(parsed) ? parsed : defaultValue;
+            }
+        } catch (error) {
+            console.error(`Error parsing JSON from ${elementId}:`, error);
+        }
+        return defaultValue;
+    }
+    // Confirm switching between radio buttons
+    async function confirmSwitch(currentRadio, checkTableBody) {
+        function hasFilledFields(container) {
+            if (!container) return false;
+            const fields = container.querySelectorAll('input, select');
+            for (let field of fields) {
+                if (field.value && field.value.trim() !== '') {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        // For Package radio, check if there's a selected package
+        if (currentRadio.value === 'Package') {
+            const packageDropdown = document.getElementById('packageNameDropdown');
+            if (packageDropdown && packageDropdown.value) {
+                const result = await Swal.fire({
+                    title: 'Are you sure?',
+                    text: 'Switching will clear the currently selected package. Do you want to continue?',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Yes, switch it!',
+                    cancelButtonText: 'No, keep it',
+                    reverseButtons: true
+                });
+
+                if (!result.isConfirmed) {
+                    if (lastSelectedRadio) {
+                        lastSelectedRadio.checked = true;
+                    }
+                    currentRadio.checked = false;
+                    return false;
+                }
+            }
+        } else if (hasFilledFields(checkTableBody)) {
+            // Existing logic for Event and Ceremony
+            const result = await Swal.fire({
+                title: 'Are you sure?',
+                text: 'You will lose your filled data. Do you want to switch?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, switch it!',
+                cancelButtonText: 'No, keep it',
+                reverseButtons: true
+            });
+
+            if (!result.isConfirmed) {
+                if (lastSelectedRadio) {
+                    lastSelectedRadio.checked = true;
+                }
+                currentRadio.checked = false;
+                return false;
+            }
+        }
+
+        lastSelectedRadio = currentRadio;
+        updateVisibility(currentRadio.value);
+        return true;
+    }
+</script>
+
+
+<script>
+    // Handle adding service rows in Event mode
+    function setupEventServiceRowHandling() {
+        const servicesTableBody = document.getElementById('servicesTableBody');
+        if (!servicesTableBody) return;
+
+        servicesTableBody.addEventListener('click', function(e) {
+            const target = e.target;
+            if (target.tagName === 'BUTTON') {
+                e.preventDefault();
+            }
+
+            if (target.classList.contains('add-service-btn')) {
+                const ceremonyRow = target.closest('tr');
+                const ceremonySelect = ceremonyRow.querySelector('select[name="ceremony_name[]"]');
+                const selectedCeremonyId = ceremonySelect?.value || '';
+
+                // Safely get services data from the hidden element
+                let services = [];
+                try {
+                    const servicesElement = document.getElementById('services-data');
+                    if (servicesElement && servicesElement.textContent) {
+                        services = JSON.parse(servicesElement.textContent);
+                    }
+                } catch (error) {
+                    console.error('Error parsing services data:', error);
+                    services = [];
+                }
+
+                const newRow = document.createElement('tr');
+                newRow.classList.add('service-row');
+                newRow.setAttribute('data-ceremony-id', ceremonyRow.dataset.ceremonyId);
+
+                let optionsHtml = `<option value="" disabled selected>Select Service</option>`;
+                if (Array.isArray(services)) {
+                    services.forEach(service => {
+                        optionsHtml += `<option value="${service.id}">${service.name}</option>`;
+                    });
+                }
+
+                newRow.innerHTML = `
+                <td>
+                    <input type="hidden" name="ceremony_name[]" value="${selectedCeremonyId}">
+                </td>
+                <td>
+                    <select class="form-control input-design" name="services[]">
+                        ${optionsHtml}
+                    </select>
+                </td>
+                <td>
+                    <input type="text" name="qty[]" class="form-control input-design validate-numeric" placeholder="Enter Team Members">
+                </td>
+                <td>
+                    <button type="button" class="btn btn-sm btn-outline-danger remove-btn">×</button>
+                </td>
+            `;
+
+                ceremonyRow.parentNode.insertBefore(newRow, ceremonyRow.nextSibling);
+
+                // Add remove event to the new row
+                addRemoveEvent(newRow);
+            }
+
+            if (target.classList.contains('remove-btn')) {
+                const row = target.closest('tr');
+                if (row.classList.contains('ceremony-row')) {
+                    const ceremonyId = row.dataset.ceremonyId;
+                    row.remove();
+                    const rows = document.querySelectorAll(`tr[data-ceremony-id="${ceremonyId}"]`);
+                    rows.forEach(r => r.remove());
+                } else {
+                    row.remove();
+                }
+            }
+        });
+    }
+</script>
+
+<script>
+    // Add this event listener for ceremony table body
+    document.getElementById('ceremonyTableBody').addEventListener('click', function(e) {
+        const target = e.target;
+        if (target.tagName === 'BUTTON') {
+            e.preventDefault();
+        }
+
+        if (target.classList.contains('add-service-btn')) {
+            const ceremonyRow = target.closest('tr');
+            const ceremonySelect = ceremonyRow.querySelector('select[name="ceremony_name[]"]');
+            const selectedCeremonyId = ceremonySelect?.value || '';
+
+            // Safely get services data
+            let services = [];
+            try {
+                const servicesElement = document.getElementById('services-data');
+                if (servicesElement && servicesElement.textContent) {
+                    services = JSON.parse(servicesElement.textContent);
+                }
+            } catch (error) {
+                console.error('Error parsing services data:', error);
+                services = [];
+            }
+
+            const newRow = document.createElement('tr');
+            newRow.classList.add('service-row');
+            newRow.setAttribute('data-ceremony-id', ceremonyRow.dataset.ceremonyId);
+
+            let optionsHtml = `<option value="" disabled selected>Select Service</option>`;
+            if (Array.isArray(services)) {
+                services.forEach(service => {
+                    optionsHtml += `<option value="${service.id}" data-prices="${service.charges ?? ''}">${service.name}</option>`;
+                });
+            }
+
+            newRow.innerHTML = `
+            <td>
+                <input type="hidden" name="ceremony_name[]" value="${selectedCeremonyId}">
+                
+            </td>
+            <td>
+                <select class="form-control input-design service-select" name="services[]">
+                    ${optionsHtml}
+                </select>
+            </td>
+            <td>
+                <input type="text" name="price[]" 
+                       class="form-control input-design validate-numeric price-input"
+                       placeholder="Enter Price">
+            </td>
+            <td>
+                <input type="text" name="qty[]" 
+                       class="form-control input-design validate-numeric qty-input"
+                       placeholder="Enter Team Members">
+            </td>
+            <td>
+                <input type="text" name="total[]" 
+                       class="form-control input-design total-input validate-numeric"
+                       placeholder="Enter Total">
+            </td>
+            <td>
+                <button type="button" class="btn btn-sm btn-outline-danger remove-btn">×</button>
+            </td>
+        `;
+
+            ceremonyRow.parentNode.insertBefore(newRow, ceremonyRow.nextSibling);
+
+            // Add total calculation for the new row
+            addCeremonyTotalEvent(newRow);
+            addRemoveEvent(newRow);
+        }
+
+        if (target.classList.contains('remove-btn')) {
+            const row = target.closest('tr');
+            if (row.classList.contains('ceremony-row')) {
+                const ceremonyId = row.dataset.ceremonyId;
+                row.remove();
+                const rows = document.querySelectorAll(`tr[data-ceremony-id="${ceremonyId}"]`);
+                rows.forEach(r => r.remove());
+            } else {
+                row.remove();
+            }
+        }
     });
 </script>
 

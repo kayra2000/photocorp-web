@@ -111,7 +111,7 @@
             y.parentNode.insertBefore(t, y);
         })(window, document, 'clarity', 'script', 'gkn6wuhrtb');
     </script>
-
+    
     
 <style>
   /* Apply styles only to this modal’s table */
@@ -139,7 +139,7 @@
   #remarksModal .table-responsive {
     overflow-x: hidden;
   }
-
+  
   .service-checkbox{
     border: 1px solid black;
   }

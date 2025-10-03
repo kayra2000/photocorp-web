@@ -16,14 +16,14 @@ class PostProduction extends Model
         'ceremony_id',
         'crew_id',
         'editor_id',
+        'edited_file',
+        'edited_file_location',
+        'priority',
         'service_id',
         'file_name',
         'file_location',
         'upload_date',
         'due_date',
-        'edited_file',
-        'edited_file_location',
-        'priority',
         'deliverd_date',
         'remarks',
         'deliverd_status',
@@ -40,7 +40,7 @@ class PostProduction extends Model
 
     public function editor()
     {
-        return $this->belongsTo(Crew::class, 'editor_id', 'id');
+       return $this->belongsTo(Crew::class, 'editor_id', 'id');
     }
 
 
@@ -54,25 +54,24 @@ class PostProduction extends Model
     {
         return $this->belongsTo(EventTable::class, 'event_id', 'id');
     }
-
+    
 
     public function services()
     {
         return $this->belongsTo(ServiceBookingFor::class, 'service_id', 'booking_for_name');
+    
     }
 
-    public function crews()
+      public function crews()
     {
         return $this->belongsTo(Crew::class, 'crew_id', 'id');
     }
-
-
+    
+    
     public function eventName()
     {
         return $this->belongsTo(Event::class, 'event_name', 'id');
     }
-
-
 
     public function customer()
     {
@@ -83,4 +82,6 @@ class PostProduction extends Model
     {
         return $this->belongsTo(CompanyMaster::class, 'company_id', 'id');
     }
+
+
 }

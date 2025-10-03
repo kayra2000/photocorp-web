@@ -67,7 +67,7 @@
                                                 value="{{ $expense['mode_of_payment'] ?? '' }}">
                                         </div>
 
-                                        <label class="col-md-2 col-form-label fontweight">Event Id</label>
+                                         <label class="col-md-2 col-form-label fontweight">Event Id</label>
                                         <div class="col-md-2 mb-3">
 
                                            <select name="event_id" class="form-control input-design">
@@ -85,8 +85,6 @@
                                             </select>
 
                                         </div>
-
-                                        
 
 
                                         @php

@@ -22,7 +22,7 @@ class ExpenseIncomeController extends BaseApiController
 
         $EventId = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . "/eventName/{$company_id}");
         $eventName = $EventId->json();
-        //dd($eventName);
+         //dd($eventName);
         if ($id) {
             $response = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . "/expenseShow/{$id}");
 
@@ -39,7 +39,7 @@ class ExpenseIncomeController extends BaseApiController
         return view('api.expenseIncome.index', compact('breadcrumbTitle', 'company_id', 'eventName'));
     }
 
-    public function show(Request $request)
+  public function show(Request $request)
     {
         $this->initToken($request);
         // $response = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . '/expenseGetData');

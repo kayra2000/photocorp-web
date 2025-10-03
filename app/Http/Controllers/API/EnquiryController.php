@@ -8,7 +8,6 @@ use Illuminate\Support\Facades\Http;
 use App\Models\Enquiry;
 use App\Helpers\PrefixHelper;
 use App\Helpers\MasterHelper;
-use App\Models\EmployeeDetails;
 use Illuminate\Support\Facades\DB;
 
 
@@ -34,31 +33,27 @@ class EnquiryController extends BaseApiController
 
 
         $lastEnquiryidResponse = $this->getLastInsertedEnquiryId();
-        $lastEnquiryResponse = $lastEnquiryidResponse->getData(true) ?? [];
+       $lastEnquiryResponse = $lastEnquiryidResponse->getData(true) ?? []; 
 
+       
+     $prefix_details = PrefixHelper::getprefix($company_id);
 
-        $prefix_details = PrefixHelper::getprefix($company_id);
+    if (empty($lastEnquiryResponse['last_inserted_enquiry_id'])) {
+        $max_enq_id = ($prefix_details->enquiry_prefix ?? '') . ($prefix_details->enquiry_start_value ?? '');
+    } else {
+        $numericPart = (int) filter_var($lastEnquiryResponse['last_inserted_enquiry_id'] ?? '', FILTER_SANITIZE_NUMBER_INT);
+        $max_enq_id = ($prefix_details->enquiry_prefix ?? '') . ($numericPart + 1);
+    }
+    
+    $employees = $this->getEmployeeData();
 
-      
-        // dd($employees);
-        if (empty($lastEnquiryResponse['last_inserted_enquiry_id'])) {
-            $max_enq_id = ($prefix_details->enquiry_prefix ?? '') . ($prefix_details->enquiry_start_value ?? '');
-        } else {
-            $numericPart = (int) filter_var($lastEnquiryResponse['last_inserted_enquiry_id'] ?? '', FILTER_SANITIZE_NUMBER_INT);
-            $max_enq_id = ($prefix_details->enquiry_prefix ?? '') . ($numericPart + 1);
-        }
-
-        // dd($lastEnquiryResponse);
+    //   dd($employees);
         // $response = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . '/events');
         // $eventData = $response->json();
-        $eventData = MasterHelper::event_master($company_id);
+         $eventData = MasterHelper::event_master($company_id);
 
         $sourceEnquiryData = MasterHelper::source_of_enquiry($company_id);
         //$sourceEnquiryData = $source_response->json();
-
-        //   $response = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . "/getEmployeeDetails");
-        // $employees = $response->json() ?? [];
-        $employees = $this->getEmployeeData();
 
         $lastLeadId_response = Http::withToken($this->jwtToken)
             ->withHeaders($this->headers)
@@ -72,7 +67,6 @@ class EnquiryController extends BaseApiController
 
         if ($id) {
             $response = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . "/enquiries/{$id}");
-            
             if ($response->successful()) {
                 $enquiry = $response->json();
 
@@ -85,18 +79,18 @@ class EnquiryController extends BaseApiController
                         }
                     }
                 }
-                return view('api.enquiry.index', compact('enquiry', 'breadcrumbTitle', 'eventData', 'customers', 'sourceEnquiryData', 'lastLeadId', 'selectedCeremonies', 'max_enq_id', 'company_id','employees'));
+                return view('api.enquiry.index', compact('enquiry', 'breadcrumbTitle', 'eventData', 'customers', 'employees', 'sourceEnquiryData', 'lastLeadId', 'selectedCeremonies', 'max_enq_id', 'company_id'));
             } else {
 
                 return redirect()->route('api.enquiry.index')->withErrors('Enquiry not found or API error.');
             }
         }
 
-        return view('api.enquiry.index', compact('breadcrumbTitle', 'eventData', 'customers', 'sourceEnquiryData', 'lastLeadId', 'max_enq_id', 'company_id','employees'));
+        return view('api.enquiry.index', compact('breadcrumbTitle', 'eventData', 'customers', 'sourceEnquiryData', 'employees', 'lastLeadId', 'max_enq_id', 'company_id'));
     }
 
 
-        public function getEmployeeData()
+      public function getEmployeeData()
         {
             $company_id = session('company_id');
 
@@ -113,9 +107,7 @@ class EnquiryController extends BaseApiController
             return $employeeDetails;
         }
 
-
-
-    public function  getLastInsertedEnquiryId()
+ public function  getLastInsertedEnquiryId()
     {
         $company_id = session('company_id');
         $lastEnquiry = Enquiry::withTrashed()->where('company_id', $company_id)->latest()->first();
@@ -127,14 +119,14 @@ class EnquiryController extends BaseApiController
         return response()->json(['last_inserted_enquiry_id' => $lastEnquiry->enquiry_id], 200);
     }
 
-    public function show(Request $request)
+   public function show(Request $request)
     {
         $this->initToken($request);
         $company_id = session('company_id');
-       
+        // $response = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . '/quotationsData');
+        // $enquiries = $response->json();
         $enquiries = MasterHelper::getQuotationsData($company_id);
-        
-// dd($enquiries);
+
         return view('api.enquiry.show', compact('enquiries', 'company_id'));
     }
 }

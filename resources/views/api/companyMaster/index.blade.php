@@ -229,20 +229,19 @@
             @php
             $businessAddresses = $companyMaster['get_company_business_address'] ?? [0 => []];
             @endphp
-            <div id="billing-wrapper">
+             <div id="billing-wrapper">
               @foreach($businessAddresses as $key => $address)
               <div id="billing" class="row business-address-group">
                 <div class="header-bg my-3">
-                  <div class="fs-5 fw-bold">Business Address :-</div>
+                  <div class="fs-5 fw-bold business-address-title">Business Address {{ $key + 1 }}</div>
                 </div>
 
 
-                <div class=" row align-items-center mb-3">
+                <div class="row align-items-center mb-3">
                   <!-- GST + Title in same line -->
-
                   <div class="col-md-3 d-flex align-items-center gap-2">
                     <label for="gstCheckbox" class="col-form-label fontweight mb-0">Registered with GST?</label>
-                    <input type="checkbox" id="gstCheckbox" class="form-check-input" />
+                    <input type="checkbox" class="form-check-input gst-checkbox" {{ !empty($address['gst_no']) ? 'checked' : '' }}/>
                   </div>
                   <div class="col-md-2">
                     <label for="address_title" class="col-form-label fontweight mb-0">Address Title*</label>
@@ -323,20 +322,17 @@
                   </div>
                 </div>
 
-                <div class="col-md-4" id="gstField" style="{{ !empty($address['gst_no']) ? '' : 'display: none;' }}">
+                 <div class="col-md-4 gst-field" id="gstField-{{ $key + 1 }}" style="{{ !empty($address['gst_no']) ? '' : 'display: none;' }}">
+
+
                   <!-- GST -->
                   <div class="mb-3 row align-items-center">
-                    <label for="customerIdInput" class="col-sm-6 col-form-label fontweight" id="customerIdLabel">GST
-                      No</label>
+                    <label for="customerIdInput" class="col-sm-6 col-form-label fontweight" id="customerIdLabel">GST No</label>
                     <div class="col-sm-6">
-                      <input type="text" name="gst_no[]" class="form-control input-design" placeholder="GST No"
-                        value="{{ $address['gst_no'] ?? '' }}">
+                      <input type="text" name="gst_no[]" class="form-control input-design" placeholder="GST No" value="{{ $address['gst_no'] ?? '' }}">
                     </div>
                   </div>
                 </div>
-
-
-
                 <!-- Bank name -->
 
                 <div class="col-md-4">

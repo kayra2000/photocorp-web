@@ -234,16 +234,6 @@
              }
          });
 
-         document.querySelectorAll('.delete-option').forEach(del => {
-             del.addEventListener('click', function(event) {
-                 event.preventDefault();
-                 const row = this.closest('tr');
-                 if (confirm('Are you sure you want to delete this item?')) {
-                     row.remove();
-                     alert('Item deleted successfully');
-                 }
-             });
-         });
      });
  </script>
  <script>
@@ -1507,8 +1497,8 @@
                  console.log(data)
                  const tableBody = document.getElementById('remarksTableBody');
                  tableBody.innerHTML = '';
-
-                 if (Array.isArray(data) && data.length > 0) {
+                 
+                  if (Array.isArray(data) && data.length > 0) {
                      let displayEnqId = data[0].get_enquire_id?.enquiry_id ?
                          `${data[0].get_enquire_id.enquiry_id} ` :
                          data[0].enquiry_id;
@@ -1744,10 +1734,12 @@
          }
 
          // Form Submit Handler
+         
          window.handleFormSubmit = function({
              formId,
              apiEndpoint,
-             reloadCallback = null
+             reloadCallback = null,
+             beforeSubmit = null // 🔹 accept beforeSubmit
          }) {
              const form = document.getElementById(formId);
              if (!form) {
@@ -1757,16 +1749,25 @@
 
              form.addEventListener('submit', async function(event) {
                  event.preventDefault();
-                 const formData = new FormData(form);
+                 let formData = new FormData(form);
+                 // Default values
                  let url = `${API_BASE_URL}/${apiEndpoint}`;
                  let method = 'POST';
-                 const isUpdate = !!window.currentEditId;
-                 if (window.currentEditId) {
+
+                 // 🔹 If custom beforeSubmit is provided, let it override
+                 if (typeof beforeSubmit === 'function') {
+                     const customConfig = beforeSubmit(formData);
+                     if (customConfig?.url) url = customConfig.url;
+                     if (customConfig?.method) method = customConfig.method;
+                     if (customConfig?.data) formData = customConfig.data;
+                 } else if (window.currentEditId) {
+                     // fallback to old logic
                      url += `/${window.currentEditId}`;
                      formData.append('_method', 'PUT');
                  }
 
-                 // 🟡 Show SweetAlert confirmation
+                 const isUpdate = !!window.currentEditId;
+
                  const confirm = await Swal.fire({
                      title: isUpdate ? 'Confirm Update' : 'Confirm Save',
                      text: isUpdate ? 'Are you sure you want to update this record?' : 'Are you sure you want to save this record?',
@@ -1785,7 +1786,6 @@
                              'Authorization': 'Bearer ' + globalJwtToken,
                              'Accept': 'application/json',
                              'X-Company-Id': sessionStorage.getItem("company_id") ?? ""
-
                          }
                      })
                      .then(async response => {
@@ -1801,7 +1801,6 @@
                              form.reset();
                              window.currentEditId = null;
                              document.getElementById('submitBtn').textContent = 'Save';
-
                              if (typeof reloadCallback === 'function') reloadCallback();
                          } else if (response.status === 422) {
                              let errorHtml = '<ul class="mb-0 ps-3 small">';
@@ -1823,6 +1822,11 @@
              });
          };
 
+
+         
+         
+         
+       
          // Setup Module Handler
          window.setupModuleHandler = function({
              tableBodyId,
@@ -1961,7 +1965,7 @@
 
 
 
- <script>
+<script>
      document.getElementById('addAddressBtn').addEventListener('click', function() {
          const wrapper = document.getElementById('billing-wrapper');
          const addressBlocks = wrapper.getElementsByClassName('business-address-group');
@@ -1975,11 +1979,9 @@
          const newBlock = lastBlock.cloneNode(true); // Deep clone
 
 
-         // Clear inputs
+         // Clear inputs and ensure unique IDs
          newBlock.querySelectorAll('input, select, textarea').forEach(input => {
-
-             input.removeAttribute('id');
-             input.value = '';
+             input.removeAttribute('id'); // Remove IDs from all inputs
              if (input.type === 'checkbox') {
                  input.checked = false;
              } else {
@@ -1987,14 +1989,17 @@
              }
          });
 
+         // Ensure unique ID for gstField
+         const gstField = newBlock.querySelector('.gst-field');
+         if (gstField) {
+             gstField.id = `gstField-${addressBlocks.length + 1}`; // Assign unique ID
+             gstField.style.display = 'none'; // Hide GST field by default
+         }
+
          // Update title
          const newIndex = addressBlocks.length + 1;
          const title = newBlock.querySelector('.business-address-title');
          if (title) title.textContent = `Business Address ${newIndex}`;
-
-         // Hide GST
-         const gstField = newBlock.querySelector('#gstField');
-         if (gstField) gstField.style.display = 'none';
 
          wrapper.appendChild(newBlock);
      });
@@ -2016,15 +2021,19 @@
      });
 
      // Existing GST toggle handler
+
      document.addEventListener('change', function(e) {
-         if (e.target && e.target.matches('#gstCheckbox')) {
-             const gstField = e.target.closest('.business-address-group').querySelector('#gstField');
+         if (e.target && e.target.matches('.gst-checkbox')) {
+             const gstField = e.target.closest('.business-address-group').querySelector('[id^="gstField-"]');
+
              if (e.target.checked) {
                  const confirmGST = confirm("Do you want to register with GST?");
-                 gstField.style.display = confirmGST ? 'block' : 'none';
-                 if (!confirmGST) e.target.checked = false;
+                 if (gstField) {
+                     gstField.style.display = confirmGST ? 'block' : 'none';
+                     if (!confirmGST) e.target.checked = false;
+                 }
              } else {
-                 gstField.style.display = 'none';
+                 if (gstField) gstField.style.display = 'none';
              }
          }
      });
@@ -2066,310 +2075,7 @@
  </script>
 
 
- <!-- <script>
-     $(document).ready(function() {
-         (async function() {
-             let jwtToken = await fetchJwtToken();
-             if (!jwtToken) {
-                 console.error("Token not available.");
-                 return;
-             }
 
-             let serviceMap = {};
-             let currentDate = "";
-
-             // Track date changes
-             // Track date changes and re-check all assigned crew
-             $("#ceremony_start_date").on('change', function() {
-                 currentDate = $(this).val();
-                 console.log("Date changed to:", currentDate);
-
-                 $(".crew-autocomplete").each(function() {
-                     const checkFn = $(this).data("checkAvailabilityFn");
-                     if (typeof checkFn === "function") {
-                         checkFn(); // 🔁 Re-check availability based on new date
-                     }
-                 });
-             });
-
-
-
-             $(".service-checkbox").each(function() {
-                 serviceMap[$(this).val()] = $(this).data("name");
-             });
-
-             $(".service-checkbox").change(function() {
-                 const serviceId = $(this).val();
-                 const serviceName = serviceMap[serviceId];
-
-                 if ($(this).is(":checked")) {
-                     const html = generateServiceBlock(serviceId, serviceName, qty);
-                     $("#dynamicServiceBlocks").append(html);
-                 } else {
-                     $(`#service_block_${serviceId}`).remove();
-                 }
-             });
-
-
-             $(document).on("change", ".crew-count-select", function() {
-                 const serviceId = $(this).data("service-id");
-                 const container = $(`#crewInputs_${serviceId}`);
-                 container.empty();
-             });
-
-             $(document).on("click", ".addBtn", function() {
-                 const serviceId = $(this).data("service-id");
-                 const crewCount = parseInt($(`.crew-count-select[data-service-id="${serviceId}"]`).val());
-                 const container = $(`#crewInputs_${serviceId}`);
-
-                 container.empty();
-
-                 if (crewCount > 0) {
-                     for (let i = 1; i <= crewCount; i++) {
-                         container.append(generateCrewInputs(serviceId, i));
-                     }
-
-                     initializeAutocomplete(container, serviceId, jwtToken);
-                 }
-             });
-
-             function initializeAutocomplete(container, serviceId, token) {
-                 container.find('.crew-autocomplete').each(function() {
-                     const $input = $(this);
-                     const index = $input.data("index");
-
-                     function checkCrewAvailability(crewName) {
-                         const selectedDate = $("#ceremony_start_date").val();
-                         if (!selectedDate || !crewName) return;
-
-                         const crew = window.crewsData.find(c => c.crew_name === crewName);
-                         if (!crew) return;
-                         // ✅ Console log before API call
-                         console.log("Checking availability with data:", {
-                             crew_id: crew.id,
-                             crew_name: crewName,
-                             date: selectedDate,
-                             service_id: serviceId
-                         });
-
-                         $.ajax({
-                             url: API_BASE_URL + "/event-ceremonyData/check-crew-availability",
-                             headers: {
-                                 'Authorization': 'Bearer ' + token,
-                                 'Accept': 'application/json'
-                             },
-                             type: "POST",
-                             data: {
-                                 crew_id: crew.id,
-                                 date: selectedDate,
-                                 service_id: serviceId
-                             },
-                             success: function(response) {
-                                 const hiddenInput = $(`.crew-id-hidden[data-service-id="${serviceId}"][data-index="${index}"]`);
-                                 const errorDiv = $(`.crew-error-message[data-service-id="${serviceId}"][data-index="${index}"]`);
-
-                                 if (response.available) {
-                                     hiddenInput.val(crew.id);
-                                     $input.removeClass("is-invalid").addClass("input-warning");
-                                     errorDiv.removeClass("text-warning").text("");
-                                 } else {
-                                     hiddenInput.val(crew.id); // ✅ Still set crew.id even if not available
-                                     $input.removeClass("is-invalid").addClass("input-warning");
-                                     // ✅ Check if actual valid ceremony data is present
-                                     if (response.ceremony_name !== 'N/A' && response.ceremony_no !== 'N/A') {
-                                         errorDiv.addClass("text-warning")
-                                             .removeClass("text-danger")
-                                             .text(`This crew is already assigned to  (Ceremony No: ${response.ceremony_no}).`);
-                                     } else {
-                                         // 🧼 Clean message if not actually assigned
-                                         errorDiv.removeClass("text-warning text-danger").text('');
-                                     }
-
-                                 }
-                             },
-                             error: function(xhr, status, error) {
-                                 console.error("API Error:", error);
-                             }
-                         });
-                     }
-
-
-
-                     $input.autocomplete({
-                         source: window.crewsData.map(crew => ({
-                             label: crew.crew_name,
-                             value: crew.crew_name,
-                             id: crew.id
-                         })),
-                         minLength: 1,
-                         select: function(event, ui) {
-                             const crewId = ui.item.id;
-                             const crewName = ui.item.value;
-                             const selectedDate = getSelectedDate();
-                             $(`.crew-id-hidden[data-service-id="${serviceId}"][data-index="${index}"]`).val(crewId);
-                             if (!selectedDate) {
-                                 $input.val(crewName);
-                                 return;
-                             }
-
-                             checkCrewAvailability(crewName);
-                         }
-                     });
-
-                     // Also check on manual typing + blur
-                     $input.on("blur", function() {
-                         const crewName = $(this).val();
-                         const crew = window.crewsData.find(c => c.crew_name === crewName);
-
-                         const hiddenInput = $(`.crew-id-hidden[data-service-id="${serviceId}"][data-index="${index}"]`);
-                         if (crew) {
-                             hiddenInput.val(crew.id);
-                         } else {
-                             hiddenInput.val('');
-                         }
-                     });
-                     // ✅ Store reference for later use during date change
-                     $input.data("checkAvailabilityFn", () => checkCrewAvailability($input.val()));
-                 });
-
-
-                 // ✅ Camera autocomplete logic (restored)
-                 container.find('.camera-autocomplete').each(function() {
-                     const $input = $(this);
-                     const index = $input.data("index");
-
-                     $input.autocomplete({
-                         source: window.cameraTypesData.map(camera => ({
-                             label: camera.name,
-                             value: camera.name,
-                             id: camera.id
-                         })),
-                         minLength: 1,
-                         select: function(event, ui) {
-                             const hiddenInput = $(`.camera-id-hidden[data-service-id="${serviceId}"][data-index="${index}"]`);
-                             hiddenInput.val(ui.item.id);
-                         }
-                     });
-
-                     $input.on("blur", function() {
-                         const cameraName = $(this).val();
-                         const camera = window.cameraTypesData.find(c => c.name === cameraName);
-                         const hiddenInput = $(`.camera-id-hidden[data-service-id="${serviceId}"][data-index="${index}"]`);
-                         if (camera) {
-                             hiddenInput.val(camera.id);
-                         } else {
-                             hiddenInput.val('');
-                         }
-                     });
-                 });
-             }
-
-
-             function generateServiceBlock(serviceId, serviceName, qty = 0) {
-                 return `
-                    <div class="col-md-4 mb-3" id="service_block_${serviceId}">
-                        <div class="p-3 border rounded shadow-sm h-100">
-                            <h6>${serviceName}</h6>
-                            <label>No. of Crew</label>
-                            <div class="d-flex gap-2 mb-2">
-                                 <select class="form-select crew-count-select small-select" name="qty[${serviceId}]" data-service-id="${serviceId}">
-                        ${[0, 1, 2, 3, 4].map(i => `<option value="${i}" ${i == qty ? 'selected' : ''}>${i}</option>`).join("")}
-                    </select>
-                                <button type="button" class="btn btn-primary btn-sm addBtn" data-service-id="${serviceId}">
-                                    <i class="fa fa-plus"></i>
-                                </button>
-                            </div>
-                            <input type="hidden" name="booking_for_name[${serviceId}]" value="${serviceName}">
-                            <div id="crewInputs_${serviceId}"></div>
-                        </div>
-                    </div>
-                    `;
-             }
-
-             function generateCrewInputs(serviceId, index) {
-                 return `
-                    <div class="row mb-2">
-                        <div class="col-md-6">
-                            <label>Crew ${index}</label>
-                            <input type="text" class="form-control crew-autocomplete" placeholder="Search Crew by Name" data-service-id="${serviceId}" data-index="${index}">
-                            <input type="hidden" name="crew_id[${serviceId}][]" class="crew-id-hidden" data-service-id="${serviceId}" data-index="${index}">
-                            <div class="text-danger small crew-error-message" data-service-id="${serviceId}" data-index="${index}"></div>
-                        </div>
-                        <div class="col-md-6">
-                            <label>Camera ${index}</label>
-                            <input type="text" class="form-control camera-autocomplete" placeholder="Search Camera by Name" data-service-id="${serviceId}" data-index="${index}">
-                            <input type="hidden" name="camera[${serviceId}][]" class="camera-id-hidden" data-service-id="${serviceId}" data-index="${index}">
-                        </div>
-                    </div>
-                    `;
-             }
-
-             function getSelectedDate() {
-                 return $("#ceremony_start_date").val();
-             }
-
-             // Handle edit case (optional)
-
-
-             if (window.oldServices && window.oldServices.length > 0 || window.qtyMap) {
-                 const groupedOldServices = {};
-
-                 window.oldServices.forEach(service => {
-                     const serviceId = service.booking_for_name;
-
-                     if (!groupedOldServices[serviceId]) {
-                         groupedOldServices[serviceId] = {
-                             serviceName: service.booking_for_name,
-                             entries: []
-                         };
-                     }
-
-                     groupedOldServices[serviceId].entries.push(service);
-                 });
-
-
-                 for (const [serviceId, data] of Object.entries(groupedOldServices)) {
-                     const serviceName = data.serviceName;
-                     const entries = data.entries;
-
-                     $(`#service_${serviceId}`).prop("checked", true);
-
-                     const qty = window.qtyMap?.[serviceId] ?? entries.length;
-                     const html = generateServiceBlock(serviceId, serviceName, qty);
-                     $("#dynamicServiceBlocks").append(html);
-
-                     const crewContainer = $(`#crewInputs_${serviceId}`);
-                     const crewCount = entries.length;
-                     $(`.crew-count-select[data-service-id="${serviceId}"]`).val(qty);
-                     crewContainer.empty();
-
-                     entries.forEach((entry, i) => {
-                         const index = i + 1;
-                         crewContainer.append(generateCrewInputs(serviceId, index));
-                     });
-                    
-
-                     // Fill crew and camera inputs
-                     entries.forEach((entry, i) => {
-                         const index = i + 1;
-                         const crewInput = crewContainer.find(`.crew-autocomplete[data-index="${index}"]`);
-                         const crewHidden = crewContainer.find(`.crew-id-hidden[data-index="${index}"]`);
-                         const cameraInput = crewContainer.find(`.camera-autocomplete[data-index="${index}"]`);
-                         const cameraHidden = crewContainer.find(`.camera-id-hidden[data-index="${index}"]`);
-
-                         crewInput.val(entry.crew?.crew_name || '');
-                         crewHidden.val(entry.crew_id || '');
-                         cameraInput.val(entry.camera_type?.name || '');
-                         cameraHidden.val(entry.camera || '');
-                     });
-
-                     initializeAutocomplete(crewContainer, serviceId, jwtToken);
-                 }
-             }
-
-         })();
-     });
- </script> -->
 
 
  <script>
@@ -2416,6 +2122,7 @@
                  }
              });
 
+           
              // Crew count select change (clear container)
              $(document).on("change", ".crew-count-select", function() {
                  const serviceId = $(this).data("service-id");
@@ -2449,6 +2156,7 @@
                         }
              });
 
+
              // Initialize autocomplete logic
              function initializeAutocomplete(container, serviceId, token) {
                  container.find('.crew-autocomplete').each(function() {
@@ -2456,54 +2164,53 @@
                      const index = $input.data("index");
 
                      function checkCrewAvailability(crewName) {
-                         const selectedDate = $("#ceremony_start_date").val();
-                         if (!selectedDate || !crewName) return;
+                                 const selectedDate = $("#ceremony_start_date").val();
+                                 if (!selectedDate || !crewName) return;
 
-                         const crew = window.crewsData.find(c => c.crew_name === crewName);
-                         if (!crew) return;
+                                 const crew = window.crewsData.find(c => c.crew_name === crewName);
+                                 if (!crew) return;
 
-                         $.ajax({
-                             url: API_BASE_URL + "/event-ceremonyData/check-crew-availability",
-                             headers: {
-                                 'Authorization': 'Bearer ' + token,
-                                 'Accept': 'application/json',
-                                 'X-Company-Id': sessionStorage.getItem("company_id") ?? ""
-                             },
-                             type: "POST",
-                             data: {
-                                 crew_id: crew.id,
-                                 date: selectedDate,
-                                 service_id: serviceId
-                             },
-                             success: function(response) {
-                                 const hiddenInput = $(`.crew-id-hidden[data-service-id="${serviceId}"][data-index="${index}"]`);
-                                 const errorDiv = $(`.crew-error-message[data-service-id="${serviceId}"][data-index="${index}"]`);
+                                 $.ajax({
+                                     url: API_BASE_URL + "/event-ceremonyData/check-crew-availability",
+                                     headers: {
+                                         'Authorization': 'Bearer ' + token,
+                                         'Accept': 'application/json',
+                                         'X-Company-Id': sessionStorage.getItem("company_id") ?? ""
+                                     },
+                                     type: "POST",
+                                     data: {
+                                         crew_id: crew.id,
+                                         date: selectedDate,
+                                         service_id: serviceId
+                                     },
+                                     success: function(response) {
+                                         const hiddenInput = $(`.crew-id-hidden[data-service-id="${serviceId}"][data-index="${index}"]`);
+                                         const errorDiv = $(`.crew-error-message[data-service-id="${serviceId}"][data-index="${index}"]`);
 
-                                 hiddenInput.val(crew.id);
+                                         hiddenInput.val(crew.id);
 
-                                 if (response.available) {
-                                     // Crew is available: clear error
-                                     $input.removeClass("is-invalid").addClass("is-valid");
-                                     errorDiv.removeClass("text-danger").text("");
-                                 } else {
-                                     // Crew is already assigned: show error in red text
-                                     $input.removeClass("is-valid").addClass("is-invalid");
+                                         if (response.available) {
+                                             // Crew is available: clear error
+                                             $input.removeClass("is-invalid").addClass("is-valid");
+                                             errorDiv.removeClass("text-danger").text("");
+                                         } else {
+                                             // Crew is already assigned: show error in red text
+                                             $input.removeClass("is-valid").addClass("is-invalid");
 
-                                     if (response.ceremony_name && response.ceremony_no) {
-                                         errorDiv.addClass("text-danger").text(
-                                             `This crew is already assigned to (Ceremony No: ${response.ceremony_no}).`
-                                         );
-                                     } else {
-                                         errorDiv.addClass("text-danger").text("This crew is already assigned to another ceremony.");
+                                             if (response.ceremony_name && response.ceremony_no) {
+                                                 errorDiv.addClass("text-danger").text(
+                                                     `This crew is already assigned to (Ceremony No: ${response.ceremony_no}).`
+                                                 );
+                                             } else {
+                                                 errorDiv.addClass("text-danger").text("This crew is already assigned to another ceremony.");
+                                             }
+                                         }
+                                     },
+                                     error: function(xhr, status, error) {
+                                         console.error("API Error:", error);
                                      }
-                                 }
-                             },
-                             error: function(xhr, status, error) {
-                                 console.error("API Error:", error);
+                                 });
                              }
-                         });
-                     }
-
 
                      $input.autocomplete({
                          source: window.crewsData.map(crew => ({
@@ -2609,7 +2316,7 @@
              // Step 1: Loop through qtyMap to build all services to display
              Object.entries(window.qtyMap || {}).forEach(([serviceId, qty]) => {
                  qty = parseInt(qty);
-                 if (qty <= 0) return;
+                //  if (qty <= 0) return;
 
                  const serviceName = serviceMap[serviceId] || `Service ${serviceId}`;
                  const matchingEntries = (window.oldServices || []).filter(entry => {

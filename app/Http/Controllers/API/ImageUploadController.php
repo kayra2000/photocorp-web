@@ -104,118 +104,186 @@ class ImageUploadController extends BaseApiController
     }
 
   public function searchSimilar(Request $request, $eventId)
-    {
-        set_time_limit(300);
+{
+    set_time_limit(300);
 
-        $baseUrl = rtrim($this->apiBaseUrl, '/api'); // Base URL
+    $baseUrl = rtrim($this->apiBaseUrl, '/api');
 
-        try {
-            // Validate uploaded image
-            $request->validate([
-                'image' => 'required|image|mimes:jpeg,png,jpg,gif|max:2048'
-            ]);
+    try {
+        // Validate uploaded image
+        $request->validate([
+            'image' => 'required|image|mimes:jpeg,png,jpg,gif|max:2048'
+        ]);
 
-            if (!$request->hasFile('image')) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'No image uploaded.'
-                ], 400);
-            }
-
-            // Store uploaded image in public storage
-            $image = $request->file('image');
-            $imageName = time() . '_' . $image->getClientOriginalName();
-            $image->move(public_path('storage/event_multiple_images'), $imageName);
-            $uploadedPath = public_path('storage/event_multiple_images/' . $imageName);
-            $uploadedUrl = $baseUrl . '/storage/event_multiple_images/' . $imageName;
-
-            // Get all images for this event
-            $eventImages = $this->getUploadedImageByEventId($eventId);
-            $eventImageFilenames = [];
-
-            if (!isset($eventImages['error']) && !empty($eventImages['eventImages'])) {
-                foreach ($eventImages['eventImages'] as $img) {
-
-                    $eventImageFilenames[] = basename($img['image']);
-                }
-            }
-
-
-            // Include uploaded image in all images for matching
-            if (!in_array($imageName, $eventImageFilenames)) {
-                $eventImageFilenames[] = $imageName;
-            }
-
-            // Call Python script
-            $pythonScript = base_path('python/image_recognition.py');
-            $cmd = "python \"{$pythonScript}\" \"{$uploadedPath}\" 2>&1";
-            $output = shell_exec($cmd);
-
-            if (empty($output)) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Python script did not return any output.'
-                ], 500);
-            }
-
-            $matchedFilenames = json_decode($output, true);
-
-            if ($matchedFilenames === null) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Python output is not valid JSON: ' . $output
-                ], 500);
-            }
-
-            if (isset($matchedFilenames['error'])) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Face detection failed: ' . $matchedFilenames['error']
-                ], 500);
-            }
-
-            if (!is_array($matchedFilenames)) {
-                $matchedFilenames = [];
-            }
-
-            // Normalize function to compare filenames without extensions
-            $normalize = fn($filename) => strtolower(pathinfo($filename, PATHINFO_FILENAME));
-
-            // Filter matched images to only include files in this event
-            $filteredMatches = array_filter($matchedFilenames, function ($fname) use ($eventImageFilenames, $normalize) {
-                foreach ($eventImageFilenames as $eventFile) {
-                    if ($normalize($fname) === $normalize($eventFile)) {
-                        return true;
-                    }
-                }
-                return false;
-            });
-
-            $matchedImages = [];
-            foreach ($filteredMatches as $fname) {
-                $matchedImages[] = [
-                    'name' => basename($fname),
-                    'url'  => $baseUrl . '/storage/event_multiple_images/' . basename($fname)
-                ];
-            }
-
-            return response()->json([
-                'success'        => true,
-                'event_id'       => $eventId,
-                'uploaded'       => [
-                    'name' => $imageName,
-                    'url'  => $uploadedUrl
-                ],
-                'similar_images' => $matchedImages
-            ]);
-        } catch (\Exception $e) {
+        if (!$request->hasFile('image')) {
             return response()->json([
                 'success' => false,
-                'message' => 'Error: ' . $e->getMessage()
+                'message' => 'No image uploaded.'
+            ], 400);
+        }
+
+        // Create storage directory if it doesn't exist
+        $storageDir = public_path('storage/event_multiple_images');
+        if (!file_exists($storageDir)) {
+            mkdir($storageDir, 0755, true);
+        }
+
+        if (!is_writable($storageDir)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Storage directory is not writable.'
             ], 500);
         }
-    }
 
+        // Store uploaded image
+        $image = $request->file('image');
+        $imageName = time() . '_' . $image->getClientOriginalName();
+        $image->move($storageDir, $imageName);
+
+        $uploadedPath = $storageDir . '/' . $imageName;
+        $uploadedUrl  = $baseUrl . '/storage/event_multiple_images/' . $imageName;
+
+        // Debug: Log paths
+        \Log::info("Storage directory: " . $storageDir);
+        \Log::info("Uploaded image path: " . $uploadedPath);
+        \Log::info("Storage directory exists: " . (file_exists($storageDir) ? 'Yes' : 'No'));
+        \Log::info("Storage directory writable: " . (is_writable($storageDir) ? 'Yes' : 'No'));
+
+        // Get all images for this event
+        $eventImages = $this->getUploadedImageByEventId($eventId);
+        $eventImageFilenames = [];
+
+        if (!isset($eventImages['error']) && !empty($eventImages['eventImages'])) {
+            foreach ($eventImages['eventImages'] as $img) {
+                $eventImageFilenames[] = basename($img['image']);
+            }
+        }
+
+        if (!in_array($imageName, $eventImageFilenames)) {
+            $eventImageFilenames[] = $imageName;
+        }
+
+        // Find Python executable
+        $pythonExecutable = $this->findPythonExecutable();
+        if (!$pythonExecutable) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Python executable not found. Available: ' . shell_exec('which python3 python 2>&1')
+            ], 500);
+        }
+
+        // Call Python script
+        $pythonScript = base_path('python/image_recognition.py');
+        $cmd = "\"{$pythonExecutable}\" \"{$pythonScript}\" \"{$uploadedPath}\" 2>&1";
+
+        \Log::info("Executing command: " . $cmd);
+
+        $output = shell_exec($cmd);
+
+        \Log::info("Python output: " . $output);
+
+        if (empty($output)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Python script did not return any output. Command: ' . $cmd
+            ], 500);
+        }
+
+        $matchedFilenames = json_decode($output, true);
+
+        if ($matchedFilenames === null) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Python output is not valid JSON: ' . $output
+            ], 500);
+        }
+
+        if (isset($matchedFilenames['error'])) {
+            return response()->json([
+                'success'    => false,
+                'message'    => 'Face detection failed: ' . $matchedFilenames['error'],
+                'debug_info' => $matchedFilenames['debug'] ?? null,
+                'build_info' => $matchedFilenames['build_info'] ?? null
+            ], 500);
+        }
+
+        // Handle new format (object with matched_files)
+        if (isset($matchedFilenames['matched_files'])) {
+            $matchedFilenames = $matchedFilenames['matched_files'];
+        }
+
+        if (!is_array($matchedFilenames)) {
+            $matchedFilenames = [];
+                }
+        $normalize = function ($fname) {
+            // $fname might be an array with 'filename' key
+            if (is_array($fname) && isset($fname['filename'])) {
+                $fname = $fname['filename'];
+            }
+            return strtolower(pathinfo($fname, PATHINFO_FILENAME));
+        };
+
+        // Filter matched images to only include files in this event
+                $filteredMatches = array_filter($matchedFilenames, function ($fname) use ($eventImageFilenames, $normalize) {
+            foreach ($eventImageFilenames as $eventFile) {
+                if ($normalize($fname) === $normalize($eventFile)) {
+                    return true;
+                }
+            }
+            return false;
+        });
+
+            $matchedImages = [];
+        foreach ($filteredMatches as $match) {
+            // Check if $match is array with 'filename'
+            $filename = is_array($match) && isset($match['filename']) ? $match['filename'] : $match;
+        
+            $matchedImages[] = [
+                'name' => basename($filename),
+                'url'  => $baseUrl . '/storage/event_multiple_images/' . basename($filename)
+            ];
+        }
+
+        return response()->json([
+            'success'        => true,
+            'event_id'       => $eventId,
+            'uploaded'       => [
+                'name' => $imageName,
+                'url'  => $uploadedUrl
+            ],
+            'similar_images' => $matchedImages
+        ]);
+
+    } catch (\Exception $e) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Error: ' . $e->getMessage()
+        ], 500);
+    }
+}
+
+   
+    
+
+
+    /**
+     * Find available Python executable on the system
+     */
+    private function findPythonExecutable()
+    {
+        $possible_executables = ['python3', 'python'];
+        
+        foreach ($possible_executables as $executable) {
+            $test_cmd = "which $executable 2>/dev/null";
+            $result = shell_exec($test_cmd);
+            
+            if ($result && trim($result) !== '') {
+                return trim($result); // Return full path
+            }
+        }
+        
+        return null;
+    }
     
 
 

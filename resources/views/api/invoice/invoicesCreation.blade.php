@@ -19,7 +19,7 @@
             <div class="col-md-12">
                 <ul class="breadcrumb mb-3">
                     <li class="breadcrumb-item"><a href="{{ route('api.dashboard') }}">Home</a></li>
-
+                    
                     <li class="breadcrumb-item" aria-current="page">Invoices Creation</li>
                 </ul>
             </div>
@@ -79,8 +79,7 @@
                         <thead class="thead-red">
                             <tr id="headerRow">
                                 <th scope="col">Action</th>
-
-                                <th>
+                                 <th>
                                     <div class="filter-container">
                                         <div class="filter-header">
                                             <span>Event Id</span>
@@ -108,9 +107,6 @@
                                         </div>
                                     </div>
                                 </th>
-
-
-
                                 <th>
                                     <div class="filter-container">
                                         <div class="filter-header">
@@ -119,7 +115,6 @@
                                                 class="fas fa-filter filter-icon"
                                                 data-column="eventName-id"></i>
                                         </div>
-                                        
 
                                         <div class="filter-dropdown" id="filter-eventName-id">
                                             <div class="filter-header">Filter Event Name</div>
@@ -394,7 +389,7 @@
                                     </a>
 
                                 </td>
-                                <td>{{$row['event_id'] ?? '—'}}</td>
+                                  <td>{{$row['event_id'] ?? '—'}}</td>
                                 <td>{{$row['event_name']['name'] ?? '—'}}</td>
                                 <td>{{$row['event_for'] ?? '—'}}</td>
                                 <td>{{$row['customer']['customer_id'] ?? '—'}}</td>
@@ -427,8 +422,8 @@
             this.columnData = {};
             this.sortableInstance = null;
             this.filterTypes = {
-                "eventName-id": "checkbox",
                 "event-id": "search",
+                "eventName-id": "checkbox",
                 "eventFor-id": "search",
                 "cust-id": "search",
                 "custname-id": "search",

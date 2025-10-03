@@ -15,7 +15,6 @@ class EnquiryLog extends Model
     protected $fillable = [
         'enqId',
         'company_id',
-        'task_assigned',
         'enquiry_id',
         'enquiry_type',
         'event_id',

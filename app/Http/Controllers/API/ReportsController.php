@@ -25,7 +25,10 @@ class ReportsController extends BaseApiController
         $bookingReceipt = [];
         $this->initToken($request);
         $company_id = session('company_id');
+        // $response = Http::withToken($this->jwtToken)->withHeaders($this->headers)->retry(3, 200)->get($this->apiBaseUrl . '/bookingReceiptData');
+        // $bookingReceipt = $response->json();
         $bookingReceipt = MasterHelper::bookingReceiptReport($company_id);
+        // $bookingReceipt = $this->bookingReceiptReport();
         return view('api.bookingReceipt', compact('bookingReceipt'));
     }
 
@@ -103,8 +106,8 @@ class ReportsController extends BaseApiController
 
                     $ceremony['service_booking_for_names'] = implode(', ', $serviceNames);
                     $qtyData = EventServiceQty::where('tblevent_id', $ceremony['tblevent_id'])
-                    ->where('ceremony_id', $ceremony['ceremony_name'])
                         ->whereIn('service_id', $serviceIds)
+                        ->where('ceremony_id', $ceremony['ceremony_name'])
                         ->get(['service_id', 'qty']);
 
                     $ceremony['service_qty'] = $qtyData->pluck('qty', 'service_id')->toArray();

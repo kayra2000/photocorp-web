@@ -12,7 +12,6 @@ class Enquiry extends Model
     protected $table = 'master_enquiries';
     protected $fillable = [
         'company_id',
-        'task_assigned',
         'enquiry_id',
         'ceremony_id',
         'enquiry_date',
@@ -44,15 +43,13 @@ class Enquiry extends Model
     {
         return $this->belongsTo(Lead::class, 'lead_id');
     }
-
-   
-
+    
+    
     public function employee()
     {
         return $this->belongsTo(EmployeeDetails::class, 'task_assigned');
     }
 
-    
 
     public function getCustomerData()
     {

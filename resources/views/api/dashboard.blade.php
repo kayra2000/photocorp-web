@@ -8,9 +8,11 @@
 <!-- header End -->
 <style>
   .chart-container {
-    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
     width: 100%;
-    height: 200px;
+    height: 300px;
   }
 </style>
 
@@ -20,8 +22,8 @@
   }
 
   #crewTypePieChart {
-    max-width: 200px;
-    max-height: 200px;
+    max-width: 350px;
+    max-height: 350px;
   }
 
   .pc-submenu {
@@ -269,6 +271,7 @@
     margin-top: 5px;
   }
 </style>
+
 <div class="page-header">
   <div class="page-block">
     <div class="row align-items-center">
@@ -280,340 +283,752 @@
         </ul>
       </div>
       @include('api.layout.alerts')
-      @if(session('error'))
-      <script>
-        document.addEventListener('DOMContentLoaded', function() {
-          showAlert('danger', `{!! session('error') !!}`);
-        });
-      </script>
-      @endif
     </div>
   </div>
 </div>
 <div class="row g-3">
-  @if(session('company_id') !='10')
-    <div class="col-12 col-md-6 col-xl-4 col-xxl-4">
-      <div class="card card-equal-height">
-        <div class="card-header header-crew-type">
-          <div class="d-flex align-items-center p-2">
-            <div class="flex-shrink-0">
-              <h6 class="mb-0">Crew Type</h6>
-            </div>
-          </div>
-        </div>
-        <div class="card-body">
-          <div class="bg-body p-3 rounded">
-            <div class="row align-items-center">
-              <div class="col-6">
-                <div class="chart-container">
-                  <canvas id="crewTypePieChart"></canvas>
-                </div>
-              </div>
-              <div class="col-6">
-                <ul class="chart-labels">
-                  <li><span class="color-box" style="background-color: #FF6384;"></span> Photographer</li>
-                  <li><span class="color-box" style="background-color: #36A2EB;"></span> Assistant</li>
-                  <li><span class="color-box" style="background-color: #FFCE56;"></span> Editor</li>
-                </ul>
-              </div>
-            </div>
+
+  <div class="col-12 col-md-6 col-xl-4 col-xxl-4">
+    <div class="card card-equal-height">
+      <div class="card-header header-crew-type">
+        <div class="d-flex align-items-center p-2">
+          <div class="flex-shrink-0">
+            <h6 class="mb-0">Crew Type</h6>
           </div>
         </div>
       </div>
-    </div>
-
-    <div class="col-12 col-md-6 col-xl-4 col-xxl-4">
-      <div class="card card-equal-height">
-        <div class="card-header header-crew-type">
-          <div class="d-flex align-items-center p-2">
-            <div class="flex-shrink-0">
-              <h6 class="mb-0">Editor Type</h6>
+      <div class="card-body">
+        <div class="bg-body rounded">
+          <div class="row align-items-center">
+            <div class="chart-container" style="width: 100%; max-width: 600px; margin: auto;">
+              <canvas id="crewTypePieChart" width="400" height="400"></canvas>
             </div>
+            <!--{{-- <div class="col-6">-->
+            <!--  <ul class="chart-labels">-->
+            <!--    <li><span class="color-box" style="background-color: #FF6384;"></span> Photographer</li>-->
+            <!--    <li><span class="color-box" style="background-color: #36A2EB;"></span> Assistant</li>-->
+            <!--    <li><span class="color-box" style="background-color: #FFCE56;"></span> Editor</li>-->
+            <!--  </ul>-->
+            <!--</div> --}}-->
           </div>
-        </div>
-        <div class="card-body">
-          <div class="bg-body p-3 rounded">
-            <div class="row align-items-center">
-              <div class="col-6">
-                <div class="chart-container">
-                  <canvas id="editorPieChart"></canvas>
-                </div>
-              </div>
-              <div class="col-6">
-                <ul class="chart-labels">
-                  <li><span class="color-box" style="background-color: #4BC0C0;"></span> Photo Editor</li>
-                  <li><span class="color-box" style="background-color: #9966ff;"></span> Video Editor</li>
-                  <li><span class="color-box" style="background-color: #36a2eb;"></span> Graphic Designer</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="col-12 col-md-6 col-xl-4 col-xxl-4">
-      <div class="card card-equal-height">
-        <div class="card-header header-crew-type ">
-          <div class="d-flex align-items-center justify-content-between p-1">
-            <div class="flex-shrink-0">
-              <h6 class="mb-0">Order Booking</h6>
-            </div>
-            <div class="flex-shrink-0">
-              <select id="fields" name="fields" class="form-select form-select-sm">
-                <option value="">Select</option>
-                <option value="event">Event</option>
-                <option value="ceremony">Ceremony</option>
-                <option value="state">State</option>
-                <option value="city">City</option>
-                <option value="month">Month</option>
-                <option value="year">Year</option>
-                <option value="status">Status</option>
-              </select>
-            </div>
-          </div>
-        </div>
-        <div class="card-body">
-          <div class="bg-body p-3 rounded">
-            <div class="chart-container">
-              <canvas id="orderBookingBarChart"></canvas>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="col-12 col-md-6 col-xl-4 col-xxl-4">
-      <div class="card card-equal-height">
-        <div class="card-header header-crew-type ">
-          <div class="d-flex align-items-center p-2">
-            <div class="flex-grow-1">
-              <h6 class="mb-0">Collection Day Wise / Month Wise</h6>
-            </div>
-          </div>
-        </div>
-        <div class="card-body">
-          <div class="bg-body p-3 rounded">
-            <div class="chart-container">
-              <canvas id="myLineChart"></canvas>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="col-12 col-md-6 col-xl-4 col-xxl-4">
-      <div class="card card-equal-height">
-        <div class="card-header header-crew-type ">
-          <div class="d-flex align-items-center p-2">
-            <div class="flex-grow-1">
-              <h6 class="mb-0">Total Collection</h6>
-            </div>
-          </div>
-        </div>
-        <div class="card-body">
-          <div class="bg-body p-3 rounded">
-            <div class="chart-container">
-              <canvas id="totalCollectionBarChart"></canvas>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="col-12 col-md-6 col-xl-4 col-xxl-4">
-      <div class="card card-equal-height">
-        <div class="card-header header-crew-type ">
-          <div class="d-flex align-items-center p-2">
-            <div class="flex-grow-1">
-              <h6 class="mb-0">Crew Rating</h6>
-            </div>
-          </div>
-        </div>
-        <div class="card-body">
-          <div class="bg-body p-3 rounded">
-            <div class="chart-container">
-              <canvas id="crewRatingBarChart"></canvas>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="col-12 col-md-6 col-xl-4 col-xxl-4">
-      <div class="card card-equal-height ">
-        <div class="card-header header-crew-type ">
-          <div class="d-flex align-items-center justify-content-between">
-
-            <h6 class="mb-0">Ceremony Wise Booking</h6>
-            <div class="flex-shrink-0">
-              <select id="ceremonyBookingSelect" name="monthSelect" class="form-select form-select-sm">
-                <option value="">Select Month</option>
-              </select>
-            </div>
-          </div>
-        </div>
-        <div class="card-body">
-          <div class="bg-body p-3 rounded">
-            <div class="chart-container">
-              <canvas id="ceremonyBookingChart"></canvas>
-            </div>
-          </div>
-        </div>
-        <!-- <div class="stats-grid" id="ceremonyBookingStats"></div> -->
-      </div>
-    </div>
-    <div class="col-12 col-md-6 col-xl-4 col-xxl-4">
-      <div class="card card-equal-height ">
-        <div class="card-header header-crew-type ">
-          <div class="d-flex align-items-center justify-content-between">
-            <div class="flex-grow-1 mb-2 mb-md-0">
-              <h6 class="mb-0">Potential Business Coming </br>(Next 12 Months)</h6>
-            </div>
-            <div class="flex-shrink-0">
-              <select id="potentialBusinessSelect" name="monthSelect" class="form-select form-select-sm">
-                <option value="">Select Month</option>
-              </select>
-            </div>
-          </div>
-        </div>
-        <div class="card-body">
-          <div class="bg-body p-3 rounded">
-            <div class="chart-container">
-              <canvas id="potentialBusinessChart"></canvas>
-            </div>
-          </div>
-        </div>
-        <!-- <div class="stats-grid" id="potentialBusinessStats"></div> -->
-      </div>
-    </div>
-
-  <div class="col-lg-12 mt-3">
-    <div class="card">
-      <div class="card-header-monthly">
-        <h5 class="mb-0">Monthly Revenue <span id="year-display">2025</span><span>(In INR)</span></h5>
-      </div>
-      <div class="card-body-monthly">
-        <div class="stats-container">
-          <div class="stat-item">
-            <div class="stat-value" id="total-revenue">0</div>
-            <div class="stat-label">Total Revenue</div>
-          </div>
-          <div class="stat-item">
-            <div class="stat-value" id="avg-revenue">0</div>
-            <div class="stat-label">Average Monthly</div>
-          </div>
-          <div class="stat-item">
-            <div class="stat-value" id="best-month">-</div>
-            <div class="stat-label">Best Month</div>
-          </div>
-          <div class="stat-item">
-            <div class="stat-value" id="growth-rate">0%</div>
-            <div class="stat-label">Growth Rate</div>
-          </div>
-        </div>
-
-        <div class="controls">
-          <button class="btn btn-custom active" data-year="2025">2025</button>
-          <button class="btn btn-custom" data-year="2024">2024</button>
-          <button class="btn btn-custom" data-chart="line">Line Chart</button>
-          <button class="btn btn-custom" data-chart="bar">Bar Chart</button>
-        </div>
-
-        <div class="chart-container-monthy">
-          <canvas id="monthly-revenue"></canvas>
         </div>
       </div>
     </div>
   </div>
-  @else
-  <h5>Welcome to PhotoCorp</h5>
-  @endif
+  <div class="col-12 col-md-6 col-xl-4 col-xxl-4">
+    <div class="card card-equal-height">
+      <div class="card-header header-crew-type ">
+        <div class="d-flex align-items-center p-2">
+          <div class="flex-grow-1">
+            <h6 class="mb-0">Event Wise Booking</h6>
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="bg-body p-3 rounded">
+          <div class="chart-container">
+            <canvas id="eventBarChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="col-12 col-md-6 col-xl-4 col-xxl-4">
+    <div class="card card-equal-height">
+      <!-- Card Header -->
+      <div class="card-header header-crew-type">
+        <div class="d-flex align-items-center p-2">
+          <div class="flex-shrink-0">
+            <h6 class="mb-0">Birthday Celebration 🎉</h6>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-body" style="height: 150px; overflow: hidden; position: relative; background: #f8f9fa;">
+        @php
+        $today = \Carbon\Carbon::today();
+        $todaysBirthdays = [];
+        @endphp
+
+        @foreach ($customerDobList as $customerDob)
+        @php
+        $dob = !empty($customerDob['date_of_birth']) ? \Carbon\Carbon::parse($customerDob['date_of_birth']) : null;
+        @endphp
+        @if ($dob && $dob->format('m-d') === $today->format('m-d'))
+        @php
+        $todaysBirthdays[] = $customerDob['customer_id'] . ' - ' . $customerDob['customer_name'] . ' - ' . $dob->age . 'th Birthday';
+        @endphp
+        @endif
+        @endforeach
+
+
+        @if(count($todaysBirthdays) > 0)
+        <div id="birthdayScroll" style="position: absolute; width: 100%;">
+          @foreach($todaysBirthdays as $bd)
+          <p class="birthday-item" style="margin: 10px 0; font-weight: bold; font-size: 14px; color: #1a6c6cff; padding: 5px; border-radius: 5px;">{{ $bd }}</p>
+          @endforeach
+        </div>
+        @else
+        <p class="text-muted" style="text-align: center; margin-top: 60px; font-style: italic;">No Birthdays Today</p>
+        @endif
+      </div>
+    </div>
+  </div>
+
+
+
+
+
+  <div class="col-12 col-md-6 col-xl-4 col-xxl-4">
+    <div class="card card-equal-height">
+      <div class="card-header header-crew-type ">
+        <div class="d-flex align-items-center p-2">
+          <div class="flex-grow-1">
+            <h6 class="mb-0">Ceremony Wise Booking</h6>
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="bg-body p-3 rounded">
+          <div class="chart-container">
+            <canvas id="ceremonyBarChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-md-6 col-xl-4 col-xxl-4">
+    <div class="card card-equal-height">
+      <div class="card-header header-crew-type ">
+        <div class="d-flex align-items-center p-2">
+          <div class="flex-grow-1">
+            <h6 class="mb-0">Customer State Wise</h6>
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="bg-body p-3 rounded">
+          <div class="chart-container">
+            <canvas id="stateBarChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-md-6 col-xl-4 col-xxl-4">
+    <div class="card card-equal-height">
+
+      <div class="card-header header-crew-type">
+        <div class="d-flex align-items-center p-2">
+          <div class="flex-shrink-0">
+            <h6 class="mb-0">Anniversary Celebration 💕</h6>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-body" style="height: 150px; overflow: hidden; position: relative; background: #f8f9fa;">
+        @php
+        $today = \Carbon\Carbon::today();
+        $todaysAnniversaries = [];
+        @endphp
+
+        @foreach ($customerDobList as $customerDob)
+        @php
+        $anniversary = !empty($customerDob['anniversary_date']) ? \Carbon\Carbon::parse($customerDob['anniversary_date']) : null;
+        @endphp
+        @if ($anniversary && $anniversary->format('m-d') === $today->format('m-d'))
+        @php
+
+        
+        $todaysAnniversaries[] = $customerDob['customer_id'] . ' - ' . $customerDob['customer_name'] . ' - ' . $anniversary->diffInYears()  . 'th Anniversary';
+        @endphp
+        @endif
+        @endforeach
+
+        @if(count($todaysAnniversaries) > 0)
+        <div id="anniversaryScroll" style="position: absolute; width: 100%;">
+          @foreach($todaysAnniversaries as $ann)
+          <p class="anniversary-item" style="margin: 10px 0; font-weight: bold; font-size: 14px; color: #c21d46ff; padding: 5px; border-radius: 5px;">
+            {{ $ann }}
+          </p>
+          @endforeach
+        </div>
+        @else
+        <p class="text-muted" style="text-align: center; margin-top: 60px; font-style: italic;">
+          No Anniversaries Today
+        </p>
+        @endif
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-md-6 col-xl-4 col-xxl-4">
+    <div class="card card-equal-height">
+      <div class="card-header header-crew-type ">
+        <div class="d-flex align-items-center p-2">
+          <div class="flex-grow-1">
+            <h6 class="mb-0">Customer City Wise</h6>
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="bg-body p-3 rounded">
+          <div class="chart-container">
+            <canvas id="cityBarChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-md-6 col-xl-4 col-xxl-4">
+    <div class="card card-equal-height">
+      <div class="card-header header-crew-type ">
+        <div class="d-flex align-items-center p-2">
+          <div class="flex-grow-1">
+            <h6 class="mb-0">Month Wise Booking</h6>
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="bg-body p-3 rounded">
+          <div class="chart-container">
+            <canvas id="monthBarChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-md-6 col-xl-4 col-xxl-4">
+    <div class="card card-equal-height">
+      <!-- Card Header -->
+      <div class="card-header header-crew-type">
+        <div class="d-flex align-items-center p-2">
+          <div class="flex-shrink-0">
+            <h6 class="mb-0">Event Details</h6>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-body" style="height: 200px; overflow: hidden; position: relative; background: #f8f9fa;">
+        @php
+        $today = \Carbon\Carbon::today();
+        $todayEvents = [];
+        @endphp
+
+        @foreach ($customerEventList as $customerEvent)
+        @php
+        $ceremonies = collect($customerEvent->getCeremonyData ?? [])
+        ->filter(function ($c) use ($today) {
+        return !empty($c['ceremony_start_date']) &&
+        \Carbon\Carbon::parse($c['ceremony_start_date'])->isSameDay($today);
+        })
+        ->values();
+        @endphp
+
+        @if($ceremonies->count() > 0)
+        @php
+        $eventData = [
+        'event_id' => $customerEvent['event_id'] ?? '',
+        'event_name' => $customerEvent['eventName']['name'] ?? '',
+        'customer_name' => $customerEvent['customer']['customer_name'] ?? '',
+        'ceremonies' => []
+        ];
+        foreach ($ceremonies as $ceremonie) {
+        $eventData['ceremonies'][] = [
+        'ceremony' => $ceremonie['ceremony']['name'] ?? '',
+        'date' => \Carbon\Carbon::parse($ceremonie['ceremony_start_date'])->format('Y-m-d')
+        ];
+        }
+        $todayEvents[] = $eventData;
+        @endphp
+        @endif
+        @endforeach
+
+        @if(count($todayEvents) > 0)
+        <div id="eventScroll" style="position:absolute; width:100%;">
+          @foreach($todayEvents as $event)
+          <div class="event-item" style="margin: 10px 0; font-size: 14px; font-weight: 500; color: #054a8fff; padding:6px; border-radius:5px; background:#fff; box-shadow:0 1px 2px rgba(0,0,0,0.1);">
+            <strong>ID:</strong> {{ $event['event_id'] }} |
+            <strong>Event:</strong> {{ $event['event_name'] }} |
+            <strong>Customer:</strong> {{ $event['customer_name'] }}
+            <ul style="margin:8px 0 0 15px; padding:0;">
+              @foreach($event['ceremonies'] as $cer)
+              <li style="font-size:13px; color: #2e71abff;">
+                <strong>{{ $cer['ceremony'] }}</strong> - {{ $cer['date'] }}
+              </li>
+              @endforeach
+            </ul>
+          </div>
+          @endforeach
+        </div>
+        @else
+        <p class="text-muted" style="text-align:center; margin-top:70px; font-style:italic;">
+          No Events Today
+        </p>
+        @endif
+      </div>
+    </div>
+  </div>
 </div>
-<!-- [ Main Content ] end -->
+
+<div class="col-12 col-md-6 col-xl-4 col-xxl-4">
+  <div class="card card-equal-height">
+    <div class="card-header header-crew-type ">
+      <div class="d-flex align-items-center p-2">
+        <div class="flex-grow-1">
+          <h6 class="mb-0">Crew Rating</h6>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="bg-body p-3 rounded">
+        <div class="chart-container">
+          <canvas id="crewRatingBarChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 
 <!-- [ Main Content ] end -->
 
+<!-- [ Main Content ] end -->
 
+<div class="pct-c-btn">
+  <a href="#" data-bs-toggle="offcanvas" data-bs-target="#offcanvas_pc_layout">
+    <i class="ph-duotone ph-gear-six"></i>
+  </a>
+</div>
+<div class="offcanvas border-0 pct-offcanvas offcanvas-end" tabindex="-1" id="offcanvas_pc_layout">
+  <div class="offcanvas-header">
+    <h5 class="offcanvas-title">Settings</h5>
+    <button type="button" class="btn btn-icon btn-link-danger" data-bs-dismiss="offcanvas" aria-label="Close"><i
+        class="ti ti-x"></i></button>
+  </div>
+  <div class="pct-body customizer-body">
+    <div class="offcanvas-body py-0">
+      <ul class="list-group list-group-flush">
+        <li class="list-group-item">
+          <div class="pc-dark">
+            <h6 class="mb-1">Theme Mode</h6>
+            <p class="text-muted text-sm">Choose light or dark mode or Auto</p>
+            <div class="row theme-color theme-layout">
+              <div class="col-4">
+                <div class="d-grid">
+                  <button class="preset-btn btn active" data-value="true" onclick="layout_change('light');"
+                    data-bs-toggle="tooltip" title="Light">
+                    <svg class="pc-icon text-warning">
+                      <use xlink:href="#custom-sun-1"></use>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="d-grid">
+                  <button class="preset-btn btn" data-value="false" onclick="layout_change('dark');"
+                    data-bs-toggle="tooltip" title="Dark">
+                    <svg class="pc-icon">
+                      <use xlink:href="#custom-moon"></use>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="d-grid">
+                  <button class="preset-btn btn" data-value="default" onclick="layout_change_default();"
+                    data-bs-toggle="tooltip"
+                    title="Automatically sets the theme based on user's operating system's color scheme.">
+                    <span class="pc-lay-icon d-flex align-items-center justify-content-center">
+                      <i class="ph-duotone ph-cpu"></i>
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </li>
+        <li class="list-group-item">
+          <h6 class="mb-1">Theme Contrast</h6>
+          <p class="text-muted text-sm">Choose theme contrast</p>
+          <div class="row theme-contrast">
+            <div class="col-6">
+              <div class="d-grid">
+                <button class="preset-btn btn" data-value="true" onclick="layout_theme_contrast_change('true');"
+                  data-bs-toggle="tooltip" title="True">
+                  <svg class="pc-icon">
+                    <use xlink:href="#custom-mask"></use>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="d-grid">
+                <button class="preset-btn btn active" data-value="false"
+                  onclick="layout_theme_contrast_change('false');" data-bs-toggle="tooltip" title="False">
+                  <svg class="pc-icon">
+                    <use xlink:href="#custom-mask-1-outline"></use>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </li>
+        <li class="list-group-item">
+          <h6 class="mb-1">Custom Theme</h6>
+          <p class="text-muted text-sm">Choose your primary theme color</p>
+          <!-- Custom theme -->
+          <div id="theme-selector"></div>
+        </li>
+
+        <li class="list-group-item">
+          <h6 class="mb-1">Sidebar Caption</h6>
+          <p class="text-muted text-sm">Sidebar Caption Hide/Show</p>
+          <div class="row theme-color theme-nav-caption">
+            <div class="col-6">
+              <div class="d-grid">
+                <button class="preset-btn btn-img btn active" data-value="true"
+                  onclick="layout_caption_change('true');" data-bs-toggle="tooltip" title="Caption Show">
+                  <img src="{{ asset('assets/images/customizer/caption-on.svg')}}" alt="img" class="img-fluid">
+                </button>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="d-grid">
+                <button class="preset-btn btn-img btn" data-value="false" onclick="layout_caption_change('false');"
+                  data-bs-toggle="tooltip" title="Caption Hide">
+                  <img src="{{ asset('assets/images/customizer/caption-off.svg')}}" alt="img" class="img-fluid">
+                </button>
+              </div>
+            </div>
+          </div>
+        </li>
+        <li class="list-group-item">
+          <div class="pc-rtl">
+            <h6 class="mb-1">Theme Layout</h6>
+            <p class="text-muted text-sm">LTR/RTL</p>
+            <div class="row theme-color theme-direction">
+              <div class="col-6">
+                <div class="d-grid">
+                  <button class="preset-btn btn-img btn active" data-value="false"
+                    onclick="layout_rtl_change('false');" data-bs-toggle="tooltip" title="LTR">
+                    <img src="{{ asset('assets/images/customizer/ltr.svg')}}" alt="img" class="img-fluid">
+                  </button>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="d-grid">
+                  <button class="preset-btn btn-img btn" data-value="true" onclick="layout_rtl_change('true');"
+                    data-bs-toggle="tooltip" title="RTL">
+                    <img src="{{ asset('assets/images/customizer/rtl.svg')}}" alt="img" class="img-fluid">
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </li>
+        <li class="list-group-item pc-box-width">
+          <div class="pc-container-width">
+            <h6 class="mb-1">Layout Width</h6>
+            <p class="text-muted text-sm">Choose Full or Container Layout</p>
+            <div class="row theme-color theme-container">
+              <div class="col-6">
+                <div class="d-grid">
+                  <button class="preset-btn btn-img btn active" data-value="false"
+                    onclick="change_box_container('false')" data-bs-toggle="tooltip" title="Full Width">
+                    <img src="{{ asset('assets/images/customizer/full.svg')}}" alt="img" class="img-fluid">
+                  </button>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="d-grid">
+                  <button class="preset-btn btn-img btn" data-value="true" onclick="change_box_container('true')"
+                    data-bs-toggle="tooltip" title="Fixed Width">
+                    <img src="{{ asset('assets/images/customizer/fixed.svg')}}" alt="img" class="img-fluid">
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </li>
+        <li class="list-group-item">
+          <div class="d-grid">
+            <button class="btn btn-light-danger" id="layoutreset">Reset Layout</button>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <script>
+  const rawEventData = @json($dashboard_event_data);
+  const rawCeremonyData = @json($dashboard_ceremony_data);
+  const rawStateData = @json($dashboard_state_data);
+  const rawCityData = @json($dashboard_city_data);
+  const rawMonthData = @json($dashboard_month_data);
+
+  // Light random color generator
+  function getLightColor() {
+    const r = Math.floor(200 + Math.random() * 55);
+    const g = Math.floor(200 + Math.random() * 55);
+    const b = Math.floor(200 + Math.random() * 55);
+    return `rgb(${r}, ${g}, ${b})`;
+  }
+
+  // Reusable function to render a bar chart
+  function renderBarChart(canvasId, rawData, chartLabel, xLabel, yLabel) {
+    const labels = rawData.map(item => item.name);
+    const values = rawData.map(item => item.count);
+    const colors = rawData.map(() => getLightColor());
+
+    const ctx = document.getElementById(canvasId).getContext("2d");
+    new Chart(ctx, {
+      type: "bar",
+      data: {
+        labels: labels,
+        datasets: [{
+          label: chartLabel,
+          data: values,
+          backgroundColor: colors,
+          borderColor: "#2A9D8F",
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: {
+            display: true,
+            position: "top"
+          }
+        },
+        scales: {
+          x: {
+            title: {
+              display: true,
+              text: xLabel
+            }
+          },
+          y: {
+            beginAtZero: true,
+            title: {
+              display: true,
+              text: yLabel
+            }
+          }
+        }
+      }
+    });
+  }
+
+  // Render all charts
+  renderBarChart("eventBarChart", rawEventData, "Event-wise Bookings");
+  renderBarChart("ceremonyBarChart", rawCeremonyData, "Ceremony-wise Bookings");
+  renderBarChart("stateBarChart", rawStateData, "State-wise Customer");
+  renderBarChart("cityBarChart", rawCityData, "City-wise Customer");
+  renderBarChart("monthBarChart", rawMonthData, "Month-wise Bookings");
+
+  // For Year-wise and Status-wise, we use static arrays
+  const yearData = [{
+      name: '2022',
+      count: 100
+    },
+    {
+      name: '2023',
+      count: 80
+    },
+    {
+      name: '2024',
+      count: 70
+    }
+  ];
+  const statusData = [{
+      name: 'Pending',
+      count: 110
+    },
+    {
+      name: 'Completed',
+      count: 90
+    },
+    {
+      name: 'Cancelled',
+      count: 60
+    }
+  ];
+
+  renderBarChart("yearBarChart", yearData, "Year-wise Bookings", "Years", "Total Orders");
+  renderBarChart("statusBarChart", statusData, "Status-wise Bookings", "Status", "Total Orders");
+</script>
+
+<script>
+  // Laravel data passed into Blade
+  const rawData = @json($dashboard_crewskills_data);
+
+  // Generate random hex colors
+  function getLightColor() {
+    const r = Math.floor(200 + Math.random() * 55); // 200–255
+    const g = Math.floor(200 + Math.random() * 55);
+    const b = Math.floor(200 + Math.random() * 55);
+    return `rgb(${r}, ${g}, ${b})`;
+  }
+
+  // Prepare data
+  const dataArray = rawData.data ?? rawData;
+
+  const labels = dataArray.map(item => item.skill_name);
+  const values = dataArray.map(item => item.count);
+  const backgroundColors = dataArray.map(() => getLightColor());
+  // Build chart data
   const data = {
-    // labels: ['Photographer', 'Assistant', 'Editor'], // Crew names related to photography
+    labels: labels,
     datasets: [{
-      data: [300, 50, 100],
-      backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56'],
-      hoverBackgroundColor: ['#FF6384', '#36A2EB', '#FFCE56']
+      data: values,
+      backgroundColor: backgroundColors,
+      hoverBackgroundColor: backgroundColors
     }]
   };
 
+  // Render Chart
   const ctx = document.getElementById('crewTypePieChart').getContext('2d');
   new Chart(ctx, {
     type: 'pie',
     data: data,
     options: {
-      responsive: true
+      responsive: true,
+      plugins: {
+        legend: {
+          position: 'right'
+        },
+        // title: {
+        //   display: true,
+        //   text: 'Crew Skill'
+        // }
+      }
     }
   });
 </script>
+
+
 
 <!---------------------------- Editor Type --------------------------------->
 <script>
-  const editorData = {
-    datasets: [{
-      data: [300, 50, 100],
-      backgroundColor: ['#4BC0C0', '#9966ff', '#36a2eb'], // Updated colors
-      hoverBackgroundColor: ['#4BC0C0', '#9966ff', '#36a2eb'] // Updated hover colors
-    }]
-  };
+ const rawCeremonyData = @json($dashboard_ceremony_data);
 
-  const editorctx = document.getElementById('editorPieChart').getContext('2d');
-  new Chart(editorctx, {
-    type: 'pie',
-    data: editorData,
-    options: {
-      responsive: true
+function getLightColor() {
+  const r = Math.floor(200 + Math.random() * 55); // 200–255
+  const g = Math.floor(200 + Math.random() * 55);
+  const b = Math.floor(200 + Math.random() * 55);
+  return `rgb(${r}, ${g}, ${b})`;
+}
+
+const ceremonyLabels = rawCeremonyData.map(item => item.name);
+const ceremonyValues = rawCeremonyData.map(item => item.count);
+const ceremonyColors = rawCeremonyData.map(() => getLightColor());
+
+// Added missing object and property declarations
+const lineChartData = {
+  labels: ceremonyLabels,
+  datasets: [{
+    label: 'Total Collection (in thousands)',
+    data: ceremonyValues, // Changed from undefined 'photocorpData' to 'ceremonyValues'
+    backgroundColor: ['#FF6384', '#008000', '#4682B4', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40', '#8B0000'],
+    borderColor: '#FF4500',
+    borderWidth: 1
+  }]
+};
+
+const linechartctx = document.getElementById('editorPieChart').getContext('2d');
+const myLineChart = new Chart(linechartctx, {
+  type: 'line',
+  data: lineChartData,
+  options: {
+    responsive: true,
+    scales: {
+      x: {
+        display: true
+      },
+      y: {
+        beginAtZero: true
+      }
     }
-  });
+  }
+});
 </script>
 
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
   // Dummy datasets for each field
+  const rawEventData = @json($dashboard_event_data);
+  const rawCeremonyData = @json($dashboard_ceremony_data);
+  const rawstateData = @json($dashboard_state_data);
+  const rawcityData = @json($dashboard_city_data);
+  const rawmonthData = @json($dashboard_month_data);
+
+
+  // Function to generate light random colors
+  function getLightColor() {
+    const r = Math.floor(200 + Math.random() * 55); // 200–255
+    const g = Math.floor(200 + Math.random() * 55);
+    const b = Math.floor(200 + Math.random() * 55);
+    return `rgb(${r}, ${g}, ${b})`;
+  }
+
+  const eventLabels = rawEventData.map(item => item.name);
+  const eventValues = rawEventData.map(item => item.count);
+  const eventColors = rawEventData.map(() => getLightColor());
+
+  const ceremonyLabels = rawCeremonyData.map(item => item.name);
+  const ceremonyValues = rawCeremonyData.map(item => item.count);
+  const ceremonyColors = rawCeremonyData.map(() => getLightColor());
+
+  const stateLabels = rawstateData.map(item => item.name);
+  const stateValues = rawstateData.map(item => item.count);
+  const stateColors = rawstateData.map(() => getLightColor());
+
+  const cityLabels = rawcityData.map(item => item.name);
+  const cityValues = rawcityData.map(item => item.count);
+  const cityColors = rawcityData.map(() => getLightColor());
+
+  const monthLabels = rawmonthData.map(item => item.name);
+  const monthValues = rawmonthData.map(item => item.count);
+  const monthColors = rawmonthData.map(() => getLightColor());
   const dataSets = {
     event: {
-      labels: ['Marriage', 'Birthday Party', 'Farewell', 'Other'],
-      data: [25, 25, 35, 45],
-      backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0']
-
+      labels: eventLabels,
+      data: eventValues,
+      backgroundColor: eventColors
     },
     ceremony: {
-      labels: ['Ring Ceremony', 'Anniversary', 'Wedding', ' Birthday'],
-      data: [10, 30, 40, 60],
-      backgroundColor: ['#9966FF', '#FF6384', '#36A2EB', '#FFCE56']
+      labels: ceremonyLabels,
+      data: ceremonyValues,
+      backgroundColor: ceremonyColors
     },
     state: {
-      labels: ['UP', 'Delhi', 'HR'],
-      data: [40, 50, 70],
-      backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56']
+      labels: stateLabels,
+      data: stateValues,
+      backgroundColor: stateColors
     },
     city: {
-      labels: ['Noida', 'Delhi', 'Gurugram'],
-      data: [50, 60, 80],
-      backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56']
+      labels: cityLabels,
+      data: cityValues,
+      backgroundColor: cityColors
     },
     month: {
-      labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-      data: [20, 40, 45, 48, 90, 30, 50, 80, 60, 10, 79, 90],
-      backgroundColor: ['#FF6384', '#008000', '#FFCE56', '#4682B4', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40', '#8B0000', '#4682B4', '#008000']
+      labels: monthLabels,
+      data: monthValues,
+      backgroundColor: monthColors
     },
     year: {
       labels: ['2022', '2023', '2024'],
-      data: [70, 80, 100],
+      data: [100, 80, 70],
       backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56']
     },
     status: {
-      labels: ['Pending', 'Completed', 'Booked'],
-      data: [60, 90, 110],
+      labels: ['Pending', 'Completed', 'Cancelled'],
+      data: [110, 90, 60],
       backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56']
     }
   };
@@ -650,6 +1065,106 @@
       orderBookingChart.update();
     }
   });
+</script>
+
+<script>
+  const rawEventData = @json($dashboard_event_data);
+  const rawCeremonyData = @json($dashboard_ceremony_data);
+  const rawStateData = @json($dashboard_state_data);
+  const rawCityData = @json($dashboard_city_data);
+  const rawMonthData = @json($dashboard_month_data);
+
+  // Light random color generator
+  function getLightColor() {
+    const r = Math.floor(200 + Math.random() * 55);
+    const g = Math.floor(200 + Math.random() * 55);
+    const b = Math.floor(200 + Math.random() * 55);
+    return `rgb(${r}, ${g}, ${b})`;
+  }
+
+  // Reusable function to render a bar chart
+  function renderBarChart(canvasId, rawData, chartLabel, xLabel, yLabel) {
+    const labels = rawData.map(item => item.name);
+    const values = rawData.map(item => item.count);
+    const colors = rawData.map(() => getLightColor());
+
+    const ctx = document.getElementById(canvasId).getContext("2d");
+    new Chart(ctx, {
+      type: "bar",
+      data: {
+        labels: labels,
+        datasets: [{
+          label: chartLabel,
+          data: values,
+          backgroundColor: colors,
+          borderColor: "#2A9D8F",
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: {
+            display: true,
+            position: "top"
+          }
+        },
+        scales: {
+          x: {
+            title: {
+              display: true,
+              text: xLabel
+            }
+          },
+          y: {
+            beginAtZero: true,
+            title: {
+              display: true,
+              text: yLabel
+            }
+          }
+        }
+      }
+    });
+  }
+
+  // Render all charts
+  renderBarChart("eventBarChart", rawEventData, "Event-wise Bookings", "Events", "Total Orders");
+  renderBarChart("ceremonyBarChart", rawCeremonyData, "Ceremony-wise Bookings", "Ceremonies", "Total Orders");
+  renderBarChart("stateBarChart", rawStateData, "State-wise Bookings", "States", "Total Orders");
+  renderBarChart("cityBarChart", rawCityData, "City-wise Bookings", "Cities", "Total Orders");
+  renderBarChart("monthBarChart", rawMonthData, "Month-wise Bookings", "Months", "Total Orders");
+
+  // For Year-wise and Status-wise, we use static arrays
+  const yearData = [{
+      name: '2022',
+      count: 100
+    },
+    {
+      name: '2023',
+      count: 80
+    },
+    {
+      name: '2024',
+      count: 70
+    }
+  ];
+  const statusData = [{
+      name: 'Pending',
+      count: 110
+    },
+    {
+      name: 'Completed',
+      count: 90
+    },
+    {
+      name: 'Cancelled',
+      count: 60
+    }
+  ];
+
+  renderBarChart("yearBarChart", yearData, "Year-wise Bookings", "Years", "Total Orders");
+  renderBarChart("statusBarChart", statusData, "Status-wise Bookings", "Status", "Total Orders");
 </script>
 <!-------------------------- Line Chart ------------------------------>
 <script>
@@ -736,17 +1251,20 @@
 </script>
 <script>
   // Data for Crew Ratings (Photocorp)
-  const crewLabels = ['Ramesh', 'Kabir', 'Shohil', 'Deepak', 'Arun', 'Abhi'];
-  const crewRatings = [4.5, 3.8, 4.2, 4.0, 3.5, 4.7]; // Example ratings out of 5
-
+  const rawcrewData = @json($dashboard_crew_data);
+  // const crewLabels = ['Ramesh', 'Kabir', 'Shohil', 'Deepak', 'Arun', 'Abhi'];
+  // const crewRatings = [4.5, 3.8, 4.2, 4.0, 3.5, 4.7]; // Example ratings out of 5
+  const crewLabels = rawcrewData.map(item => item.name);
+  const crewValues = rawcrewData.map(item => item.count);
+  const crewColors = rawcrewData.map(() => getLightColor());
 
   // Bar chart configuration
   const crewRatingdata = {
     labels: crewLabels,
     datasets: [{
       label: 'Crew Ratings',
-      data: crewRatings,
-      backgroundColor: '#4BC0C0', // Teal color for bars
+      data: crewValues,
+      backgroundColor: crewColors, // Teal color for bars
       borderColor: '#2A9D8F', // Darker teal for bar borders
       borderWidth: 1
     }]

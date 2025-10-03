@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Crew;
 use App\Models\PostProduction;
+use App\Models\CrewAccount;
 use Illuminate\Support\Facades\Http;
 use App\Helpers\PrefixHelper;
 use App\Helpers\MasterHelper;
@@ -118,9 +119,9 @@ class CrewController extends BaseApiController
     public function crewAccountEventId($id)
     {
         $eventData = DB::table('tbl_service_booking_for')
-            ->leftJoin('tbl_events', 'tbl_service_booking_for.event_id', '=', 'tbl_events.id')
+            ->leftJoin('tbl_events', 'tbl_service_booking_for.tblevent_id', '=', 'tbl_events.id')
             ->leftJoin('master_customers', 'tbl_events.customer_id', '=', 'master_customers.id')
-            ->leftJoin('master_events', 'tbl_events.event_name', '=', 'master_events.id')
+             ->leftJoin('master_events', 'tbl_events.event_name', '=', 'master_events.id')
             ->where('tbl_service_booking_for.crew_id', $id)
             ->select(
                 'tbl_service_booking_for.crew_id as booking_crew_id',
@@ -134,17 +135,17 @@ class CrewController extends BaseApiController
             ->get();
 
         if ($eventData->isEmpty()) {
-            return [];
+            return []; 
         }
 
         $result = [];
         $seenEventNames = [];
 
         foreach ($eventData as $row) {
-            if (in_array($row->event_id, $seenEventNames)) {
+            if (in_array($row->id, $seenEventNames)) {
                 continue;
             }
-            $seenEventNames[] = $row->event_id;
+            $seenEventNames[] = $row->id;
 
             $result[] = [
                 'service_booking_for' => [
@@ -250,11 +251,13 @@ class CrewController extends BaseApiController
         $this->initToken($request);
         $breadcrumbTitle = 'Crew Account';
 
-        $response2 = Http::withToken($this->jwtToken)->withHeaders($this->headers)
-            ->get($this->apiBaseUrl . "/crews-account-edit/{$editId}");
-        $crewAccountData = $response2->json();
-
-        $crew_id = $crewAccountData['crew_list']['id'] ?? null;
+        // $response2 = Http::withToken($this->jwtToken)->withHeaders($this->headers)
+        //     ->get($this->apiBaseUrl . "/crews-account-edit/{$editId}");
+        // $crewAccountData = $response2->json();
+        
+         $crewAccountData = $this->crew_edit($editId);
+    
+    $crew_id = $crewAccountData['crew_list']['id'] ?? null;
         $response = Http::withToken($this->jwtToken)->withHeaders($this->headers)
             ->get($this->apiBaseUrl . "/crews/{$crew_id}");
         $crewAccount = $response->json();
@@ -275,6 +278,74 @@ class CrewController extends BaseApiController
 
         return $crew;
     }
+    
+    public function crew_edit($id = null)
+    {
+        $company_id = session('company_id');
+
+        $crewEditData = CrewAccount::where('id', $id)
+            ->where('company_id', $company_id)
+            ->first();
+
+        if (!$crewEditData) {
+            return null;
+        }
+
+        $crew_id = $crewEditData->crew_id;
+
+        $crew = Crew::where('id', $crew_id)
+            ->where('company_id', $company_id)
+            ->first();
+
+        $eventData = DB::table('tbl_service_booking_for')
+            ->leftJoin('tbl_events', 'tbl_service_booking_for.event_id', '=', 'tbl_events.id')
+            ->leftJoin('master_customers', 'tbl_events.customer_id', '=', 'master_customers.id')
+            ->leftJoin('master_events', 'tbl_events.event_name', '=', 'master_events.id')
+            ->where('tbl_service_booking_for.crew_id', $crew_id)
+            ->select(
+                'tbl_service_booking_for.crew_id as booking_crew_id',
+                'tbl_service_booking_for.event_id as booking_event_id',
+                'tbl_events.event_id as event_event_id',
+                'master_customers.customer_name',
+                'master_events.name',
+                'tbl_events.event_name as event_id',
+                'tbl_events.id'
+            )
+            ->get();
+
+
+
+        $result = [];
+        $seenEventNames = [];
+
+        foreach ($eventData as $row) {
+            if (in_array($row->event_id, $seenEventNames)) {
+                continue; // skip duplicate event_name
+            }
+            $seenEventNames[] = $row->event_id;
+
+            $result[] = [
+                'service_booking_for' => [
+                    'crew_id' => $row->booking_crew_id,
+                    'event_id' => $row->booking_event_id,
+                    'id' => $row->id,
+                ],
+                'event' => [
+                    'event_id' => $row->event_event_id,
+                    'event_name' => $row->event_id,
+                    'customer_name' => $row->customer_name,
+                    'name' => $row->name,
+                ]
+            ];
+        }
+
+        return [
+            'crew_list'   => $crew,
+            'edit_data'   => $crewEditData,
+            'event_list'  => $result
+        ];
+    }
+
 
     public function showEditorbyId($id)
     {
@@ -292,15 +363,15 @@ class CrewController extends BaseApiController
     }
 
 
-    public function ceremony_details_show($id)
+  public function ceremony_details_show($id)
     {
         $company_id = session('company_id');
 
         $ceremony_details = DB::table('tbl_service_booking_for')
             ->leftJoin('master_crews', 'tbl_service_booking_for.crew_id', '=', 'master_crews.id')
-            ->leftJoin('tbl_event_ceremony_details', function ($join) {
+             ->leftJoin('tbl_event_ceremony_details', function($join) {
                 $join->on('tbl_service_booking_for.ceremony_no', '=', 'tbl_event_ceremony_details.ceremony_name')
-                    ->on('tbl_service_booking_for.tblevent_id', '=', 'tbl_event_ceremony_details.tblevent_id');
+                     ->on('tbl_service_booking_for.tblevent_id', '=', 'tbl_event_ceremony_details.tblevent_id');
             })
             ->leftJoin('master_ceremonies', 'tbl_event_ceremony_details.ceremony_name', '=', 'master_ceremonies.id')
             ->leftJoin('tbl_events', 'tbl_service_booking_for.tblevent_id', '=', 'tbl_events.id')
@@ -362,6 +433,11 @@ class CrewController extends BaseApiController
                 return (array) $item;
             })
             ->toArray();
+
+        if (empty($ceremony_details)) {
+            return [];
+        }
+
         return view('api.crew.reportCeremony', compact('ceremony_details'));
     }
 }

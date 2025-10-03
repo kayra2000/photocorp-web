@@ -365,7 +365,6 @@
     </div>
 </div>
 
-
 <script>
     $(document).on('click', '.view-option', function(e) {
         e.preventDefault();

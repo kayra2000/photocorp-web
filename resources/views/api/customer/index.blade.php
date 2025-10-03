@@ -92,9 +92,9 @@
 
                     <div class="col-md-4">
                       <div class="mb-3 row align-items-center">
-                        <label for="emailInput" class="col-sm-6 col-form-label fontweight" id="emailLabel">Customer Email*</label>
+                        <label for="emailInput" class="col-sm-6 col-form-label fontweight" id="emailLabel">Customer Email</label>
                         <div class="col-sm-6">
-                          <input type="email" name="customer_email" class="form-control input-design" id="emailInput" placeholder="Customer Email" value="{{ $customer['customer_email'] ?? '' }}" required>
+                          <input type="email" name="customer_email" class="form-control input-design" id="emailInput" placeholder="Customer Email" value="{{ $customer['customer_email'] ?? '' }}">
                         </div>
                       </div>
                     </div>
@@ -110,10 +110,10 @@
                     <div class="col-md-4">
                       <div class="mb-3 row align-items-center">
                         <label for="name1"
-                          class="col-sm-6 col-form-label fontweight">Address*</label>
+                          class="col-sm-6 col-form-label fontweight">Address</label>
                         <div class="col-sm-6">
 
-                          <textarea class="form-control input-design" name="address" id="address" placeholder="Address" rows="1" required>{{ $customer['address'] ?? '' }}</textarea>
+                          <textarea class="form-control input-design" name="address" id="address" placeholder="Address" rows="1" >{{ $customer['address'] ?? '' }}</textarea>
                         </div>
                       </div>
                     </div>

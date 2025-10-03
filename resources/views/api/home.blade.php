@@ -21,6 +21,7 @@
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
+            overflow-x: hidden;
         }
 
         .main-container {
@@ -40,19 +41,28 @@
             width: 100%;
         }
 
+       
+
         /* Welcome card */
         .welcome-card {
-            background: linear-gradient(135deg, rgba(222, 246, 249, 0.95) 0%, rgba(245, 245, 255, 0.95) 100%);
+            background: transparent;
+            /* removes gradient */
             backdrop-filter: blur(12px);
             border-radius: 24px;
             padding: 3rem 2rem;
             text-align: center;
-            box-shadow: 0 25px 50px rgba(102, 126, 234, 0.2), 0 0 0 1px rgba(255, 255, 255, 0.3) inset;
-            min-width: 420px;
-            max-width: 500px;
+            box-shadow: 2px 2px 20px 10px black;
+
+            max-width: 520px;
             width: 90%;
-            box-sizing: border-box;
+            margin: 0 auto;
             animation: zoomInCard 1.5s ease-out forwards;
+            box-sizing: border-box;
+            overflow: hidden;
+            background-image: none;
+            /* ensures no image */
+            opacity: 0;
+            transition: opacity 0.5s ease;
         }
 
         @keyframes zoomInCard {
@@ -95,33 +105,38 @@
         }
 
         /* Texts */
+
         .welcome-title {
-            color: #2c3e50;
+            color: #fff;
             font-size: 2rem;
-            font-weight: 300;
+            font-weight: 600;
+            /* Increased weight */
             margin-bottom: 1rem;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
         }
 
         .user-name {
-            color: #667eea;
-            font-weight: 600;
+            color: #fff;
+            font-weight: 700;
             font-size: 2.2rem;
+            text-shadow: 2px 2px 3px #002060;
         }
 
+
         .studio-info {
-            color: #34495e;
+            color: #fff;
             font-size: 1.3rem;
             margin: 1.5rem 0;
-            font-weight: 500;
+            font-weight: 600;
         }
 
         .location {
-            color: #7f8c8d;
+            color: #f8f9fa;
             font-size: 1rem;
             margin-bottom: 2rem;
             display: flex;
-            justify-content: center;
             align-items: center;
+            justify-content: center;
             gap: 0.5rem;
         }
 
@@ -162,6 +177,46 @@
         .continue-btn:hover::before {
             left: 100%;
         }
+
+        .floating-element {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .floating-element:nth-child(1) {
+            top: 20%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .floating-element:nth-child(2) {
+            top: 40%;
+            right: 10%;
+            animation-delay: 2s;
+            width: 15px;
+            height: 15px;
+        }
+
+        .floating-element:nth-child(3) {
+            bottom: 30%;
+            left: 20%;
+            animation-delay: 4s;
+            width: 25px;
+            height: 25px;
+        }
+
+        .decorative-elements {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
 
         /* Responsive */
         @media (max-width: 1024px) {
@@ -223,6 +278,11 @@
 <body>
     <div class="main-container">
         <div class="landing-container">
+            <div class="decorative-elements">
+                <div class="floating-element"></div>
+                <div class="floating-element"></div>
+                <div class="floating-element"></div>
+            </div>
             <div class="welcome-card">
                 <div class="logo">
                     <img src="{{ $baseUrl . '/storage/' . $companyLogoData['logo_image'] }}" alt="Studio Logo" />

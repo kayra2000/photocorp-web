@@ -15,7 +15,7 @@
             <div class="col-md-12 col-sm-12 col-lg-12">
                 <ul class="breadcrumb my-2">
                     <li class="breadcrumb-item"><a href="{{ route('api.dashboard') }}">Home</a></li>
-
+                    
                     <li class="breadcrumb-item" aria-current="page">Editing</li>
                     <li class="breadcrumb-item" aria-current="page">Lab Booking Report</li>
                 </ul>
@@ -839,7 +839,6 @@
         new IntegratedTableManager();
     });
 </script>
-
 <script>
     $(document).on('click', '.view-option', function(e) {
         e.preventDefault();

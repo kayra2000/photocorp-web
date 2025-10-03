@@ -18,7 +18,7 @@ class CustomerAccount extends Model
         'ceremony_name',
         'amount',
         'balance',
-        'remark',
+        'remarks',
         'payment_type',
         'payment_date',
         'status',

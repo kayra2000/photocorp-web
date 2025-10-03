@@ -3,9 +3,9 @@
 @section('content')
 <!-- header End -->
 <style>
-    .table {
-        height: 160px;
-    }
+  .table {
+    height: 160px;
+  }
 </style>
 
 
@@ -15,7 +15,7 @@
             <div class="col-md-12">
                 <ul class="breadcrumb mb-3">
                     <li class="breadcrumb-item"><a href="{{ route('api.dashboard') }}">Home</a></li>
-
+                    
                     <li class="breadcrumb-item" aria-current="page">Reports</li>
                     <li class="breadcrumb-item" aria-current="page">Event Report</li>
                 </ul>
@@ -274,7 +274,7 @@
                                         </div>
                                     </div>
                                 </th>
-
+                                
                                 <th scope="col" draggable="true">
                                     <div class="filter-container">
                                         <div class="filter-header">
@@ -329,7 +329,7 @@
                                 <td>{{ $row['discount'] ?? '—' }}</td>
                                 <td>{{ $row['balance_amount'] ?? '—' }}</td>
                                 <td>{{ $row['event_status'] ?? '—' }}</td>
-                                <td>{{ $row['refer_by'] ?? '—' }}</td>
+                               <td>{{ $row['refer_by'] ?? '—' }}</td>
                                 <td>{{ $row['remark'] ?? '—' }}</td>
                             </tr>
                             @endforeach
@@ -383,7 +383,7 @@
                 "discount": "search",
                 "balance": "search",
                 "status": "checkbox",
-                "refer": "search",
+                 "refer": "search",
                 "remarks": "search"
             };
 
