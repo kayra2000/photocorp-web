@@ -480,7 +480,7 @@
                                                 </div>
                                             </div>
 
- <div class="row align-items-center mb-3">
+                                            <div class="row align-items-center mb-3">
                                                 <!-- Quotation Format Label + Dropdown -->
                                                 <!-- Pre Quotation Image -->
                                                 <div class="col-md-6">
@@ -1109,7 +1109,7 @@
 
                                 <!-- post producntion section  -->
                                 <!-- Post Production Preferences Section -->
-                             <div class="row">
+                                <div class="row">
                                     <div class="col-md-12 mb-3">
                                         <div class="container-design">
                                             <div class="p-3 pb-0">
@@ -1128,6 +1128,11 @@
                                                         <option value="{{ $album['id'] }}">{{ $album['name'] }}</option>
                                                         @endforeach
                                                     </select>
+                                                </div>
+
+                                                <label for="no_of_albums" class="mt-3 col-md-2 col-form-label fontweight">No. Of Albums</label>
+                                                <div class="mt-3 col-md-2">
+                                                    <input type="text" name="no_of_albums" class="form-control input-design" id="no_of_albums" placeholder="No. of Albums">
                                                 </div>
 
 
@@ -1192,9 +1197,7 @@
                                                     <input type="text" name="post_production_remarks" class="form-control input-design" id="post_production_remarks" placeholder="Remarks">
                                                 </div>
 
-                                                <label class="mb-2 col-md-2 col-lg-2  col-sm-2 col-form-label fontweight mb-3"></label>
-                                                <div class="mb-2 col-md-2 col-lg-2  col-sm-2 mb-3"></div>
-
+                                           
                                                 <label for="highlight"
                                                     class="mt-2 col-md-2 col-lg-2  col-sm-2 col-form-label fontweight mb-3">Highlight</label>
                                                 <div class="mb-2 col-md-2 col-lg-2  col-sm-2 mb-3">
@@ -2235,26 +2238,29 @@
 
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-    const eventSelect = document.getElementById('event_name');
-    const chargesInput = document.getElementById('charges');
+        const eventSelect = document.getElementById('event_name');
+        const chargesInput = document.getElementById('charges');
 
-    function updateCharges() {
-        const selectedOption = eventSelect.options[eventSelect.selectedIndex];
-        const charges = selectedOption.getAttribute('data-charges');
-        chargesInput.value = charges || '';
-    }
+        function updateCharges() {
+            const selectedOption = eventSelect.options[eventSelect.selectedIndex];
+            const charges = selectedOption.getAttribute('data-charges');
+            chargesInput.value = charges || '';
+        }
 
-    // Set initial charges based on enquiry['charges'] if it exists, otherwise use the selected option's data-charges
-    const initialCharges = '{{ $enquiry['quotation']['charges'] ?? '' }}';
-    if (initialCharges) {
-        chargesInput.value = initialCharges;
-    } else {
-        updateCharges();
-    }
+        // Set initial charges based on enquiry['charges'] if it exists, otherwise use the selected option's data-charges
+        const initialCharges = '{{ $enquiry['
+        quotation ']['
+        charges '] ?? '
+        ' }}';
+        if (initialCharges) {
+            chargesInput.value = initialCharges;
+        } else {
+            updateCharges();
+        }
 
-    // Remove the problematic alert and add event listener
-    eventSelect.addEventListener('change', updateCharges);
-});
+        // Remove the problematic alert and add event listener
+        eventSelect.addEventListener('change', updateCharges);
+    });
 </script>
 
 
@@ -2294,8 +2300,8 @@
         const form = e.target;
         const formData = new FormData(form);
 
-        
-         // Use values from hidden inputs instead of file inputs or dynamic src checks
+
+        // Use values from hidden inputs instead of file inputs or dynamic src checks
         const preProHidden = document.getElementById('pre_pro_image_hidden').value;
         const postProHidden = document.getElementById('post_pro_images_hidden').value;
 
@@ -2306,8 +2312,8 @@
             formData.set('post_pro_images', postProHidden);
         }
         const type = form.querySelector('input[name="quotation_type"]:checked').value;
-        
-        
+
+
         // First confirm with Swal
         const willSave = await Swal.fire({
             title: 'Are you sure?',
@@ -2387,7 +2393,7 @@
 
             const result = await response.json();
 
-           if (response.ok) {
+            if (response.ok) {
                 const qIdGenerated = formData.get('q_id');
 
                 // Update image previews based on server response

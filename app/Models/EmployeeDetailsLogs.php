@@ -18,6 +18,7 @@ class EmployeeDetailsLogs extends Model
         'mobile_no',
         'alternate_nu',
         'companyEmail',
+        'salary',
         'personalEmail',
         'F_spouse',
         'designation',

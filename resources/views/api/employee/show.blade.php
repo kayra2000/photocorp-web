@@ -6,7 +6,7 @@
 <!-- [ Header ] end -->
 
 <style>
-  .table{
+  .table {
     height: 160px;
   }
 </style>
@@ -18,7 +18,7 @@
       <div class="col-md-12 col-sm-12 col-lg-12">
         <ul class="breadcrumb mb-3">
           <li class="breadcrumb-item"><a href="{{ route('api.dashboard') }}">Home</a></li>
-          
+
           <li class="breadcrumb-item"><a href="">User Registration</a></li>
           <li class="breadcrumb-item" aria-current="page">Employee Report</li>
         </ul>
@@ -82,7 +82,7 @@
             <thead class="thead-red">
               <tr id="headerRow">
                 <th scope="col">Action</th>
-                
+
                 <th scope="col" draggable="true">
                   <div class="filter-container">
                     <div class="filter-header">
@@ -376,6 +376,24 @@
                     </div>
                   </div>
                 </th>
+
+                <th scope="col" draggable="true">
+                  <div class="filter-container">
+                    <div class="filter-header">
+                      <span>Salary</span>
+                      <i class="fas fa-filter filter-icon" data-column="salary-id"></i>
+                    </div>
+                    <div class="filter-dropdown" id="filter-salary-id">
+                      <div class="filter-header">Filter Salary</div>
+                      <div class="filter-options" id="options-salary-id"></div>
+                      <div class="filter-actions">
+                        <button class="btn btn-primary btn-sm apply-filter" data-column="salary-id">Apply</button>
+                        <button class="btn btn-secondary btn-sm clear-filter" data-column="salary-id">Clear</button>
+                      </div>
+                    </div>
+                  </div>
+                </th>
+
                 <th scope="col" draggable="true">
                   <div class="filter-container">
                     <div class="filter-header">
@@ -526,6 +544,8 @@
                 <td>{{ $employeeDetail['plan_password'] ?? '—' }}</td>
                 <td>{{ $employeeDetail['currentAddress'] ?? '—' }}</td>
                 <td>{{ $employeeDetail['permanentAddress'] ?? '—' }}</td>
+                <td>{{ $employeeDetail['salary'] ?? '—' }}</td>
+
                 <td>{{ $employeeDetail['remark'] ?? '—' }}</td>
                 <td>{{ $employeeDetail['bank_name'] ?? '—' }}</td>
                 <td>{{ $employeeDetail['branch_name'] ?? '—' }}</td>
@@ -620,6 +640,7 @@
         "reason-id": "search",
         "currAdd-id": "search",
         "perAdd-id": "search",
+        "salary-id": "search",
         "remark-id": "search",
         "bankName-id": "search",
         "branchName-id": "search",
@@ -649,7 +670,7 @@
 
       // Generate checkboxes for each column
       Array.from(headerRow.children).forEach((th, index) => {
-       if (index === 0) return;// Skip Action column
+        if (index === 0) return; // Skip Action column
         const label = document.createElement("label");
         const columnText = this.getCleanColumnText(th);
         label.innerHTML = `<input type="checkbox" class="col-toggle" data-col="${index}" checked> ${columnText}`;

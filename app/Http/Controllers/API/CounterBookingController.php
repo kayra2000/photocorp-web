@@ -51,7 +51,7 @@ class CounterBookingController extends BaseApiController
         // dd($productData);
         $breadcrumbTitle = 'Product Master';
 
-        return view('api.counterBooking.productMaster', compact('productData', 'breadcrumbTitle', 'company_id', 'materialData','productEdit'));
+        return view('api.counterBooking.productMaster', compact('productData', 'breadcrumbTitle', 'company_id', 'materialData', 'productEdit'));
     }
 
     public function materialEntry(Request $request, $id = null)
@@ -131,9 +131,7 @@ class CounterBookingController extends BaseApiController
         $company_id = session('company_id');
         $breadcrumbTitle = 'Material Entry';
 
-
         $branches = DB::table('company_business_address')->where('companyId', $company_id)->pluck('address_title as name', 'id');
-        // dd($branches);
 
         $query = DB::table('material_entry')
             ->join('material_master', 'material_master.id', '=', 'material_entry.material_id')
@@ -141,10 +139,14 @@ class CounterBookingController extends BaseApiController
 
         // Branch-wise IN, OUT, DAMAGE
         foreach ($branches as $id => $name) {
+            // Create safe alias names by replacing spaces with underscores
+            $safeName = str_replace(' ', '_', $name);
+
             $query->addSelect(DB::raw("
-        SUM(CASE WHEN studio_address = $id AND material_entry.status = 1 THEN new_qty ELSE 0 END) as {$name}_IN,
-        SUM(CASE WHEN studio_address = $id AND material_entry.status = 2 THEN new_qty ELSE 0 END) as {$name}_OUT,
-        SUM(CASE WHEN studio_address = $id AND material_entry.status = 3 THEN new_qty ELSE 0 END) as {$name}_DAMAGE"));
+            SUM(CASE WHEN studio_address = $id AND material_entry.status = 1 THEN new_qty ELSE 0 END) as `{$name}_IN`,
+            SUM(CASE WHEN studio_address = $id AND material_entry.status = 2 THEN new_qty ELSE 0 END) as `{$name}_OUT`,
+            SUM(CASE WHEN studio_address = $id AND material_entry.status = 3 THEN new_qty ELSE 0 END) as `{$name}_DAMAGE`
+        "));
         }
 
         // Totals
@@ -154,13 +156,12 @@ class CounterBookingController extends BaseApiController
 
         // Closing Balance = IN - OUT - DAMAGE
         $query->addSelect(DB::raw("(SUM(CASE WHEN material_entry.status = 1 THEN new_qty ELSE 0 END)
-                           - SUM(CASE WHEN material_entry.status = 2 THEN new_qty ELSE 0 END)
-                           - SUM(CASE WHEN material_entry.status = 3 THEN new_qty ELSE 0 END)) as balance"));
+                       - SUM(CASE WHEN material_entry.status = 2 THEN new_qty ELSE 0 END)
+                       - SUM(CASE WHEN material_entry.status = 3 THEN new_qty ELSE 0 END)) as balance"));
 
         $query->groupBy('material_master.id', 'material_master.material_name');
 
         $report = $query->get();
-        // dd($report);
 
         return view('api.counterBooking.materialEntryReport', compact('breadcrumbTitle', 'company_id', 'report', 'branches'));
     }
@@ -247,12 +248,12 @@ class CounterBookingController extends BaseApiController
         // dd($materialData);
         $productData = ProductMaster::with('productDetails.materialName')->where('company_id', $company_id)->where('status', 1)->get();
         $studioAddress = ComBusinessAddress::where('companyId', $company_id)->where('status', 1)->get();
-        $damageData = MaterialEntry::with('materialMaster','ComBusinessAddress')->where('company_id', $company_id)->where('status', 3)->get();
+        $damageData = MaterialEntry::with('materialMaster', 'ComBusinessAddress')->where('company_id', $company_id)->where('status', 3)->get();
 
         // dd($damageData);
         $breadcrumbTitle = 'Material Damage Entry';
 
-        return view('api.counterBooking.materialDamageEntry', compact('productData', 'breadcrumbTitle', 'company_id', 'materialData', 'studioAddress','damageData'));
+        return view('api.counterBooking.materialDamageEntry', compact('productData', 'breadcrumbTitle', 'company_id', 'materialData', 'studioAddress', 'damageData'));
     }
 
     public function counterProfitLoss(Request $request, $id = null)

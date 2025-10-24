@@ -186,6 +186,10 @@
                                                 <div class="col-md-2 col-lg-2 col-sm-2">
                                                     <span>{{ $eventData['album_name']['name'] ?? '—' }}</span>
                                                 </div>
+                                                 <label class="col-md-2 col-lg-2 col-sm-2 col-form-label fontweight">No. Of Albums:</label>
+                                                <div class="col-md-2 col-lg-2 col-sm-2">
+                                                    <span>{{ $eventData['no_of_albums']?? '—' }}</span>
+                                                </div>
                                                 <label class="col-md-2 col-lg-2 col-sm-2 col-form-label fontweight">Cover Type:</label>
                                                 <div class="col-md-2 col-lg-2 col-sm-2">
                                                     <span>{{ $eventData['cover_type_name']['name'] ?? '—' }}</span>
@@ -218,8 +222,7 @@
                                                 <div class="col-md-2 col-lg-2 col-sm-2">
                                                     <span>{{ $eventData['post_prodction_remarks'] ?? '—' }}</span>
                                                 </div>
-                                                <label class="col-md-2 col-lg-2 col-sm-2 col-form-label fontweight"></label>
-                                                <div class="col-md-2 col-lg-2 col-sm-2"><span></span></div>
+   
 
                                                 <label class="col-md-2 col-lg-2 col-sm-2 col-form-label fontweight">Highlight:</label>
                                                 <div class="col-md-2 col-lg-2 col-sm-2">

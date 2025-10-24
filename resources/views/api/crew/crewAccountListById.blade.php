@@ -237,6 +237,38 @@
                       <th scope="col" draggable="true">
                         <div class="filter-container">
                           <div class="filter-header">
+                            <span>Ceremony Name</span>
+                            <i class="fas fa-filter filter-icon" data-column="ceremony-id"></i>
+                          </div>
+                          <div class="filter-dropdown" id="filter-ceremony-id">
+                            <div class="filter-header">Filter Ceremony Name</div>
+                            <div class="filter-options" id="options-ceremony-id"></div>
+                            <div class="filter-actions">
+                              <button class="btn btn-primary btn-sm apply-filter" data-column="ceremony-id">Apply</button>
+                              <button class="btn btn-secondary btn-sm clear-filter" data-column="ceremony-id">Clear</button>
+                            </div>
+                          </div>
+                        </div>
+                      </th>
+                      <th scope="col" draggable="true">
+                        <div class="filter-container">
+                          <div class="filter-header">
+                            <span>Service Name</span>
+                            <i class="fas fa-filter filter-icon" data-column="service-id"></i>
+                          </div>
+                          <div class="filter-dropdown" id="filter-service-id">
+                            <div class="filter-header">Filter Service Name</div>
+                            <div class="filter-options" id="options-service-id"></div>
+                            <div class="filter-actions">
+                              <button class="btn btn-primary btn-sm apply-filter" data-column="service-id">Apply</button>
+                              <button class="btn btn-secondary btn-sm clear-filter" data-column="service-id">Clear</button>
+                            </div>
+                          </div>
+                        </div>
+                      </th>
+                      <th scope="col" draggable="true">
+                        <div class="filter-container">
+                          <div class="filter-header">
                             <span>Payment Mode</span>
                             <i class="fas fa-filter filter-icon" data-column="payment-mode"></i>
                           </div>
@@ -301,6 +333,8 @@
                       <td>{{ $account['advance'] ?? '—'}}</td>
                       <td>{{ $account['balance'] ?? '—'}}</td>
                       <td>{{ $account['event']['event_id'] ?? '—'}}</td>
+                      <td>{{ $account['ceremony']['name'] ?? '—'}}</td>
+                      <td>{{ $account['services']['name'] ?? '—'}}</td>
                       <td>{{ $account['payment_mode'] ?? '—' }}</td>
                       <td>{{ $account['remarks'] ?? '—'}}</td>
                       <td>{{ $account['payment_date'] ?? '—'}}</td>
@@ -396,6 +430,8 @@ document.addEventListener("DOMContentLoaded", function() {
           "charges-id": "search",
           "advance-id": "search",
           "event-id": "search",
+          "ceremony-id": "checkbox",
+          "service-id": "checkbox",
           "remark-id": "search",
           "date-id": "search",
           "balance-id": "search",

@@ -2,18 +2,59 @@
 @section('content')
 
 <style>
-  thead {
-    position: sticky;
-    top: 0;
-    z-index: 10;
-  }
-  .table-responsive {
-    max-height: 500px; /* adjust height */
-    overflow-y: auto;
-  }
-  table {
-    border-collapse: collapse;
-  }
+    thead {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+    }
+
+    .table-responsive {
+        max-height: 500px;
+        overflow-y: auto;
+    }
+
+    table {
+        border-collapse: collapse;
+    }
+
+    .material-search {
+        height: 37px;
+        width: 30px;
+    }
+
+    .select2-container {
+        display: block !important;
+    }
+
+    .select2-container .select2-selection--single {
+        height: 36px !important;
+        line-height: 30px !important;
+
+    }
+
+    .select2-container--default .select2-selection--single .select2-selection__rendered {
+        line-height: 30px !important;
+        padding-left: 0px !important;
+        padding-right: 0px !important;
+    }
+
+    .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 36px !important;
+    }
+
+    .select2-container .select2-search--dropdown .select2-search__field {
+        height: 36px !important;
+        line-height: 36px !important;
+        padding: 4px 8px;
+        font-size: 14px;
+        box-sizing: border-box;
+    }
+
+    .select2-container--default .select2-selection--single {
+        background-color: #fff;
+        border: 1px solid #e5dfdf !important;
+        border-radius: 4px;
+    }
 </style>
 
 <div class="page-header">
@@ -40,11 +81,59 @@
         <input type="hidden" id="company_id" value="{{ $company_id }}">
 
         <div class="d-flex justify-content-between align-items-center mb-3">
-            <div class="d-flex align-items-center">
-                <label class="me-2 col-sm-4 fw-bold">Select Month*</label>
-                <input type="month" id="monthPicker" class="form-control me-2" value="{{ $month }}">
-                <button id="searchBtn" class="btn btn-primary">Search</button>
+            <div class="row mb-3">
+                <div class="col-md-8">
+                    <label class="fw-bold fs-5 mb-2">Select Month<span class="text-danger">*</span></label>
+                    <div class="d-flex">
+                        <input type="month" id="monthPicker" class="form-control me-2" value="{{ $month }}">
+                        <button id="searchBtn" class="btn btn-primary">Search</button>
+                    </div>
+                </div>
             </div>
+
+            <div class="row mb-3">
+                <div class="col-md-3">
+                    <label for="from_date" class="form-label">From Date<span class="text-danger">*</span></label>
+                    <input type="date" id="from_date" class="form-control" value="{{ date('Y-m-d') }}" required>
+                </div>
+
+                <div class="col-md-3">
+                    <label for="to_date" class="form-label">To Date</label>
+                    <input type="date" id="to_date" class="form-control">
+                </div>
+
+                <div class="col-md-3">
+                    <label for="employee_name" class="form-label">Name<span class="text-danger">*</span></label>
+                    <select id="employee_name" class="form-select select2" required>
+                        <option value="" disabled selected>Select</option>
+                        @foreach($employees->sortBy('name') as $emp)
+                        <option value="{{ $emp->id }}">{{ $emp->name }}</option>
+                        @endforeach
+                    </select>
+
+                </div>
+
+
+
+                <div class="col-md-3">
+                    <label class="mb-2">Attendance Type<span class="text-danger">*</span></label>
+                    <div class="d-flex">
+                        <select id="attendance_type" class="form-select" required>
+                            <option value="" disabled selected>Select</option>
+                            <option value="P">Present</option>
+                            <option value="A">Absent</option>
+                            <option value="SL">Sick Leave</option>
+                            <option value="CL">Casual Leave</option>
+                            <option value="ML">Maternity Leave</option>
+                            <option value="LWP">Leave Without Pay</option>
+                            <option value="HD">Half Day</option>
+                        </select>
+                        <button class="btn btn-primary ms-2" id="saveAttendance">Save</button>
+                    </div>
+                </div>
+            </div>
+
+
         </div>
 
         <div class="table-responsive">
@@ -54,113 +143,221 @@
                         <th rowspan="2">Employee Name</th>
                         @for($d = 1; $d <= $daysInMonth; $d++)
                             <th>{{ $d }}</th>
-                        @endfor
-                        <th rowspan="2">Total Present</th>
+                            @endfor
+                            <th rowspan="2">Total Present</th>
                     </tr>
                     <tr>
                         @for($d = 1; $d <= $daysInMonth; $d++)
                             <th>{{ \Carbon\Carbon::parse($month . '-' . str_pad($d,2,'0',STR_PAD_LEFT))->format('D') }}</th>
-                        @endfor
+                            @endfor
                     </tr>
                 </thead>
                 <tbody id="attendanceBody">
                     @foreach($employees as $emp)
                     <tr>
                         <td class="fw-bold">{{ $emp->name }}</td>
-                        @php $totalPresent = 0; @endphp
+                        @php
+                        $totalPresent = 0;
+                        @endphp
                         @for($d = 1; $d <= $daysInMonth; $d++)
                             @php
-                                $date = $month . '-' . str_pad($d,2,'0',STR_PAD_LEFT);
-                                $today = date('Y-m-d');
-                                $records = $attendanceRecords[$emp->id] ?? collect();
-                                $att = $records->firstWhere('attendance_date', $date);
+                            $date=$month . '-' . str_pad($d, 2, '0' , STR_PAD_LEFT);
+                            $records=$attendanceRecords[$emp->id] ?? collect();
+                            $att = $records->firstWhere('attendance_date', $date);
 
-                                if($date <= $today){
-                                    $status = $att && $att->attendance_type == 'P' ? 'P' : 'A';
-                                    if($status == 'P') $totalPresent++;
-                                } else {
-                                    $status = '-';
-                                }
+                            $holiday = $holidays[$date] ?? null;
+                            $today = date('Y-m-d');
 
-                                $class = $status == 'P' ? 'bg-success' : ($status == 'A' ? 'bg-danger' : 'bg-light');
+                            // Determine status and class
+                            if ($holiday) {
+                            $status = $holiday->leave_type ?? 'HL';
+                            $class = 'bg-warning text-dark';
+                            $title = $holiday->holiday_title ?? ''; // tooltip
+                            } elseif ($att) {
+                            $status = $att->attendance_type;
+                            $class = match($status) {
+                            'P' => 'bg-success text-white',
+                            'A' => 'bg-danger text-white',
+                            'SL' => 'bg-warning text-dark',
+                            'CL' => 'bg-info text-white',
+                            'ML' => 'bg-secondary text-white',
+                            'LWP','HD' => 'bg-light text-dark',
+                            default => 'bg-light text-dark',
+                            };
+                            $title = '';
+                            if($status == 'P') $totalPresent++;
+                            } else {
+                            if ($date > $today) {
+                            $status = ''; // future dates empty
+                            $class = 'bg-light text-dark';
+                            } else {
+                            $status = 'A'; // past date default Absent
+                            $class = 'bg-danger text-white';
+                            }
+                            $title = '';
+                            }
                             @endphp
-                            <td class="day-cell {{ $class }} text-white fw-bold" style="cursor:not-allowed;">
+                            <td class="day-cell {{ $class }} fw-bold" @if($title) title="{{ $title }}" @endif>
                                 {{ $status }}
                             </td>
-                        @endfor
-                        <td class="fw-bold">{{ $totalPresent }}</td>
+                            @endfor
+
+                            <td class="fw-bold">{{ $totalPresent }}</td>
                     </tr>
                     @endforeach
                 </tbody>
+
             </table>
         </div>
     </div>
 </div>
 
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+
 <script>
-async function loadAttendanceReport() {
-    const month = document.getElementById("monthPicker").value;
-    const companyId = document.getElementById("company_id").value;
-    const daysInMonth = new Date(month.split('-')[0], month.split('-')[1], 0).getDate();
-    const todayStr = new Date().toISOString().slice(0,10);
-
-    const jwtToken = await fetchJwtToken();
-    if (!jwtToken) return;
-
-    const response = await fetch(`${API_BASE_URL}/attendanceRecordSearch`, {
-        method: "POST",
-        headers: {
-            'Authorization': 'Bearer ' + jwtToken,
-            'Accept': 'application/json',
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-            company_id: companyId,
-            month: month
-        })
+    $(document).ready(function() {
+        $('#employee_name').select2({
+            placeholder: "Search Employee Name",
+            allowClear: true,
+            width: '100%'
+        });
     });
 
-    const result = await response.json();
-    const employeesData = result.data || [];
+    async function loadAttendanceReport() {
+        const month = document.getElementById("monthPicker").value;
+        const companyId = document.getElementById("company_id").value;
+        const daysInMonth = new Date(month.split('-')[0], month.split('-')[1], 0).getDate();
+        const todayStr = new Date().toISOString().slice(0, 10);
 
-    // Header
-    const headerRow1 = document.querySelector("#attendanceHeader tr:nth-child(1)");
-    const headerRow2 = document.querySelector("#attendanceHeader tr:nth-child(2)");
-    headerRow1.innerHTML = '<th rowspan="2">Employee Name</th>';
-    headerRow2.innerHTML = '';
-    for(let d=1; d<=daysInMonth; d++){
-        headerRow1.innerHTML += `<th>${d}</th>`;
-        const dayName = new Date(`${month}-${String(d).padStart(2,'0')}`).toLocaleString('en-US',{ weekday:'short' });
-        headerRow2.innerHTML += `<th>${dayName}</th>`;
-    }
-    headerRow1.innerHTML += '<th rowspan="2">Total Present</th>';
+        const jwtToken = await fetchJwtToken();
+        if (!jwtToken) return;
 
-    // Body
-    const body = document.getElementById("attendanceBody");
-    body.innerHTML = '';
+        const response = await fetch(`${API_BASE_URL}/attendanceRecordSearch`, {
+            method: "POST",
+            headers: {
+                'Authorization': 'Bearer ' + jwtToken,
+                'Accept': 'application/json',
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                company_id: companyId,
+                month: month
+            })
+        });
 
-    employeesData.forEach(emp => {
-        let row = `<tr><td class="fw-bold">${emp.user_name}</td>`;
-        let totalPresent = 0;
+        const result = await response.json();
+        const employeesData = result.data || [];
 
-        for(let d=1; d<=daysInMonth; d++){
-            const date = `${month}-${String(d).padStart(2,'0')}`;
-            const record = emp.records.find(r => r.attendance_date === date);
-            let status = '-';
-            if(date <= todayStr){
-                status = record && record.attendance_type === 'P' ? 'P' : 'A';
-                if(status === 'P') totalPresent++;
+        // Header
+        const headerRow1 = document.querySelector("#attendanceHeader tr:nth-child(1)");
+        const headerRow2 = document.querySelector("#attendanceHeader tr:nth-child(2)");
+        headerRow1.innerHTML = '<th rowspan="2">Employee Name</th>';
+        headerRow2.innerHTML = '';
+        for (let d = 1; d <= daysInMonth; d++) {
+            headerRow1.innerHTML += `<th>${d}</th>`;
+            const dayName = new Date(`${month}-${String(d).padStart(2,'0')}`).toLocaleString('en-US', {
+                weekday: 'short'
+            });
+            headerRow2.innerHTML += `<th>${dayName}</th>`;
+        }
+        headerRow1.innerHTML += '<th rowspan="2">Total Present</th>';
+
+        // Body
+        const body = document.getElementById("attendanceBody");
+        body.innerHTML = '';
+        const holidays = result.holidays || {};
+
+        employeesData.forEach(emp => {
+            let row = `<tr><td class="fw-bold">${emp.user_name}</td>`;
+            let totalPresent = 0;
+
+            for (let d = 1; d <= daysInMonth; d++) {
+                const date = `${month}-${String(d).padStart(2,'0')}`;
+                const record = emp.records.find(r => r.attendance_date === date);
+                let status = '';
+                let cls = '';
+                let title = '';
+
+                if (holidays[date]) {
+                    status = holidays[date].leave_type || 'HL';
+                    cls = 'bg-warning text-dark';
+                    title = holidays[date].holiday_title || '';
+                } else if (record) {
+                    status = record.attendance_type;
+                    cls = {
+                        'P': 'bg-success text-white',
+                        'A': 'bg-danger text-white',
+                        'SL': 'bg-warning text-dark',
+                        'CL': 'bg-info text-white',
+                        'ML': 'bg-secondary text-white',
+                        'LWP': 'bg-light text-dark',
+                        'HD': 'bg-light text-dark'
+                    } [status] || 'bg-light text-dark';
+                    if (status === 'P') totalPresent++;
+                } else {
+                    const todayStr = new Date().toISOString().slice(0, 10);
+                    if (date > todayStr) {
+                        status = '';
+                        cls = 'bg-light text-dark';
+                    } else {
+                        status = 'A';
+                        cls = 'bg-danger text-white';
+                    }
+                }
+
+                row += `<td class="day-cell ${cls} fw-bold" ${title ? `title="${title}"` : ''}>${status}</td>`;
             }
-            const cls = status === 'P' ? 'bg-success' : (status === 'A' ? 'bg-danger' : 'bg-light');
-            row += `<td class="day-cell ${cls} text-white fw-bold">${status}</td>`;
+
+            row += `<td class="fw-bold">${totalPresent}</td></tr>`;
+            body.innerHTML += row;
+        });
+
+    }
+
+    document.getElementById("searchBtn").addEventListener("click", loadAttendanceReport);
+
+    document.getElementById("saveAttendance").addEventListener("click", async () => {
+        const fromDate = document.getElementById("from_date").value;
+        const toDate = document.getElementById("to_date").value;
+        const employeeId = document.getElementById("employee_name").value;
+        const attendanceType = document.getElementById("attendance_type").value;
+        const companyId = document.getElementById("company_id").value;
+
+        if (!fromDate || !employeeId || !attendanceType) {
+            alert("Please fill in all required fields.");
+            return;
         }
 
-        row += `<td class="fw-bold">${totalPresent}</td></tr>`;
-        body.innerHTML += row;
-    });
-}
+        const jwtToken = await fetchJwtToken();
+        if (!jwtToken) return;
 
-document.getElementById("searchBtn").addEventListener("click", loadAttendanceReport);
+        const response = await fetch(`${API_BASE_URL}/attendanceAdd`, {
+            method: "POST",
+            headers: {
+                'Authorization': 'Bearer ' + jwtToken,
+                'Accept': 'application/json',
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                company_id: companyId,
+                employee_id: employeeId,
+                from_date: fromDate,
+                to_date: toDate,
+                attendance_type: attendanceType
+            })
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+            alert("Attendance saved successfully!");
+            loadAttendanceReport();
+        } else {
+            alert(result.message || "Error saving attendance.");
+        }
+    });
 </script>
 
 @endsection

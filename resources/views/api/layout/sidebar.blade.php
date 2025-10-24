@@ -228,9 +228,10 @@ $companyId = session()->get('company_id');
                 </li>
                 @endif
                 
-                
-                
-                <!-- Counter Booking -->
+                @php
+                $userExpenseMenuIds = ['16', '16.1' , '16.2', '16.3', '16.4', '16.5', '16.6', '16.7', '16.8', '16.9'];
+                @endphp
+                      <!-- Counter Booking -->
                  @if($isAdmin || array_intersect($userExpenseMenuIds, $menuIds))
                 <li onclick="setTheme('theme-blue')" class="pc-item pc-hasmenu">
                     <a href="#!" class="pc-link">
@@ -241,54 +242,54 @@ $companyId = session()->get('company_id');
                         <span class="pc-arrow"><i data-feather="chevron-right"></i></span>
                     </a>
                     <ul class="pc-submenu">
-                        @if($isAdmin || in_array('9', $menuIds))
+                        @if($isAdmin || in_array('16', $menuIds))
                         <li class="pc-item"><a class="pc-link" href="{{ route('api.counterBooking.materialMaster') }}">
                                 <i class="fas fa-money-bill" style="margin-right: 15px;"></i>Material Master</a>
                         </li>
                         @endif
-                        @if($isAdmin || in_array('9.1', $menuIds))
+                        @if($isAdmin || in_array('16.1', $menuIds))
                         <li class="pc-item"><a class="pc-link" href="{{ route('api.counterBooking.productMaster') }}">
                                 <i class="fas fa-file-invoice-dollar" style="margin-right: 15px;"></i>Product Master</a>
                         </li>
                         @endif
-                        @if($isAdmin || in_array('9.1', $menuIds))
+                        @if($isAdmin || in_array('16.2', $menuIds))
                         <li class="pc-item"><a class="pc-link" href="{{ route('api.counterBooking.materialEntry') }}">
                                 <i class="fas fa-file-invoice-dollar" style="margin-right: 15px;"></i>Material Entry</a>
                         </li>
                         @endif
-                        @if($isAdmin || in_array('9.1', $menuIds))
+                        @if($isAdmin || in_array('16.3', $menuIds))
                         <li class="pc-item"><a class="pc-link" href="{{ route('api.counterBooking.materialEntryReport') }}">
                                 <i class="fas fa-file-invoice-dollar" style="margin-right: 15px;"></i>Material Entry Report</a>
                         </li>
                         @endif
-                        @if($isAdmin || in_array('9.1', $menuIds))
+                        @if($isAdmin || in_array('16.4', $menuIds))
                         <li class="pc-item"><a class="pc-link" href="{{ route('api.counterBooking.counterEntry') }}">
                                 <i class="fas fa-file-invoice-dollar" style="margin-right: 15px;"></i>Counter Entry</a>
                         </li>
                         @endif
-                        @if($isAdmin || in_array('9.1', $menuIds))
+                        @if($isAdmin || in_array('16.5', $menuIds))
                         <li class="pc-item"><a class="pc-link" href="{{ route('api.counterBooking.view') }}">
                                 <i class="fas fa-file-invoice-dollar" style="margin-right: 15px;"></i>Counter Booking View</a>
                         </li>
                         @endif
-                        @if($isAdmin || in_array('9.1', $menuIds))
+                        @if($isAdmin || in_array('16.6', $menuIds))
                         <li class="pc-item"><a class="pc-link" href="{{ route('api.counterBooking.detailsReports') }}">
                                 <i class="fas fa-file-invoice-dollar" style="margin-right: 15px;"></i>Counter Booking Details</a>
                         </li>
                         @endif
-                        @if($isAdmin || in_array('9.1', $menuIds))
+                        @if($isAdmin || in_array('16.7', $menuIds))
                         <li class="pc-item"><a class="pc-link" href="{{ route('api.counterBooking.materialFilterReport') }}">
                                 <i class="fas fa-file-invoice-dollar" style="margin-right: 15px;"></i>Material Filter Report</a>
                         </li>
                         @endif
 
-                        @if($isAdmin || in_array('9.1', $menuIds))
+                        @if($isAdmin || in_array('16.8', $menuIds))
                         <li class="pc-item"><a class="pc-link" href="{{ route('api.counterBooking.materialDamageEntry') }}">
                                 <i class="fas fa-file-invoice-dollar" style="margin-right: 15px;"></i>Material Damage Entry</a>
                         </li>
                         @endif
 
-                        @if($isAdmin || in_array('9.1', $menuIds))
+                        @if($isAdmin || in_array('16.9', $menuIds))
                         <li class="pc-item"><a class="pc-link" href="{{ route('api.counterBooking.counterProfitLoss') }}">
                                 <i class="fas fa-file-invoice-dollar" style="margin-right: 15px;"></i>Counter Profit Loss Report</a>
                         </li>
@@ -299,7 +300,7 @@ $companyId = session()->get('company_id');
                 @endif
 
                 @php
-                $userAttendanceMenuIds = ['15', '15.18'];
+                $userAttendanceMenuIds = ['17', '17.1','17.2','17.3','17.4'];
                 @endphp
 
                 @if($isAdmin || array_intersect($userAttendanceMenuIds, $menuIds))
@@ -314,7 +315,7 @@ $companyId = session()->get('company_id');
                     </a>
 
                     <ul class="pc-submenu" id="attendanceSubmenu">
-                        @if($isAdmin || in_array('15', $menuIds))
+                        @if($isAdmin || in_array('17', $menuIds))
                         <li class="pc-item">
                             <a class="pc-link" href="{{ route('api.attendance.index') }}">
                                 <i class="fas fa-user-cog" style="margin-right: 15px;"></i>Attendance 
@@ -322,18 +323,36 @@ $companyId = session()->get('company_id');
                         </li>
                         @endif
 
-                        @if($isAdmin || in_array('16', $menuIds))
+                        @if($isAdmin || in_array('17.1', $menuIds))
                         <li class="pc-item">
                             <a class="pc-link" href="{{ route('api.attendance.report') }}">
                                 <i class="fas fa-file-alt" style="margin-right: 15px;"></i>Attendance Report
                             </a>
                         </li>
                         @endif
+                        
+                        
+                         @if($isAdmin || in_array('17.2', $menuIds))
+                        <li class="pc-item"><a class="pc-link" href="{{ route('api.attendance.attendanceApproval') }}">
+                                <i class="fas fa-user-cog" style="margin-right: 15px;"></i>Attendance Approval</a>
+                        </li>
+                        @endif
+                        @if($isAdmin || in_array('17.3', $menuIds))
+                        <li class="pc-item"><a class="pc-link" href="{{ route('api.attendance.salarySlip') }}">
+                                <i class="fas fa-user-cog" style="margin-right: 15px;"></i>Salary Slip</a>
+                        </li>
+                        @endif
+
+                         @if($isAdmin || in_array('17.4', $menuIds))
+                        <li class="pc-item"><a class="pc-link" href="{{ route('api.attendance.leave') }}">
+                                <i class="fas fa-user-cog" style="margin-right: 15px;"></i>Add Leave</a>
+                        </li>
+                        @endif
+                        
                     </ul>
                 </li>
                 @endif
                 <!-- Counter Booking -->
-
                 
                 
                 @php
@@ -373,7 +392,12 @@ $companyId = session()->get('company_id');
                     </ul>
                 </li>
                 @endif
-                @if($isAdmin || in_array('11', $menuIds))
+
+                @php
+                $userPostProductionMenuIds = ['11','11.1'];
+                @endphp
+                @if($isAdmin || array_intersect($userPostProductionMenuIds, $menuIds))
+
                 <li onclick="setTheme('theme-blue')" class="pc-item pc-hasmenu">
                     <a href="#!" class="pc-link" data-bs-target="#postProductionSubmenu"
                         aria-expanded="false" aria-controls="postProductionSubmenu">
@@ -384,39 +408,43 @@ $companyId = session()->get('company_id');
                         <span class="pc-arrow"><i data-feather="chevron-right"></i></span>
                     </a>
                     <ul class="pc-submenu" id="postProductionSubmenu">
+                         @if($isAdmin || in_array('11', $menuIds))
                         <li class="pc-item">
                             <a class="pc-link" href="{{ route('api.postProduction.postProductionData')}}">
                                 <i class="fas fa-file-alt" style="margin-right: 15px;"></i> Entry
                             </a>
                         </li> 
+                         @endif
+                          @if($isAdmin || in_array('11.1', $menuIds))
                         <li class="pc-item">
                             <a class="pc-link" href="{{ route('api.postProduction.view_report_data')}}">
                                 <i class="fas fa-file-alt" style="margin-right: 15px;"></i> View
                             </a>
                         </li>
+                         @endif
                     </ul>
                 </li>
                 @endif
                 
                 @if($companyId == 1)
                 @if($isAdmin || in_array('12', $menuIds))
-                <li class="pc-item pc-hasmenu">
-                    <a href="{{ route('api.getUploadedImage.show') }}" class="pc-link">
-                        <span class="pc-micon">
-                            <i class="fas fa-calendar-alt"></i>
-                        </span>
-                        <span class="pc-mtext">Image Management</span>
-                    </a>
-                </li>
+                <!--<li class="pc-item pc-hasmenu">-->
+                <!--    <a href="{{ route('api.getUploadedImage.show') }}" class="pc-link">-->
+                <!--        <span class="pc-micon">-->
+                <!--            <i class="fas fa-calendar-alt"></i>-->
+                <!--        </span>-->
+                <!--        <span class="pc-mtext">Image Management</span>-->
+                <!--    </a>-->
+                <!--</li>-->
 
-                <li class="pc-item pc-hasmenu">
-                    <a href="{{ route('api.getUploadedImageByEventWise') }}" class="pc-link">
-                        <span class="pc-micon">
-                            <i class="fas fa-calendar-alt"></i>
-                        </span>
-                        <span class="pc-mtext">Facial Recognition</span>
-                    </a>
-                </li>
+                <!--<li class="pc-item pc-hasmenu">-->
+                <!--    <a href="{{ route('api.getUploadedImageByEventWise') }}" class="pc-link">-->
+                <!--        <span class="pc-micon">-->
+                <!--            <i class="fas fa-calendar-alt"></i>-->
+                <!--        </span>-->
+                <!--        <span class="pc-mtext">Facial Recognition</span>-->
+                <!--    </a>-->
+                <!--</li>-->
                 @endif
                 @endif
                 
@@ -469,7 +497,7 @@ $companyId = session()->get('company_id');
                 </li>
                 @endif
                 @php
-                $userReportMenuIds = ['14', '14.1', '14.2', '14.3', '14.4'];
+                $userReportMenuIds = ['14', '14.1', '14.2', '14.3', '14.4','14.5','14.6'];
                 @endphp
                 @if($isAdmin || array_intersect($userReportMenuIds, $menuIds))
                 <li onclick="setTheme('theme-yellow')" class="pc-item pc-hasmenu">
@@ -486,7 +514,7 @@ $companyId = session()->get('company_id');
                                 <i class="fas fa-clipboard-list" style="margin-right: 15px;"></i>Crew Reports</a>
                         </li>
                         @endif
-                        @if($isAdmin || in_array('14.5', $menuIds))
+                        @if($isAdmin || in_array('14.6', $menuIds))
                         <li class="pc-item"><a class="pc-link" href="{{route('api.reportCeremony')}}">
                                 <i class="fas fa-clipboard-list" style="margin-right: 15px;"></i>Crew Ceremony </a>
                         </li>
@@ -508,14 +536,14 @@ $companyId = session()->get('company_id');
                         </li>
                         @endif
                         
-                         @if($isAdmin || in_array('14.3', $menuIds))
+                         @if($isAdmin || in_array('14.4', $menuIds))
                         <li class="pc-item"><a class="pc-link" href="{{route('api.eventprofitloss')}}">
                                 <i class="fa fa-file" style="margin-right: 15px;"></i>Profit Loss Reports</a>
                         </li>
                         @endif
                         
                         
-                        @if($isAdmin || in_array('14.4', $menuIds))
+                        @if($isAdmin || in_array('14.5', $menuIds))
                         <li class="pc-item"><a class="pc-link" href="{{route('api.quotation.show')}}">
                                 <i class="fa fa-file" style="margin-right: 15px;"></i>Quotation Reports</a>
                         </li>

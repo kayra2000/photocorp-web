@@ -337,6 +337,9 @@
                   <a href="{{ route('api.crew.crewAccountBookingReport', $crew['id']) }}" title="Feedback">
                     <i class="fa fa-comment-dots text-info"></i>
                   </a>
+                     <a href="{{ isset($crew['id']) ? route('api.crew.addCeremonyServices', $crew['id']) : '#' }}" title="Add Payment">
+                    <i class="fa fa-add text-success"></i>
+                  </a>
                   <!-- <i class="fa-solid fa-ellipsis-vertical actionButton"></i>
                     <div class="actionMenu" style="display: none;">
                       <ul class="m-0 p-2">

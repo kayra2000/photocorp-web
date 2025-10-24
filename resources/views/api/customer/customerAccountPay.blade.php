@@ -1,5 +1,241 @@
 @extends('api.layout.app')
 @section('content')
+<style>
+    /* Print-specific Styles */
+    @media print {
+        body * {
+            visibility: hidden;
+            margin: 0;
+            padding: 0;
+        }
+
+        #printableContent,
+        #printableContent * {
+            visibility: visible;
+        }
+
+        #printableContent {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            background: white;
+            padding: 40px 50px !important;
+            /* Increased margins */
+            margin: 0;
+            font-family: 'Arial', sans-serif;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .print-header,
+        .print-footer {
+            display: block !important;
+        }
+
+        .print-header {
+            margin-bottom: 40px !important;
+        }
+
+        .print-footer {
+            margin-top: 40px !important;
+        }
+
+        .customer-summary {
+            margin: 30px 0 !important;
+            padding: 20px !important;
+            background: #f8f9fa !important;
+            border-radius: 8px !important;
+        }
+
+        .printable-cards .info-card {
+            background: #f8f9fa !important;
+            border: 1px solid #dee2e6 !important;
+            break-inside: avoid;
+            margin-bottom: 15px !important;
+            padding: 15px !important;
+        }
+
+        .btn-print {
+            display: none !important;
+        }
+
+        .table-responsive {
+            overflow: visible !important;
+            margin: 30px 0 !important;
+        }
+
+        .printable-table {
+            width: 100% !important;
+            border-collapse: collapse !important;
+        }
+
+        .printable-table th,
+        .printable-table td {
+            padding: 12px 8px !important;
+            border: 1px solid #dee2e6 !important;
+            font-size: 12px !important;
+            line-height: 1.3 !important;
+        }
+
+        .printable-table th {
+            background: #f8f9fa !important;
+            font-weight: bold !important;
+            text-align: left !important;
+        }
+
+        /* Remark column specific styling */
+        .printable-table td:nth-child(6) {
+            max-width: 150px !important;
+            min-width: 100px !important;
+            word-wrap: break-word !important;
+            white-space: normal !important;
+        }
+
+        /* Force table to use full width */
+        .printable-table {
+            table-layout: fixed !important;
+            width: 100% !important;
+        }
+
+        /* Column widths for better remark handling */
+        .printable-table th:nth-child(1),
+        .printable-table td:nth-child(1) {
+            width: 12% !important;
+            /* TYPE */
+        }
+
+        .printable-table th:nth-child(2),
+        .printable-table td:nth-child(2) {
+            width: 12% !important;
+            /* AMOUNT */
+        }
+
+        .printable-table th:nth-child(3),
+        .printable-table td:nth-child(3) {
+            width: 12% !important;
+            /* BALANCE */
+        }
+
+        .printable-table th:nth-child(4),
+        .printable-table td:nth-child(4) {
+            width: 15% !important;
+            /* PAYMENT MODE */
+        }
+
+        .printable-table th:nth-child(5),
+        .printable-table td:nth-child(5) {
+            width: 15% !important;
+            /* PAYMENT DATE */
+        }
+
+        .printable-table th:nth-child(6),
+        .printable-table td:nth-child(6) {
+            width: 34% !important;
+            /* REMARKS - More space */
+        }
+    }
+
+    /* Additional screen styles for remark handling */
+    .printable-table td.remarks-cell {
+        max-width: 200px;
+        word-wrap: break-word;
+        white-space: normal;
+        line-height: 1.3;
+    }
+
+    /* Customer summary layout */
+    .customer-summary {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 20px;
+        margin: 20px 0;
+    }
+
+    .summary-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        margin-bottom: 15px;
+    }
+
+    .summary-item {
+        flex: 1;
+        min-width: 200px;
+    }
+
+    .summary-item strong {
+        display: block;
+        color: #495057;
+        font-size: 0.9rem;
+        margin-bottom: 5px;
+    }
+
+    .summary-item .value {
+        color: #212529;
+        font-size: 1.1rem;
+        font-weight: 600;
+    }
+
+    /* Page breaks for better printing */
+    @media print {
+        .customer-summary {
+            page-break-inside: avoid;
+        }
+
+        .printable-table {
+            page-break-inside: avoid;
+        }
+
+        .summary-row {
+            display: flex !important;
+            justify-content: space-between !important;
+        }
+
+        /* Ensure proper spacing in print */
+        h4,
+        h5,
+        h6 {
+            margin-top: 20px !important;
+            margin-bottom: 15px !important;
+        }
+    }
+
+
+    .actionMenu {
+        background: white;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        min-width: 120px;
+    }
+
+    .actionMenu ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .actionMenu li {
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .actionMenu li:last-child {
+        border-bottom: none;
+    }
+
+    .actionMenu a {
+        display: block;
+        padding: 8px 12px;
+        text-decoration: none;
+        color: #333;
+        font-size: 14px;
+    }
+
+    .actionMenu a:hover {
+        background-color: #f8f9fa;
+    }
+</style>
 
 
 <div class="page-header">
@@ -17,6 +253,12 @@
             <div class="col-md-4">
                 <h5 class="card-title m-0 text-primary">Customer Account</h5>
             </div>
+            <div class="col-md-8 text-end">
+                <!-- Print Button -->
+                <button type="button" class="btn btn-primary btn-sm" onclick="printContent()">
+                    <i class="fas fa-print"></i> Print
+                </button>
+            </div>
         </div>
         @include('api.layout.alerts')
     </div>
@@ -26,59 +268,72 @@
         <div class="card first-card">
             <div class="card second-card">
                 <div class="card-body">
-                    <div class="row  g-3 card-view ">
-                        <div class=" col-sm-4 col-md-6 col-lg-3 ">
-                            <strong>Event ID:</strong>
-                            <span>{{ $customerAccountPay['event_id'] ?? '—'}}</span>
-                        </div>
-                        <div class=" col-sm-4 col-md-6 col-lg-3 ">
-                            <strong>Event Name :</strong>
-                            <span>{{ $customerAccountPay['eventName']['name'] ?? '—'}}</span>
-                        </div>
+                    <div id="printableContent" class="printable-section">
+                        <!-- Print Header -->
+                        <div class="print-header d-none d-print-block">
+                            <div class="row">
+                                <div class="col-6">
+                                    <h4 class="text-primary mb-0">Customer Account Report</h4>
+                                </div>
 
-                        <div class="col-sm-4 col-md-6 col-lg-3 ">
-                            <strong>Customer ID :</strong>
-                            <span>{{ $customerAccountPay['customer']['customer_id'] ?? '—'}}</span>
+                            </div>
+                            <hr class="my-3">
                         </div>
-                        <div class="col-sm-4 col-md-6 col-lg-3 ">
-                            <strong>Customer Name :</strong>
-                            <span>{{ $customerAccountPay['customer']['customer_name'] ?? '—'}}</span>
+                        <div class="row  g-3 card-view ">
+                            <div class=" col-sm-4 col-md-6 col-lg-3 ">
+                                <strong>Event ID:</strong>
+                                <span>{{ $customerAccountPay['event_id'] ?? '—'}}</span>
+                            </div>
+                            <div class=" col-sm-4 col-md-6 col-lg-3 ">
+                                <strong>Event Name :</strong>
+                                <span>{{ $customerAccountPay['eventName']['name'] ?? '—'}}</span>
+                            </div>
 
-                        </div>
-                        <div class="col-sm-4 col-md-6 col-lg-3 ">
-                            <strong>Bill Amount :</strong>
-                            <span>{{ $customerAccountPay['bill_amount'] ?? '—'}}</span>
-                        </div>
-                        <div class="col-sm-4 col-md-6 col-lg-3 ">
-                            <strong>Amount :</strong>
-                            <span id="advancedTaken">{{ $customerAccountPay['advanced_taken'] ?? '—'}}</span>
-                        </div>
-                        <div class="col-sm-4 col-md-6 col-lg-3 ">
-                            <strong>Discount :</strong>
-                            <span>{{ $customerAccountPay['discount'] ?? '—'}}</span>
-                        </div>
-                        <div class="col-sm-4 col-md-6 col-lg-3 ">
-                            <strong>Balance :</strong>
-                            <span id="balanceAmount">{{ $customerAccountPay['balance_amount'] ?? '—'}}</span>
-                        </div>
-                    </div>
-                    <div class="row table-responsive mt-3">
-                        <table class="table table-bordered table-hover responsive">
-                            <thead class="thead-red">
-                                <tr>
-                                    <th scope="col">Type</th>
-                                    <th scope="col">Amount</th>
-                                    <th scope="col">Balance</th>
-                                    <th scope="col">Payment Mode</th>
-                                    <th scope="col">Payment Date</th>
-                                    <th scope="col">Remarks</th>
-                                </tr>
-                            </thead>
-                            <tbody id="customerAccountTableBody">
-                                <!-- Customer Account will be loaded dynamically here -->
-                            </tbody>
+                            <div class="col-sm-4 col-md-6 col-lg-3 ">
+                                <strong>Customer ID :</strong>
+                                <span>{{ $customerAccountPay['customer']['customer_id'] ?? '—'}}</span>
+                            </div>
+                            <div class="col-sm-4 col-md-6 col-lg-3 ">
+                                <strong>Customer Name :</strong>
+                                <span>{{ $customerAccountPay['customer']['customer_name'] ?? '—'}}</span>
 
-                        </table>
+                            </div>
+                            <div class="col-sm-4 col-md-6 col-lg-3 ">
+                                <strong>Bill Amount :</strong>
+                                <span>{{ $customerAccountPay['bill_amount'] ?? '—'}}</span>
+                            </div>
+                            <div class="col-sm-4 col-md-6 col-lg-3 ">
+                                <strong>Amount :</strong>
+                                <span id="advancedTaken">{{ $customerAccountPay['advanced_taken'] ?? '—'}}</span>
+                            </div>
+                            <div class="col-sm-4 col-md-6 col-lg-3 ">
+                                <strong>Discount :</strong>
+                                <span>{{ $customerAccountPay['discount'] ?? '—'}}</span>
+                            </div>
+                            <div class="col-sm-4 col-md-6 col-lg-3 ">
+                                <strong>Balance :</strong>
+                                <span id="balanceAmount">{{ $customerAccountPay['balance_amount'] ?? '—'}}</span>
+                            </div>
+                        </div>
+                        <div class="row table-responsive mt-3">
+                            <table class="table table-bordered table-hover responsive">
+                                <thead class="thead-red">
+                                    <tr>
+                                        <th scope="col">Action</th>
+                                        <th scope="col">Type</th>
+                                        <th scope="col">Amount</th>
+                                        <th scope="col">Balance</th>
+                                        <th scope="col">Payment Mode</th>
+                                        <th scope="col">Payment Date</th>
+                                        <th scope="col">Remarks</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="customerAccountTableBody">
+                                    <!-- Customer Account will be loaded dynamically here -->
+                                </tbody>
+
+                            </table>
+                        </div>
                     </div>
                     <div style="border-top: 1px solid lightgray; margin-bottom: 15px;"></div>
                     <form id="customerAccountForm" enctype="multipart/form-data">
@@ -259,27 +514,18 @@
         const form = e.target;
         const formData = new FormData(form);
         const submitBtn = form.querySelector('button[type="submit"]');
+        const id = document.getElementById('customerAccountId')?.value || null; // For edit mode
+        const amount = parseFloat(formData.get('amount'));
 
-
-        const type = formData.get('type');
-        if (!type) {
-            await Swal.fire({
+        // Validation
+        if (!formData.get('type')) {
+            return Swal.fire({
                 icon: 'warning',
                 title: 'Missing Type',
                 text: 'Please select a valid Type (Event or Ceremony).',
-                confirmButtonText: 'OK'
             });
-            return;
         }
 
-
-        // Debug log form data
-        const formValues = {};
-        formData.forEach((value, key) => {
-            formValues[key] = value;
-        });
-
-        const amount = parseFloat(formData.get('amount'));
 
         if (!amount || amount <= 0) {
             await Swal.fire({
@@ -291,37 +537,34 @@
             return;
         }
 
-
-
-        // Confirmation dialog
+        // Confirmation
         const confirmation = await Swal.fire({
-            title: 'Confirm Customer Account',
-            text: `Create Customer Account for ₹${amount}?`,
+            title: id ? 'Confirm Update' : 'Confirm Creation',
+            text: id ? `Update Customer Account for ₹${amount}?` : `Create Customer Account for ₹${amount}?`,
             icon: 'question',
-            showCancelButton: true
+            showCancelButton: true,
         });
 
         if (!confirmation.isConfirmed) return;
 
         submitBtn.disabled = true;
-        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status"></span> Creating...';
-
-
+        submitBtn.innerHTML = `<span class="spinner-border spinner-border-sm"></span> ${id ? 'Updating...' : 'Saving...'}`;
 
         try {
-            const jwtToken = await fetchJwtToken();
+            // Define API URL and Method
+            const url = id ?
+                `${API_BASE_URL}/customer-account/${id}` :
+                `${API_BASE_URL}/customer-account`;
 
-            for (let [key, value] of formData.entries()) {
-                console.log(`${key}: ${value}`);
-            }
+            const method = id ? 'POST' : 'POST';
+            if (id) formData.append('_method', 'PUT');
 
-            const response = await fetch(`${API_BASE_URL}/customer-account`, {
-                method: 'POST',
+            const response = await fetch(url, {
+                method,
                 headers: {
-                    'Authorization': 'Bearer ' + jwtToken,
+                    'Authorization': `Bearer ${jwtToken}`,
                     'Accept': 'application/json',
                     'X-Company-Id': sessionStorage.getItem("company_id") ?? ""
-
                 },
                 body: formData
             });
@@ -329,29 +572,22 @@
             const result = await response.json();
 
             if (response.ok) {
-                // await Swal.fire({
-                //     icon: 'success',
-                //     title: result.message,
-                //     showConfirmButton: false,
-                //     timer: 1500
-                // });
+                Swal.fire({
+                    icon: 'success',
+                    title: result.message || (id ? 'Updated successfully!' : 'Created successfully!'),
+                    timer: 1500,
+                    showConfirmButton: false
+                });
 
                 form.reset();
                 setDefaultPaymentDate();
-
-                if (result.data) {
-                    appendCustomerAccountRow(result.data);
-                }
-
-                loadCustomerAccountData();
-
-                // await loadCustomerAccountData(); 
-
+                await loadCustomerAccountData();
             } else if (response.status === 422) {
                 showValidationErrors(result.errors);
             } else {
                 throw new Error(result.message || 'Something went wrong');
             }
+
         } catch (error) {
             console.error('Submission error:', error);
             showAlert('error', error.message || 'An unexpected error occurred');
@@ -359,7 +595,6 @@
             submitBtn.disabled = false;
             submitBtn.innerHTML = 'Save';
         }
-
     });
 
 
@@ -373,7 +608,7 @@
                 <td>${account.balance ?? '—'}</td>
                 <td>${account.payment_type ?? '—'}</td>
                 <td>${account.payment_date ?? '—'}</td>
-                <td>${account.remarks ?? '—'}</td>
+                <td class="remarks-cell" style="word-wrap: break-word; white-space: normal; max-width: 200px;">${account.remarks}</td>
             </tr>`;
             tbody.insertAdjacentHTML('afterbegin', row);
         }
@@ -460,7 +695,7 @@
         if (filteredData.length === 0) {
             tbody.innerHTML = `
             <tr>
-                <td colspan="6" class="text-center">
+                <td colspan="7" class="text-center">
                     No Customer Account found
                 </td>
             </tr>`;
@@ -469,12 +704,18 @@
         filteredData.forEach((customerAccount) => {
             const row = `
                 <tr>
+                 <td>                    
+                                    <a href="#" class="" onclick="editCustomerAccount(${customerAccount.id})">
+                                        <i class="fa fa-edit me-1 text-warning"></i> 
+                                    </a>
+                  
+                    </td>
                     <td>${customerAccount.type ?? '—'}</td>
                     <td>${customerAccount.amount ?? '—'}</td>                  
                     <td>${customerAccount.balance ?? '—'}</td>                  
                     <td>${customerAccount.payment_type ?? '—'}</td>                  
                     <td>${customerAccount.payment_date ?? '—'}</td>                  
-                    <td>${customerAccount.remarks ?? '—'}</td>                  
+                    <td class="remarks-cell" style="word-wrap: break-word; white-space: normal; max-width: 200px;">${customerAccount.remarks}</td>               
                 </tr>`;
 
             tbody.insertAdjacentHTML('beforeend', row);
@@ -494,6 +735,106 @@
             toast: true
         });
     };
+</script>
+
+<script>
+    function printContent() {
+        var printContent = document.getElementById('printableContent').innerHTML;
+        var originalContent = document.body.innerHTML;
+
+        document.body.innerHTML = printContent;
+        window.print();
+        document.body.innerHTML = originalContent;
+        location.reload();
+    }
+</script>
+
+
+<script>
+    async function editCustomerAccount(id) {
+        console.log("✏️ Edit clicked for ID:", id);
+
+        const confirm = await Swal.fire({
+            title: 'Edit Customer Account',
+            text: "Are you sure you want to edit this record?",
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: "Yes, Edit",
+            cancelButtonText: 'Cancel'
+        });
+
+        if (!confirm.isConfirmed) return;
+
+        try {
+            const jwtToken = await fetchJwtToken();
+            if (!jwtToken) throw new Error('JWT token not found');
+
+            const response = await fetch(`${API_BASE_URL}/customer-account/${id}`, {
+                headers: {
+                    'Authorization': 'Bearer ' + jwtToken,
+                    'Accept': 'application/json',
+                    'X-Company-Id': sessionStorage.getItem("company_id") ?? ""
+                }
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.message || 'Failed to fetch customer account data');
+            }
+
+            if (!result.success) {
+                throw new Error(result.message || 'Failed to load record');
+            }
+
+            const data = result.data;
+            console.log("🎯 Data to populate form:", data);
+
+            // Populate form fields - ONLY fields that exist in your form
+            document.getElementById('enquiryType').value = data.type || '';
+
+            // Handle ceremony field visibility and value
+            if (data.type === 'Ceremony') {
+                document.getElementById('ceremonyField').style.display = 'block';
+                document.getElementById('ceremonyType').value = data.ceremony_name || '';
+            } else {
+                document.getElementById('ceremonyField').style.display = 'none';
+                document.getElementById('ceremonyType').value = '';
+            }
+
+            document.getElementById('amountDecimal').value = data.amount || '';
+            document.getElementById('balance').value = data.balance || '';
+            document.getElementById('paymentMode').value = data.payment_type || '';
+            document.getElementById('payment_date').value = data.payment_date || '';
+            document.getElementById('remark').value = data.remarks || '';
+
+            // Add hidden input for edit mode
+            let hiddenId = document.getElementById('customerAccountId');
+            if (!hiddenId) {
+                hiddenId = document.createElement('input');
+                hiddenId.type = 'hidden';
+                hiddenId.id = 'customerAccountId';
+                hiddenId.name = 'id';
+                document.getElementById('customerAccountForm').appendChild(hiddenId);
+            }
+            hiddenId.value = id;
+
+            // Scroll to form
+            document.getElementById('customerAccountForm').scrollIntoView({
+                behavior: 'smooth'
+            });
+
+       
+
+        } catch (error) {
+            console.error('❌ Error fetching edit data:', error);
+            await Swal.fire({
+                icon: 'error',
+                title: 'Error',
+                text: error.message || 'Failed to load record for editing'
+            });
+        }
+    }
 </script>
 
 @endsection

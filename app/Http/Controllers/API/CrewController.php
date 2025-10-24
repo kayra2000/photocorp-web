@@ -108,11 +108,8 @@ class CrewController extends BaseApiController
         $this->initToken($request);
         $breadcrumbTitle = 'Crew Account';
         $crewAccount = $this->getCrewsById($id);
-        // $response2 = Http::withToken($this->jwtToken)->withHeaders($this->headers)
-        //     ->get($this->apiBaseUrl . "/crewAccountEventId/{$id}");
-        // $crewAccountEventId = $response2->json();
         $crewAccountEventId = $this->crewAccountEventId($id);
-        //dd($crewAccountEventId);
+        // dd($crewAccountEventId);
         return view('api.crew.crewAccountCreateById', compact('crewAccount', 'crewAccountEventId', 'breadcrumbTitle'));
     }
 
@@ -121,7 +118,7 @@ class CrewController extends BaseApiController
         $eventData = DB::table('tbl_service_booking_for')
             ->leftJoin('tbl_events', 'tbl_service_booking_for.tblevent_id', '=', 'tbl_events.id')
             ->leftJoin('master_customers', 'tbl_events.customer_id', '=', 'master_customers.id')
-             ->leftJoin('master_events', 'tbl_events.event_name', '=', 'master_events.id')
+            ->leftJoin('master_events', 'tbl_events.event_name', '=', 'master_events.id')
             ->where('tbl_service_booking_for.crew_id', $id)
             ->select(
                 'tbl_service_booking_for.crew_id as booking_crew_id',
@@ -135,7 +132,7 @@ class CrewController extends BaseApiController
             ->get();
 
         if ($eventData->isEmpty()) {
-            return []; 
+            return [];
         }
 
         $result = [];
@@ -172,7 +169,7 @@ class CrewController extends BaseApiController
         $crewAccount = $this->getCrewsById($id);
         $response = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . "/crews-account-list/{$id}");
         $crewAccountList = $response->json() ?? [];
-        //dd($crewAccountList);
+        // dd($crewAccountList);
         return view('api.crew.crewAccountListById', compact('crewAccountList', 'crewAccount'));
     }
 
@@ -254,10 +251,10 @@ class CrewController extends BaseApiController
         // $response2 = Http::withToken($this->jwtToken)->withHeaders($this->headers)
         //     ->get($this->apiBaseUrl . "/crews-account-edit/{$editId}");
         // $crewAccountData = $response2->json();
-        
-         $crewAccountData = $this->crew_edit($editId);
-    
-    $crew_id = $crewAccountData['crew_list']['id'] ?? null;
+
+        $crewAccountData = $this->crew_edit($editId);
+
+        $crew_id = $crewAccountData['crew_list']['id'] ?? null;
         $response = Http::withToken($this->jwtToken)->withHeaders($this->headers)
             ->get($this->apiBaseUrl . "/crews/{$crew_id}");
         $crewAccount = $response->json();
@@ -278,7 +275,7 @@ class CrewController extends BaseApiController
 
         return $crew;
     }
-    
+
     public function crew_edit($id = null)
     {
         $company_id = session('company_id');
@@ -363,15 +360,15 @@ class CrewController extends BaseApiController
     }
 
 
-  public function ceremony_details_show($id)
+    public function ceremony_details_show($id)
     {
         $company_id = session('company_id');
 
         $ceremony_details = DB::table('tbl_service_booking_for')
             ->leftJoin('master_crews', 'tbl_service_booking_for.crew_id', '=', 'master_crews.id')
-             ->leftJoin('tbl_event_ceremony_details', function($join) {
+            ->leftJoin('tbl_event_ceremony_details', function ($join) {
                 $join->on('tbl_service_booking_for.ceremony_no', '=', 'tbl_event_ceremony_details.ceremony_name')
-                     ->on('tbl_service_booking_for.tblevent_id', '=', 'tbl_event_ceremony_details.tblevent_id');
+                    ->on('tbl_service_booking_for.tblevent_id', '=', 'tbl_event_ceremony_details.tblevent_id');
             })
             ->leftJoin('master_ceremonies', 'tbl_event_ceremony_details.ceremony_name', '=', 'master_ceremonies.id')
             ->leftJoin('tbl_events', 'tbl_service_booking_for.tblevent_id', '=', 'tbl_events.id')
@@ -439,5 +436,50 @@ class CrewController extends BaseApiController
         }
 
         return view('api.crew.reportCeremony', compact('ceremony_details'));
+    }
+
+
+    public function crewCeremonyServicesMaster(Request $request, $id = null)
+    {
+        $this->initToken($request);
+        $crewAccount = $this->getCrewsById($id);
+        $company_id = session('company_id');
+
+        $ceremoniesData = MasterHelper::ceremony_master($company_id);
+        $services = MasterHelper::service_master($company_id);
+
+        // Initialize the variable with a default value
+        $crewCeremonyCharges = [];
+
+        $response = Http::withToken($this->jwtToken)
+            ->withHeaders($this->headers)
+            ->get($this->apiBaseUrl . "/crewCeremonyServicesData/{$id}");
+
+        if ($response->successful()) {
+            $data = $response->json();
+
+            // Check if data exists and is not empty
+            if (!empty($data)) {
+                $grouped = collect($data)->groupBy('ceremony.name');
+                $crewCeremonyCharges = $grouped->map(function ($items, $ceremonyName) {
+                    return [
+                        'ceremony_name' => $ceremonyName,
+                        'services' => $items->map(function ($item) {
+                            return [
+                                'service_name' => $item['service']['name'] ?? '—',
+                                'payment' => $item['payment'] ?? 0
+                            ];
+                        })->toArray()
+                    ];
+                })->values()->toArray();
+            }
+        }
+
+        return view('api.crew.crewCeremonyServicesMaster', compact(
+            'ceremoniesData',
+            'services',
+            'crewAccount',
+            'crewCeremonyCharges',
+        ));
     }
 }

@@ -14,7 +14,7 @@
       <div class="col-md-12">
         <ul class="breadcrumb mb-3">
           <li class="breadcrumb-item"><a href="{{ route('api.dashboard') }}">Home</a></li>
-          
+
           <li class="breadcrumb-item" aria-current="page">{{$breadcrumbTitle}}</li>
         </ul>
       </div>
@@ -175,6 +175,93 @@
                     </div>
                   </div>
                 </div>
+
+                <div class="row mb-3 card-header">
+                  <label class="col-md-2 col-form-label font-weight-bold">Counter Booking</label>
+                  <div class="col-md-10 d-flex flex-wrap">
+                    <div class="col-md-12 d-flex flex-wrap">
+                      <div class="form-check me-3 mt-2">
+                        <input class="form-check-input" type="checkbox" name="user_access[]" value="16" {{ in_array('16', $menuIds) ? 'checked' : '' }}>
+                        <label class="form-check-label" for="user_view">Material Master </label>
+                      </div>
+                      <div class="form-check me-3 mt-2">
+                        <input class="form-check-input" type="checkbox" name="user_access[]" value="16.1" {{ in_array('16.1', $menuIds) ? 'checked' : '' }}>
+                        <label class="form-check-label" for="user_add">Product Master </label>
+                      </div>
+                      <div class="form-check me-3 mt-2">
+                        <input class="form-check-input" type="checkbox" name="user_access[]" value="16.2" {{ in_array('16.2', $menuIds) ? 'checked' : '' }}>
+                        <label class="form-check-label" for="user_view">Material Entry </label>
+                      </div>
+                      <div class="form-check me-3 mt-2">
+                        <input class="form-check-input" type="checkbox" name="user_access[]" value="16.3" {{ in_array('16.3', $menuIds) ? 'checked' : '' }}>
+                        <label class="form-check-label" for="user_add">Material Entry Report </label>
+                      </div>
+                    </div>
+
+                    <div class="col-md-12 d-flex flex-wrap">
+                      <div class="form-check me-3 mt-2">
+                        <input class="form-check-input" type="checkbox" name="user_access[]" value="16.4" {{ in_array('16.4', $menuIds) ? 'checked' : '' }}>
+                        <label class="form-check-label" for="user_view">Counter Entry</label>
+                      </div>
+
+                      <div class="form-check me-3 mt-2">
+                        <input class="form-check-input" type="checkbox" name="user_access[]" value="16.5" {{ in_array('16.5', $menuIds) ? 'checked' : '' }}>
+                        <label class="form-check-label" for="user_view">Counter Booking View</label>
+                      </div>
+                      <div class="form-check me-3 mt-2">
+                        <input class="form-check-input" type="checkbox" name="user_access[]" value="16.6" {{ in_array('16.6', $menuIds) ? 'checked' : '' }}>
+                        <label class=" form-check-label" for="user_add">Counter Booking Details</label>
+                      </div>
+                      <div class="form-check me-3 mt-2">
+                        <input class="form-check-input" type="checkbox" name="user_access[]" value="16.7" {{ in_array('16.7', $menuIds) ? 'checked' : '' }}>
+                        <label class="form-check-label" for="user_view">Material Filter Report</label>
+                      </div>
+                      <div class="form-check me-3 mt-2">
+                        <input class="form-check-input" type="checkbox" name="user_access[]" value="16.8" {{ in_array('16.8', $menuIds) ? 'checked' : '' }}>
+                        <label class="form-check-label" for="user_view">Material Damage Entry</label>
+                      </div>
+                      <div class="form-check me-3 mt-2">
+                        <input class="form-check-input" type="checkbox" name="user_access[]" value="16.9" {{ in_array('16.9', $menuIds) ? 'checked' : '' }}>
+                        <label class="form-check-label" for="user_view">Counter Profit Loss Report</label>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+
+                <div class="row mb-3 card-header">
+                  <label class="col-md-2 col-form-label font-weight-bold">Attendance</label>
+                  <div class="col-md-10 d-flex flex-wrap">
+                    <div class="form-check me-3 mt-2">
+                      <input class="form-check-input" type="checkbox" name="user_access[]" value="17" {{ in_array('17', $menuIds) ? 'checked' : '' }}>
+                      <label class="form-check-label" for="user_view">Attendance</label>
+                    </div>
+                    <div class="form-check me-3 mt-2">
+                      <input class="form-check-input" type="checkbox" name="user_access[]" value="17.1" {{ in_array('17.1', $menuIds) ? 'checked' : '' }}>
+                      <label class="form-check-label" for="user_add">Attendance Report</label>
+                    </div>
+
+                    <div class="form-check me-3 mt-2">
+                      <input class="form-check-input" type="checkbox" name="user_access[]" value="17.2" {{ in_array('17.2', $menuIds) ? 'checked' : '' }}>
+                      <label class="form-check-label" for="user_add">Attendance Approval</label>
+                    </div>
+
+                    <div class="form-check me-3 mt-2">
+                      <input class="form-check-input" type="checkbox" name="user_access[]" value="17.3" {{ in_array('17.3', $menuIds) ? 'checked' : '' }}>
+                      <label class="form-check-label" for="user_add">Salary Slip</label>
+                    </div>
+
+                    <div class="form-check me-3 mt-2">
+                      <input class="form-check-input" type="checkbox" name="user_access[]" value="17.4" {{ in_array('17.4', $menuIds) ? 'checked' : '' }}>
+                      <label class="form-check-label" for="user_add">Add Leave</label>
+                    </div>
+
+
+                  </div>
+                </div>
+
+
+
                 <div class="row mb-3 card-header">
                   <label class="col-md-2 col-form-label font-weight-bold">Account</label>
                   <div class="col-md-10 d-flex flex-wrap">
@@ -195,8 +282,14 @@
                   <div class="col-md-10 d-flex flex-wrap">
                     <div class="form-check me-3 mt-2">
                       <input class="form-check-input" type="checkbox" name="user_access[]" value="11" {{ in_array('11', $menuIds) ? 'checked' : '' }}>
-                      <label class="form-check-label" for="user_add">Reports</label>
+                      <label class="form-check-label" for="user_add">Entry</label>
                     </div>
+
+                    <div class="form-check me-3 mt-2">
+                      <input class="form-check-input" type="checkbox" name="user_access[]" value="11.1" {{ in_array('11.1', $menuIds) ? 'checked' : '' }}>
+                      <label class="form-check-label" for="user_add">View</label>
+                    </div>
+
                   </div>
                 </div>
 
@@ -265,8 +358,14 @@
                       <input class="form-check-input" type="checkbox" name="user_access[]" value="14.3" {{ in_array('14.3', $menuIds) ? 'checked' : '' }}>
                       <label class="form-check-label" for="user_add">Event Reports</label>
                     </div>
+
                     <div class="form-check me-3 mt-2">
                       <input class="form-check-input" type="checkbox" name="user_access[]" value="14.4" {{ in_array('14.4', $menuIds) ? 'checked' : '' }}>
+                      <label class="form-check-label" for="user_add">Profit Loss Reports</label>
+                    </div>
+
+                    <div class="form-check me-3 mt-2">
+                      <input class="form-check-input" type="checkbox" name="user_access[]" value="14.5" {{ in_array('14.5', $menuIds) ? 'checked' : '' }}>
                       <label class="form-check-label" for="user_view">Quotation Reports</label>
                     </div>
                   </div>

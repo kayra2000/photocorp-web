@@ -134,6 +134,17 @@
             @csrf
 
             <div class="form-group">
+                <label for="role_type">Role Type</label>
+                <select name="role_type" id="role_type" class="form-control" required>
+                    <option value="">Select Role</option>
+                    <option value="admin">Admin</option>
+                    <option value="user">User</option>
+                    <option value="crew">Crew</option>
+                    <option value="editor">Editor</option>
+                    <option value="both">Crew-Editor(Both)</option>
+                </select>
+            </div>
+            <div class="form-group">
                 <label for="email">Mobile Number / Email</label>
                 <input type="text" class="form-control" name="email" id="email"
                     placeholder="Enter your mobile number or email" required>
@@ -154,7 +165,7 @@
     <script>
         const API_BASE_URL = "{{ $API_BASE_URL }}";
 
-        document.getElementById('forgotForm').addEventListener('submit', async function (e) {
+        document.getElementById('forgotForm').addEventListener('submit', async function(e) {
             e.preventDefault();
 
             const formData = new FormData(this);

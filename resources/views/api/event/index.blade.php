@@ -197,10 +197,10 @@ $isAdmin = session('user_role') == 'admin';
                                                     <label for="advanced_taken" class="col-sm-5 col-form-label fontweight">Advance</label>
                                                     <div class="col-sm-6">
                                                         <!--<input type="text" class="form-control input-design validate-numeric" name="advanced_taken" id="advanced_taken" value="{{ $eventName['advanced_taken'] ?? '0' }}" placeholder="Advance" @if(!empty($eventName)) readonly @endif>-->
-                                                      <input type="text" class="form-control input-design validate-numeric" name="advanced_taken" id="advanced_taken"
+                                                        <input type="text" class="form-control input-design validate-numeric" name="advanced_taken" id="advanced_taken"
                                                             value="{{ $eventName['advanced_taken'] ?? '0'}}"
                                                             placeholder="Advance"
-                                                          @if(!$isAdmin && !in_array('10.1', $menuIds)) readonly @endif
+                                                            @if(!$isAdmin && !in_array('10.1', $menuIds)) readonly @endif
                                                             @if(!empty($eventName)) readonly @endif>
 
 
@@ -298,10 +298,18 @@ $isAdmin = session('user_role') == 'admin';
                                                 @foreach($albumtypesData as $album)
                                                 <option value="{{ $album['id'] }}" {{ (isset($eventName['album_type']) && $eventName['album_type'] == $album['id']) ? 'selected' : '' }}>{{ $album['name'] }}</option>
                                                 @endforeach
-
-
                                             </select>
                                         </div>
+
+
+                                        <label for="post_prodction_album"
+                                            class="mt-3 col-md-2 col-lg-2  col-sm-2 col-form-label fontweight">No. of Albums</label>
+                                        <div class="mt-3 col-md-2 col-lg-2  col-sm-2">
+                                            <input type="text" name="no_of_albums" class="form-control input-design" id="no_of_albums"
+                                                placeholder="No. of Albums" value="{{ $eventName['no_of_albums'] ?? '' }}">
+                                        </div>
+
+
                                         <label for="cover_type"
                                             class="mt-3 col-md-2 col-lg-2  col-sm-2 col-form-label fontweight">Cover
                                             Type</label>
@@ -373,8 +381,7 @@ $isAdmin = session('user_role') == 'admin';
                                             <input type="text" name="post_prodction_remarks" class="form-control input-design" id="post_prodction_remarks"
                                                 placeholder="Remarks" value="{{ $eventName['post_prodction_remarks'] ?? '' }}">
                                         </div>
-                                        <label class="mb-2 col-md-2 col-lg-2  col-sm-2 col-form-label fontweight mb-3"></label>
-                                        <div class="mb-2 col-md-2 col-lg-2  col-sm-2 mb-3"></div>
+                                     
 
                                         <label for="highlight"
                                             class="mb-2 col-md-2 col-lg-2  col-sm-2 col-form-label fontweight mb-3">Highlight</label>
@@ -594,8 +601,8 @@ $isAdmin = session('user_role') == 'admin';
                                         @if (!empty($eventCeremony))
                                         @php $ceremonyData = $eventCeremony;
                                         @endphp
-                                        
-                                          <input type="hidden" name="old_ceremony_name" value="{{ $ceremonyData['ceremony']['name'] }}">
+
+                                        <input type="hidden" name="old_ceremony_name" value="{{ $ceremonyData['ceremony']['name'] }}">
                                         <input type="hidden" name="ceremony_id[]" value="{{ $eventCeremony['ceremony_id'] }}">
 
 
@@ -1206,7 +1213,7 @@ $isAdmin = session('user_role') == 'admin';
             const totalbill = billAmount - discount;
 
             // Validation check
-            if (isEdit && (totalbill > invoiceTotalBill && totalbill > customerPaymentTotalAdv)) {
+            if (isEdit && (totalbill < invoiceTotalBill && totalbill < customerPaymentTotalAdv)) {
                 await Swal.fire({
                     title: 'Validation Error',
                     text: `The total bill (${totalbill.toFixed(2)}) cannot exceed the invoice total bill (${invoiceTotalBill.toFixed(2)}) or customer payment advance (${customerPaymentTotalAdv.toFixed(2)}).`,
