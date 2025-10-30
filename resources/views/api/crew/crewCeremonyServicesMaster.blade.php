@@ -31,7 +31,7 @@
 
             <div class="col-md-4  d-flex justify-content-center">
                 <div class="total-enquiry-badge bg-light p-2 rounded">
-                   
+
                 </div>
             </div>
             <div class="col-md-4">
@@ -100,7 +100,10 @@
                             <form id="crewCeremonyForm" enctype="multipart/form-data">
                                 @csrf
                                 <div class="row">
-                                    <input type="hidden" name="crew_id" value="{{$crewAccount['id']}}">
+
+                                    <input type="hidden" name="crew_id" value="{{$crewAccount['id']??''}}">
+                                    <input type="hidden" name="company_id" id="company_id" value="{{$company_id}}">
+                                    <input type="hidden" id="edit_id" name="edit_id" value="">
 
                                     <div class="col-12">
                                         <div class="table-responsive">
@@ -182,6 +185,7 @@
                                                 <table class="table table-hover customPersistTable fixed-header-table" id="crewAccBookingTable">
                                                     <thead class="thead-red">
                                                         <tr id="headerRow">
+                                                            <th>Action</th>
                                                             <th scope="col" draggable="true">
                                                                 <div class="filter-container">
                                                                     <div class="filter-header">
@@ -235,11 +239,11 @@
                                                         </tr>
                                                     </thead>
 
-
                                                     <tbody>
                                                         @forelse ($crewCeremonyCharges as $ceremony)
                                                         @foreach ($ceremony['services'] as $index => $service)
                                                         <tr>
+                                                            <td><a href="#" class="action-edit" data-id="{{ $service['id'] ?? '' }}"><i class="fa fa-edit text-warning"></i></a></td>
                                                             @if ($index === 0)
                                                             <td rowspan="{{ count($ceremony['services']) }}">
                                                                 <strong>{{ $ceremony['ceremony_name'] }}</strong>
@@ -251,7 +255,7 @@
                                                         @endforeach
                                                         @empty
                                                         <tr>
-                                                            <td colspan="3" class="text-center">No charges found for this crew</td>
+                                                            <td colspan="4" class="text-center">No charges found for this crew</td>
                                                         </tr>
                                                         @endforelse
                                                     </tbody>
@@ -436,7 +440,112 @@
     }
 </style>
 
+<script>
+    $(document).on('click', '.action-edit', async function(e) {
+        e.preventDefault();
 
+        const companyId = document.getElementById('company_id').value;
+        const crewCeremonyCharges = $(this).data('id');
+
+        Swal.fire({
+            title: 'Are you sure?',
+            text: `Do you want to edit Crew Ceremony Service Charges ID: ${crewCeremonyCharges}?`,
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#aaa',
+            confirmButtonText: 'Yes, Edit it!',
+            reverseButtons: true
+        }).then(async (result) => {
+            if (result.isConfirmed) {
+
+                const jwtToken = await fetchJwtToken(); // ✅ get JWT before calling
+
+                fetch(`${API_BASE_URL}/crewServiceCharges/${crewCeremonyCharges}`, {
+                        method: 'GET',
+                        headers: {
+                            'Authorization': 'Bearer ' + jwtToken,
+                            'Accept': 'application/json',
+                            'X-Company-ID': companyId
+                        }
+                    })
+                    .then(res => res.json())
+                    .then(data => {
+                        console.log('✅ Crew service charges data:', data);
+
+                        if (data.message) {
+                            Swal.fire('Warning', data.message, 'warning');
+                            return;
+                        }
+
+                        // ✅ HIDE "Add Ceremony" button when editing
+                        $('#addMoreBtn1').hide();
+                        document.getElementById('edit_id').value = data.id;
+
+                        // ✅ Parse ceremonies & services data from hidden spans
+                        const ceremoniesData = JSON.parse(document.getElementById('ceremony-data').textContent);
+                        const servicesData = JSON.parse(document.getElementById('services-data').textContent);
+                        const tbody = document.getElementById('servicesTableBody');
+
+                        // ✅ Clear previous form rows
+                        tbody.innerHTML = '';
+
+                        // ✅ Create editable row with prefilled data
+                        const row = document.createElement('tr');
+                        row.classList.add('ceremony-row');
+
+                        row.innerHTML = `
+                    <td>
+                        <select class="form-control input-design" name="ceremony_id[]">
+                            <option value="" disabled>Select Ceremony</option>
+                            ${ceremoniesData.map(c => `
+                                <option value="${c.id}" ${c.id == data.ceremony_id ? 'selected' : ''}>
+                                    ${c.name}
+                                </option>
+                            `).join('')}
+                        </select>
+                    </td>
+                    <td>
+                        <select class="form-control input-design" name="service_id[]">
+                            <option value="" disabled>Select Service</option>
+                            ${servicesData.map(s => `
+                                <option value="${s.id}" ${s.id == data.service_id ? 'selected' : ''}>
+                                    ${s.name}
+                                </option>
+                            `).join('')}
+                        </select>
+                    </td>
+                    <td>
+                        <input type="text" name="payment[]" 
+                            class="form-control input-design validate-numeric" 
+                            placeholder="Enter Charges" 
+                            value="${data.payment || data.service_charge || ''}">
+                    </td>
+                    <td class="action-buttons" style="display:none;"> <!-- Hide + and × -->
+                        <button type="button" class="btn btn-sm btn-outline-success add-service-btn">+</button>
+                        <button type="button" class="btn btn-sm btn-outline-danger remove-btn">×</button>
+                    </td>
+                `;
+
+                        tbody.appendChild(row);
+                        const submitBtn = document.querySelector('#crewCeremonyForm button[type="submit"]');
+                        submitBtn.textContent = 'Update';
+                        submitBtn.dataset.editId = data.id; // store current ID for update use later
+
+                        // ✅ Scroll to form section
+                        $('html, body').animate({
+                            scrollTop: $("#crewCeremonyForm").offset().top - 100
+                        }, 500);
+
+                    })
+                    .catch(err => {
+                        console.error('❌ Error fetching data:', err);
+                        Swal.fire('Error', 'Something went wrong while fetching data', 'error');
+                    });
+            }
+        });
+    });
+</script>
 
 <!-- Filter Columns -->
 <script>
@@ -597,49 +706,53 @@
         const form = e.target;
         const formData = new FormData(form);
 
-        // Add crew_id from hidden input outside form (if it exists)
+        // 🟩 Add IDs
+        const editId = document.getElementById('edit_id')?.value || "";
         const crewIdInput = document.querySelector('input[name="crew_id"]');
+        const companyId = sessionStorage.getItem("company_id");
+
         if (crewIdInput && !formData.has('crew_id')) {
             formData.append('crew_id', crewIdInput.value);
         }
-
-        // Add company_id from session
-        const companyId = sessionStorage.getItem("company_id");
-        if (companyId) {
+        if (companyId && !formData.has('company_id')) {
             formData.append('company_id', companyId);
         }
 
-        // Debug: Log form data properly
-        console.log('Form Data Entries:');
-        for (let [key, value] of formData.entries()) {
-            console.log(`${key}: ${value}`);
+        const jwtToken = await fetchJwtToken();
+        if (!jwtToken) {
+            await Swal.fire({
+                icon: 'error',
+                title: 'Authentication Error',
+                text: 'JWT token is missing. Please log in again.'
+            });
+            return;
         }
 
-        // Confirm with user
-        const willSave = await Swal.fire({
+        // 🟦 Determine mode and API
+        const isEditMode = editId !== "";
+        const url = isEditMode ?
+            `${API_BASE_URL}/crewCeremonyServicesData/${editId}` :
+            `${API_BASE_URL}/crewCeremonyServicesData`;
+
+        const method = isEditMode ? 'POST' : 'POST'; // keep POST (PUT+FormData causes validation fail)
+        if (isEditMode) formData.append('_method', 'PUT'); // 🟢 Laravel recognizes this as PUT
+
+        const actionText = isEditMode ? 'update' : 'save';
+
+        // 🟩 Confirm before submit
+        const confirmResult = await Swal.fire({
             title: 'Are you sure?',
-            text: "Do you want to save these Crew Ceremony Service Charges?",
+            text: `Do you want to ${actionText} this Crew Ceremony Service Charges?`,
             icon: 'question',
             showCancelButton: true,
-            confirmButtonText: 'Yes, save it!',
+            confirmButtonText: `Yes, ${actionText} it!`,
             cancelButtonText: 'Cancel'
         });
-
-        if (!willSave.isConfirmed) return;
+        if (!confirmResult.isConfirmed) return;
 
         try {
-            const jwtToken = await fetchJwtToken();
-            if (!jwtToken) {
-                await Swal.fire({
-                    icon: 'error',
-                    title: 'Authentication Error',
-                    text: 'JWT token is missing. Please log in again.'
-                });
-                return;
-            }
-
-            const response = await fetch(`${API_BASE_URL}/crewCeremonyServicesData`, {
-                method: 'POST',
+            const response = await fetch(url, {
+                method: method,
                 headers: {
                     'Authorization': 'Bearer ' + jwtToken,
                     'Accept': 'application/json',
@@ -655,26 +768,25 @@
                 await Swal.fire({
                     icon: 'success',
                     title: 'Success!',
-                    text: 'Crew ceremony service charges saved successfully.',
-                    confirmButtonText: 'OK'
+                    text: isEditMode ?
+                        'Crew ceremony service charges updated successfully.' :
+                        'Crew ceremony service charges saved successfully.'
                 });
 
                 // Reset form
                 form.reset();
-                window.location.reload();
+                document.getElementById('edit_id').value = "";
 
-                // Remove dynamically added rows except the first one
-                const tbody = document.getElementById('servicesTableBody');
-                const rows = tbody.querySelectorAll('tr');
-                rows.forEach((row, index) => {
-                    if (index > 0) {
-                        row.remove();
-                    }
+                // 🟢 Change button back to "Save"
+                const submitBtn = form.querySelector('button[type="submit"]');
+                submitBtn.textContent = 'Save';
+
+                // 🟢 Show add/remove buttons again
+                document.querySelectorAll('.add-service-btn, .remove-btn').forEach(btn => {
+                    btn.style.display = '';
                 });
 
-                // Optionally reload or redirect
-                // window.location.reload();
-
+                window.location.reload();
             } else if (response.status === 422) {
                 // Validation errors
                 let errorHtml = '<ul class="mb-0 ps-3 small text-start">';
@@ -688,37 +800,13 @@
                 await Swal.fire({
                     icon: 'warning',
                     title: 'Validation Error!',
-                    html: `<div><strong class="d-block mb-2">Please fix the following issues:</strong>${errorHtml}</div>`,
+                    html: `<div><strong>Please fix the following issues:</strong>${errorHtml}</div>`,
                 });
-            } else if (response.status === 401) {
-                const errorMsg = result.error || result.message || '';
-                if (errorMsg.toLowerCase().includes("token has expired")) {
-                    await Swal.fire({
-                        icon: 'error',
-                        title: 'Session Expired',
-                        text: 'Your session has expired. Redirecting to login...'
-                    });
-
-                    await fetch('/clear-session', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-                        }
-                    });
-                    window.location.href = "/";
-                } else {
-                    await Swal.fire({
-                        icon: 'error',
-                        title: 'Unauthorized',
-                        text: errorMsg || 'Please log in again.'
-                    });
-                }
             } else {
                 await Swal.fire({
                     icon: 'error',
                     title: 'Error!',
-                    text: result.message || 'An error occurred while saving the charges.',
+                    text: result.message || 'An error occurred while saving data.',
                 });
             }
         } catch (error) {
@@ -726,11 +814,13 @@
             await Swal.fire({
                 icon: 'error',
                 title: 'Network Error',
-                text: error.message || 'Failed to connect to the server. Please try again.',
+                text: error.message || 'Failed to connect to server.',
             });
         }
     });
 </script>
+
+
 
 
 <script>

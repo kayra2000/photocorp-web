@@ -27,13 +27,14 @@ class AttendanceController extends BaseApiController
         parent::__construct();
         $this->middleware('check.jwt');
     }
-    public function index(Request $request)
+
+   public function index(Request $request)
     {
         $this->initToken($request);
         $company_id = session('company_id');
         $breadcrumbTitle = 'My Attendance';
 
-         $user = session('user_id');
+        $user = session('user_id');
         $month = $request->get('month', date('Y-m'));
         $daysInMonth = Carbon::parse($month . '-01')->daysInMonth;
 
@@ -46,6 +47,8 @@ class AttendanceController extends BaseApiController
             ->whereYear('attendance_date', Carbon::parse($month)->year)
             ->get()
             ->keyBy('attendance_date');
+
+        // dd($attendanceData);
 
         $holidays = DB::table('holiday')
             ->where('company_id', $company_id)
@@ -103,7 +106,7 @@ class AttendanceController extends BaseApiController
         $company_id = session('company_id');
         $breadcrumbTitle = 'Attendance Approval';
 
-        $user = 3; // Static for now
+        $user = session('user_id');
         $month = $request->get('month', date('Y-m'));
         $daysInMonth = Carbon::parse($month . '-01')->daysInMonth;
 
@@ -125,7 +128,7 @@ class AttendanceController extends BaseApiController
             'attendanceEdit'
         ));
     }
-    public function report(Request $request)
+   public function report(Request $request)
     {
         $this->initToken($request);
         $company_id = session('company_id');
@@ -141,6 +144,9 @@ class AttendanceController extends BaseApiController
             ->whereYear('attendance_date', Carbon::parse($month)->year)
             ->get()
             ->groupBy('user_id');
+
+            // dd($attendanceRecords);
+
 
         // Strictly current month holidays
         $startDate = Carbon::parse($month . '-01')->startOfMonth()->format('Y-m-d');
@@ -168,7 +174,7 @@ class AttendanceController extends BaseApiController
         $company_id = session('company_id');
         $breadcrumbTitle = 'Create Salary Slip';
 
-        $user = 3; // Static for now
+        $user = session('user_id');
         $month = $request->get('month', date('Y-m'));
         $daysInMonth = Carbon::parse($month . '-01')->daysInMonth;
 

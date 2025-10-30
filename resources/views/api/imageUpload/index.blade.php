@@ -63,6 +63,8 @@
                     <li class="breadcrumb-item active" aria-current="page">{{ $breadcrumbTitle }}</li>
                 </ul>
             </div>
+
+
             @include('api.layout.alerts')
             <div class="row align-items-center">
                 <div class="col-md-4">
@@ -97,6 +99,14 @@
                     <form id="imageUploadForm" enctype="multipart/form-data" action="javascript:void(0)">
                         @csrf
                         <div class="row">
+                            <div class="col text-end">
+                                <a href="{{ route('api.faceRecImageByEventId', ['id' => $event_id]) }}">
+                                    <button type="button" class="btn btn-primary btn-sm btn-style">
+                                        Face Recognition
+                                    </button>
+                                </a>
+                            </div>
+
                             <div class="p-4">
                                 <div class="d-flex justify-content-between align-items-center mb-3">
                                     <h5 class="mb-0">{{ $breadcrumbTitle }}</h5>
@@ -152,7 +162,7 @@
                                             </div>
                                         </div>
 
-                                    
+
                                         <svg id="upload-icon" xmlns="http://www.w3.org/2000/svg"
                                             style="display: inline;" width="48" height="48" fill="#6c757d"
                                             class="bi bi-cloud-arrow-up mb-2" viewBox="0 0 16 16">
@@ -205,7 +215,7 @@
                                                 id="modalCheck">
                                             <label for="modalCheck" class="circle-checkbox-label"></label>
                                         </div>
-                                       
+
 
                                         <button id="nextBtn" class="nav-button ms-5"><i
                                                 class="fa-solid fa-forward"></i></button>

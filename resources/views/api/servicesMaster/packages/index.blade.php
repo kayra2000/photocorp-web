@@ -1359,6 +1359,12 @@ document.addEventListener("DOMContentLoaded", function() {
     document.getElementById('packageForm').addEventListener('submit', async function(e) {
         e.preventDefault();
         console.log("Form submission triggered");
+            cleanupEmptyRows();
+
+            // Validate form before submission
+    if (!validateFormBeforeSubmit()) {
+        return;
+    }
 
         const form = e.target;
         const formData = new FormData(form);
@@ -1453,6 +1459,84 @@ document.addEventListener("DOMContentLoaded", function() {
         }
     });
 });
+
+function validateFormBeforeSubmit() {
+    const packageType = document.querySelector('input[name="package_type"]:checked').value;
+    let isValid = true;
+    let errorMessage = '';
+
+    if (packageType === 'Event') {
+        const eventRows = document.querySelectorAll('#servicesTableBody tr');
+        eventRows.forEach((row, index) => {
+            const ceremonySelect = row.querySelector('select[name="ceremony_name[]"]');
+            const serviceSelect = row.querySelector('select[name="services[]"]');
+            const qtyInput = row.querySelector('input[name="qty[]"]');
+            
+            if (ceremonySelect && serviceSelect && qtyInput) {
+                if (ceremonySelect.value && serviceSelect.value && !qtyInput.value) {
+                    isValid = false;
+                    errorMessage = `Please enter Team Members for row ${index + 1} in Event section`;
+                    qtyInput.focus();
+                }
+            }
+        });
+    } else if (packageType === 'Ceremony') {
+        const ceremonyRows = document.querySelectorAll('#ceremonyTableBody tr');
+        ceremonyRows.forEach((row, index) => {
+            const ceremonySelect = row.querySelector('select[name="ceremony_name[]"]');
+            const serviceSelect = row.querySelector('select[name="services[]"]');
+            const qtyInput = row.querySelector('input[name="qty[]"]');
+            const priceInput = row.querySelector('input[name="price[]"]');
+            
+            if (ceremonySelect && serviceSelect && qtyInput && priceInput) {
+                if (ceremonySelect.value && serviceSelect.value && (!qtyInput.value || !priceInput.value)) {
+                    isValid = false;
+                    errorMessage = `Please fill all fields for row ${index + 1} in Ceremony section`;
+                    if (!qtyInput.value) qtyInput.focus();
+                    else if (!priceInput.value) priceInput.focus();
+                }
+            }
+        });
+    }
+
+    if (!isValid) {
+        Swal.fire({
+            icon: 'error',
+            title: 'Validation Error',
+            text: errorMessage
+        });
+    }
+
+    return isValid;
+}
+
+// Add this function to clean up empty rows before submission
+function cleanupEmptyRows() {
+    // For Event table
+    const eventRows = document.querySelectorAll('#servicesTableBody tr');
+    eventRows.forEach(row => {
+        const serviceSelect = row.querySelector('select[name="services[]"]');
+        const qtyInput = row.querySelector('input[name="qty[]"]');
+        
+        // Remove rows with no service selected and no qty
+        if ((!serviceSelect || !serviceSelect.value) && (!qtyInput || !qtyInput.value)) {
+            row.remove();
+        }
+    });
+
+    // For Ceremony table
+    const ceremonyRows = document.querySelectorAll('#ceremonyTableBody tr');
+    ceremonyRows.forEach(row => {
+        const serviceSelect = row.querySelector('select[name="services[]"]');
+        const qtyInput = row.querySelector('input[name="qty[]"]');
+        const priceInput = row.querySelector('input[name="price[]"]');
+        
+        // Remove rows with no service selected, no qty, and no price
+        if ((!serviceSelect || !serviceSelect.value) && (!qtyInput || !qtyInput.value) && (!priceInput || !priceInput.value)) {
+            row.remove();
+        }
+    });
+}
 </script>
 
 <script>

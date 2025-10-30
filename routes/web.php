@@ -56,6 +56,15 @@ use Illuminate\Http\Request;
 
 // Customer Section
 
+// No need Authentication
+// Keep your existing POST route for the actual search
+Route::post('/search-similar/{id}', [ImageUploadController::class, 'searchSimilar'])->name('searchSimilar');
+// Add a GET route for QR code access
+Route::get('/search-similar/{id}', [ImageUploadController::class, 'searchSimilarPage'])
+    ->name('searchSimilarPage');
+Route::post('/download-images-zip', [ImageUploadController::class, 'downloadImagesZip'])->name('downloadImagesZip');
+    
+
 Route::get('/', [LoginController::class, 'login'])->name('api.login');
 // forgot password web
 Route::get('/forgot-password', [LoginController::class, 'forgotPassword'])->name('api.forgotPass');
@@ -87,8 +96,6 @@ Route::post('/store-token', function (Request $request) {
 Route::get('/get-token', function () {
     return response()->json(['token' => session('jwt_token')]);
 });
-
-
 
 
 
@@ -175,6 +182,7 @@ Route::middleware(['check.jwt'])->group(function () {
         Route::get('/crew-account-list-by-crew-id/{id}', [CrewController::class, 'crewAccountCreate'])->name('api.crew.crewAccountCreate');
         Route::get('/crew-account-details/{id}', [CrewController::class, 'crewAccountDetails'])->name('api.crew.crewAccountDetails');
         Route::get('/report_ceremony', [CrewController::class, 'reportCeremony'])->name('api.reportCeremony')->middleware('check.menu:14.5');
+        Route::get('/event_report_ceremony', [CrewController::class, 'reportEvent'])->name('api.reportEvent')->middleware('check.menu:14.7');
 
         // EditingOrderController
         Route::get('/lab-booking-report', [EditingOrderController::class, 'labBookingReport'])->name('api.labBookingReport')->middleware('check.menu:7.2');
@@ -297,7 +305,6 @@ Route::middleware(['check.jwt'])->group(function () {
 
         Route::get('/image-recognition/{id}', [ImageUploadController::class, 'faceRecognizeByEventId'])->name('api.faceRecImageByEventId');
 
-        Route::post('/search-similar/{id}', [ImageUploadController::class, 'searchSimilar'])->name('api.searchSimilar');
 
         Route::post('/download-images-zip', [ImageUploadController::class, 'downloadImagesZip'])->name('api.downloadImagesZip');
 

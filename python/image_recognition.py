@@ -1,6 +1,15 @@
 #!/usr/bin/env python3
+import warnings
 import sys
 import os
+
+# Suppress ALL warnings (especially pkg_resources deprecation)
+warnings.filterwarnings("ignore")
+
+# Optional: Redirect stderr to null (if you still get output)
+sys.stderr = open(os.devnull, 'w')
+
+# Now import face_recognition
 import json
 import face_recognition
 import pickle
@@ -103,8 +112,8 @@ def is_cache_outdated():
 def main():
     try:
         if len(sys.argv) < 2:
-            print(json.dumps({"error": "No uploaded image path provided"}))
-            sys.exit(1)
+               print(json.dumps({"error": "No face detected..."}))
+        sys.exit(1)
 
         uploaded_image_path = sys.argv[1]
 
@@ -224,16 +233,15 @@ def main():
                 except Exception:
                     continue
 
-        # Sort by closeness (smallest distance = best match)
+              # Sort by closeness (smallest distance = best match)
         similar_images.sort(key=lambda x: x["distance"])
 
         # Return top matches
         result = [img["filename"] for img in similar_images[:20]]
+        
+        # ONLY print valid JSON, nothing else
         print(json.dumps(result))
-
-    except Exception as e:
-        print(json.dumps({"error": f"Script execution failed: {str(e)}"}))
-        sys.exit(1)
+        sys.exit(0)  # Clean exit
 
 if __name__ == "__main__":
     main()

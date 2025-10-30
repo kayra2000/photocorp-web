@@ -92,17 +92,27 @@
             </div>
 
             <div class="row mb-3">
-                <div class="col-md-3">
+                <div class="col-md-2">
                     <label for="from_date" class="form-label">From Date<span class="text-danger">*</span></label>
                     <input type="date" id="from_date" class="form-control" value="{{ date('Y-m-d') }}" required>
                 </div>
 
-                <div class="col-md-3">
+                <div class="col-md-2">
                     <label for="to_date" class="form-label">To Date</label>
                     <input type="date" id="to_date" class="form-control">
                 </div>
 
-                <div class="col-md-3">
+                <div class="col-md-2">
+                    <label for="start_time" class="form-label">Start Time<span class="text-danger">*</span></label>
+                    <input type="time" id="start_time" class="form-control" required>
+                </div>
+
+                <div class="col-md-2">
+                    <label for="end_time" class="form-label">End Time<span class="text-danger">*</span></label>
+                    <input type="time" id="end_time" class="form-control" required>
+                </div>
+
+                <div class="col-md-2">
                     <label for="employee_name" class="form-label">Name<span class="text-danger">*</span></label>
                     <select id="employee_name" class="form-select select2" required>
                         <option value="" disabled selected>Select</option>
@@ -115,8 +125,8 @@
 
 
 
-                <div class="col-md-3">
-                    <label class="mb-2">Attendance Type<span class="text-danger">*</span></label>
+                <div class="col-md-2">
+                    <label class="mb-2">Att Type<span class="text-danger">*</span></label>
                     <div class="d-flex">
                         <select id="attendance_type" class="form-select" required>
                             <option value="" disabled selected>Select</option>
@@ -163,7 +173,9 @@
                             @php
                             $date=$month . '-' . str_pad($d, 2, '0' , STR_PAD_LEFT);
                             $records=$attendanceRecords[$emp->id] ?? collect();
+
                             $att = $records->firstWhere('attendance_date', $date);
+
 
                             $holiday = $holidays[$date] ?? null;
                             $today = date('Y-m-d');
@@ -185,7 +197,15 @@
                             default => 'bg-light text-dark',
                             };
                             $title = '';
-                            if($status == 'P') $totalPresent++;
+                            if($status == 'P')
+                            {
+                            $startTime = $att->att_time ? date('h:i A', strtotime($att->att_time)) : '';
+                            $endTime = $att->end_time ? date('h:i A', strtotime($att->end_time)) : '';
+                            $status = "<div class='fs-6'>{$startTime}</div>
+                            <div class='fs-6'>{$endTime}</div>";
+                            $totalPresent++;
+                            }
+
                             } else {
                             if ($date > $today) {
                             $status = ''; // future dates empty
@@ -198,7 +218,11 @@
                             }
                             @endphp
                             <td class="day-cell {{ $class }} fw-bold" @if($title) title="{{ $title }}" @endif>
+                                @if($att && $att->attendance_type == 'P')
+                                {!! $status !!}
+                                @else
                                 {{ $status }}
+                                @endif
                             </td>
                             @endfor
 
@@ -274,11 +298,12 @@
             let totalPresent = 0;
 
             for (let d = 1; d <= daysInMonth; d++) {
-                const date = `${month}-${String(d).padStart(2,'0')}`;
+                const date = `${month}-${String(d).padStart(2, '0')}`;
                 const record = emp.records.find(r => r.attendance_date === date);
                 let status = '';
                 let cls = '';
                 let title = '';
+                let timeHtml = '';
 
                 if (holidays[date]) {
                     status = holidays[date].leave_type || 'HL';
@@ -295,7 +320,17 @@
                         'LWP': 'bg-light text-dark',
                         'HD': 'bg-light text-dark'
                     } [status] || 'bg-light text-dark';
-                    if (status === 'P') totalPresent++;
+
+                    if (status === 'P') {
+                        totalPresent++;
+
+                        const startTime = record.att_time ? record.att_time : '';
+                        const endTime = record.end_time ? record.end_time : '';
+                        timeHtml = `
+                <div class='fs-6'>${startTime}</div>
+                <div class='fs-6'>${endTime}</div>
+            `;
+                    }
                 } else {
                     const todayStr = new Date().toISOString().slice(0, 10);
                     if (date > todayStr) {
@@ -307,7 +342,9 @@
                     }
                 }
 
-                row += `<td class="day-cell ${cls} fw-bold" ${title ? `title="${title}"` : ''}>${status}</td>`;
+                row += `<td class="day-cell ${cls} fw-bold" ${title ? `title="${title}"` : ''}>
+                ${status === 'P' ? timeHtml : status}
+            </td>`;
             }
 
             row += `<td class="fw-bold">${totalPresent}</td></tr>`;
@@ -321,12 +358,14 @@
     document.getElementById("saveAttendance").addEventListener("click", async () => {
         const fromDate = document.getElementById("from_date").value;
         const toDate = document.getElementById("to_date").value;
+        const startTime = document.getElementById("start_time").value;
+        const endTime = document.getElementById("end_time").value;
         const employeeId = document.getElementById("employee_name").value;
         const attendanceType = document.getElementById("attendance_type").value;
         const companyId = document.getElementById("company_id").value;
 
         if (!fromDate || !employeeId || !attendanceType) {
-            alert("Please fill in all required fields.");
+            Swal.fire("Please fill in all required fields.");
             return;
         }
 
@@ -345,6 +384,8 @@
                 employee_id: employeeId,
                 from_date: fromDate,
                 to_date: toDate,
+                att_time: startTime,
+                end_time: endTime,
                 attendance_type: attendanceType
             })
         });
@@ -352,12 +393,28 @@
         const result = await response.json();
 
         if (result.success) {
-            alert("Attendance saved successfully!");
+            Swal.fire("Attendance saved successfully!");
             loadAttendanceReport();
         } else {
-            alert(result.message || "Error saving attendance.");
+            Swal.fire(result.message || "Error saving attendance.");
         }
     });
 </script>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        let now = new Date();
+
+        // Format hours and minutes to HH:MM
+        let hours = now.getHours().toString().padStart(2, '0');
+        let minutes = now.getMinutes().toString().padStart(2, '0');
+        let currentTime = `${hours}:${minutes}`;
+
+        // Set default time for both inputs
+        document.getElementById('start_time').value = currentTime;
+        document.getElementById('end_time').value = currentTime;
+    });
+</script>
+
+
 
 @endsection

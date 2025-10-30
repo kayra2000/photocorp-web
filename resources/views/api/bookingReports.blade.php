@@ -39,8 +39,7 @@ $ceremonies = $eventData['get_ceremony_data'];
 
 <!-- Your dashboard content goes here -->
 <style>
-
- /* Responsive */
+    /* Responsive */
     @media (max-width: 768px) {
         .action-buttons {
             flex-direction: column;
@@ -127,7 +126,7 @@ $ceremonies = $eventData['get_ceremony_data'];
         padding: 0px 0px !important;
     }
 
-   
+
 
     .company-name {
         font-size: 2rem;
@@ -318,6 +317,14 @@ $ceremonies = $eventData['get_ceremony_data'];
             top: 40%;
             left: 0;
         }
+    }
+
+    .description-cell {
+        white-space: normal !important;
+        /* allow wrapping */
+        word-break: break-word;
+        overflow-wrap: break-word;
+        text-align: justify;
     }
 </style>
 <!-- [ Main Content ] start -->
@@ -628,17 +635,14 @@ $ceremonies = $eventData['get_ceremony_data'];
                         <td>
                             {{ !empty($ceremony['ceremony_start_time']) ? date('h:i A', strtotime($ceremony['ceremony_start_time'])) : '-' }}
                         </td>
-                        <td>
-                            {{-- Booking names --}}
-                            <!-- {{ $bookingNames ?: ($ceremony['service_booking_for_names'] ?? '') }} -->
-
-                            {{-- Service details with qty --}}
+                        <td class="description-cell">
                             @if (!empty($output))
                             <div class="ms-3">{{ implode(', ', $output) }}</div>
                             @else
                             <div class="ms-3 text-muted">-</div>
                             @endif
                         </td>
+
 
                         <td class="text-end"></td>
 
@@ -846,15 +850,15 @@ $ceremonies = $eventData['get_ceremony_data'];
     function printWithHeader() {
         window.print(); // just print normally
     }
-    
-     function shareWhatsApp() {
+
+    function shareWhatsApp() {
         const text = encodeURIComponent(
             "Check out our photo studio services quotation! Professional photography at competitive rates."
         );
         window.open(`https://wa.me/?text=${text}`, "_blank");
     }
 
-  
+
 
     function printWithoutHeader() {
         const header = document.querySelector('.header-section');

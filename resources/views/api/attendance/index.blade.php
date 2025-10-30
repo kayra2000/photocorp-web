@@ -31,8 +31,37 @@
                 <button id="searchBtn" class="btn btn-primary">Search</button>
             </div>
             <div>
-                <span class="fw-bold me-3">{{ date('d-m-Y') }}</span>
-                <button id="markTodayBtn" class="btn btn-success">Present</button>
+                <span class="fw-bold me-2">{{ date('d-m-Y') }}</span>
+                <span id="liveTime" class="fw-bold me-3"></span>
+
+                @php
+                use Carbon\Carbon;
+
+                $date = Carbon::now('Asia/Kolkata')->toDateString();
+                $attRecord = $attendanceData->get($date);
+
+                $showButton = true;
+                $btnText = '';
+                $btnClass = '';
+
+                if (!$attRecord || empty($attRecord->att_time)) {
+
+                $btnText = 'In';
+                $btnClass = 'btn-success';
+                } elseif (!empty($attRecord->att_time) && empty($attRecord->end_time)) {
+
+                $btnText = 'Out';
+                $btnClass = 'btn-secondary';
+                } else {
+                $showButton = false;
+                }
+                @endphp
+
+                @if($showButton)
+                <button id="markTodayBtn" class="btn {{ $btnClass }}">
+                    {{ $btnText }}
+                </button>
+                @endif
             </div>
         </div>
 
@@ -58,26 +87,29 @@
                         @php $totalPresent = 0; @endphp
                         @for($d = 1; $d <= $daysInMonth; $d++)
                             @php
-                            $date=$month . '-' . str_pad($d,2,'0',STR_PAD_LEFT);
+                            $date=$month . '-' . str_pad($d, 2, '0' , STR_PAD_LEFT);
                             $attRecord=$attendanceData[$date] ?? null;
                             $status='-' ;
                             $class='bg-light' ;
                             $title='' ;
 
                             if($attRecord) {
-                            if(property_exists($attRecord,'leave_type') && in_array($attRecord->leave_type,['WL','HL'])) {
+                            if(isset($attRecord->leave_type) && in_array($attRecord->leave_type, ['WL','HL'])) {
                             $status = $attRecord->leave_type;
                             $class = 'bg-warning';
                             $title = $attRecord->holiday_title ?? '';
-                            } elseif(property_exists($attRecord,'attendance_type') && $attRecord->attendance_type == 'P') {
-                            $status = 'P';
+                            } elseif(isset($attRecord->attendance_type) && $attRecord->attendance_type == 'P') {
+                            $startTime = $attRecord->att_time ? date('h:i A', strtotime($attRecord->att_time)) : '';
+                            $endTime = $attRecord->end_time ? date('h:i A', strtotime($attRecord->end_time)) : '';
+                            $status = "<div class='fs-6'>{$startTime}</div>
+                            <div class='fs-6'>{$endTime}</div>";
                             $class = 'bg-success';
                             $totalPresent++;
                             } else {
                             $status = 'A';
                             $class = 'bg-danger';
                             }
-                            }else {
+                            } else {
                             if($date < date('Y-m-d')) {
                                 $status='A' ;
                                 $class='bg-danger' ;
@@ -85,7 +117,7 @@
                                 }
                                 @endphp
                                 <td class="day-cell {{ $class }} text-white fw-bold" data-day="{{ $d }}" @if($title) title="{{ $title }}" @endif>
-                                {{ $status }}
+                                {!! $status !!}
                                 </td>
                                 @endfor
                                 <td id="totalPresent" class="fw-bold">{{ $totalPresent }}</td>
@@ -103,12 +135,21 @@
     async function markAttendanceToday() {
         const today = new Date();
         const day = today.getDate();
-        const month = today.toISOString().slice(0, 7);
-        const dateStr = `${month}-${String(day).padStart(2,'0')}`;
-        const cell = document.querySelector(`.day-cell[data-day="${day}"]`);
-        const cells = cell ? cell.textContent.trim() : '';
+        const month = String(today.getMonth() + 1).padStart(2, '0');
+        const year = today.getFullYear();
+        const fullDate = `${year}-${month}-${String(day).padStart(2,'0')}`;
 
-        if (cells === "HL" || cells === "WL") {
+        let formattedTime = document.getElementById("liveTime").textContent;
+
+        const [time, modifier] = formattedTime.split(' ');
+        let [hours, minutes, seconds] = time.split(':');
+
+        const dateTime = `${hours}:${minutes} ${modifier}`;
+
+        const cell = document.querySelector(`.day-cell[data-day="${day}"]`);
+        const cellText = cell ? cell.textContent.trim() : '';
+
+        if (cellText === "HL" || cellText === "WL") {
             Swal.fire({
                 icon: "warning",
                 title: "Holiday!",
@@ -119,11 +160,20 @@
             return;
         }
 
+        const markBtn = document.getElementById("markTodayBtn");
+        const actionType = markBtn.innerText.trim(); // either 'In' or 'Out'
+
         const formData = new FormData();
         formData.append("company_id", companyId);
         formData.append("user_id", userId);
-        formData.append("attendance_date", dateStr);
+        formData.append("attendance_date", fullDate);
         formData.append("attendance_type", "P");
+
+        if (actionType === "In") {
+            formData.append("att_time", dateTime);
+        } else if (actionType === "Out") {
+            formData.append("end_time", dateTime);
+        }
 
         const jwtToken = await fetchJwtToken();
         if (!jwtToken) return;
@@ -138,25 +188,43 @@
                 },
                 body: formData
             });
+
             const result = await response.json();
+
             if (response.ok) {
                 Swal.fire({
                     icon: "success",
-                    title: "Attendance Marked",
+                    title: `Attendance ${actionType === "In" ? "In" : "Out"} Marked`,
                     timer: 1500,
                     showConfirmButton: false
                 });
+
                 if (cell) {
                     cell.classList.remove("bg-danger", "bg-warning", "bg-light");
                     cell.classList.add("bg-success");
-                    cell.textContent = "P";
+
+                    // ✅ Update cell content dynamically
+                    if (actionType === "In") {
+                        cell.innerHTML = `<div class="fs-6">${dateTime}</div>`;
+                        markBtn.innerText = "Out";
+                        markBtn.classList.remove("btn-success");
+                        markBtn.classList.add("btn-secondary");
+                    } else {
+                        // If already has In time, append Out time below it
+                        const existingInTime = cell.querySelector("div")?.textContent || "";
+                        cell.innerHTML = `<div class="fs-6">${existingInTime}</div><div class="fs-6">${dateTime}</div>`;
+                        markBtn.remove(); // Hide button after Out
+                    }
                 }
+
                 updateTotalPresent();
-            } else Swal.fire({
-                icon: "error",
-                title: "Error",
-                text: result.message
-            });
+            } else {
+                Swal.fire({
+                    icon: "error",
+                    title: "Error",
+                    text: result.message
+                });
+            }
         } catch (err) {
             Swal.fire({
                 icon: "error",
@@ -169,7 +237,7 @@
     function updateTotalPresent() {
         let count = 0;
         document.querySelectorAll(".day-cell").forEach(cell => {
-            if (cell.textContent.trim() === "P") count++;
+            if (cell.classList.contains("bg-success")) count++;
         });
         document.getElementById("totalPresent").textContent = count;
     }
@@ -177,10 +245,10 @@
     document.getElementById("markTodayBtn").addEventListener("click", markAttendanceToday);
 
     document.getElementById("searchBtn").addEventListener("click", async () => {
-        const month = document.getElementById("monthPicker").value;
-        let [year, monthNum] = month.split('-');
-        monthNum = String(monthNum).padStart(2, '0');
-        const daysInMonth = new Date(year, monthNum, 0).getDate();
+        const monthVal = document.getElementById("monthPicker").value;
+        let [year, month] = monthVal.split('-');
+        month = String(month).padStart(2, '0');
+        const daysInMonth = new Date(year, month, 0).getDate();
 
         const jwtToken = await fetchJwtToken();
         if (!jwtToken) return;
@@ -195,21 +263,22 @@
             body: new URLSearchParams({
                 company_id: companyId,
                 user_id: userId,
-                month: month
+                month: monthVal
             })
         });
 
         const result = await response.json();
         const data = result.data || [];
 
+        console.log(data);
+
         const headerRow1 = document.querySelector("#attendanceHeader tr:nth-child(1)");
         const headerRow2 = document.querySelector("#attendanceHeader tr:nth-child(2)");
         headerRow1.innerHTML = '<th rowspan="2">Employee Name</th>';
         headerRow2.innerHTML = '';
-
         for (let d = 1; d <= daysInMonth; d++) {
             headerRow1.innerHTML += `<th>${d}</th>`;
-            const dayName = new Date(`${year}-${monthNum}-${String(d).padStart(2,'0')}`).toLocaleString('en-US', {
+            const dayName = new Date(`${year}-${month}-${String(d).padStart(2,'0')}`).toLocaleString('en-US', {
                 weekday: 'short'
             });
             headerRow2.innerHTML += `<th>${dayName}</th>`;
@@ -217,35 +286,60 @@
         headerRow1.innerHTML += '<th rowspan="2">Total Present</th>';
 
         const bodyRow = document.querySelector("#attendanceBody tr");
+        bodyRow.innerHTML = `<td class="fw-bold">${data.length>0 ? data[0].user_name : 'Employee'}</td>`;
         let totalPresent = 0;
-        const userName = data.length > 0 ? data[0].user_name : "Employee";
-        bodyRow.innerHTML = `<td class="fw-bold">${userName}</td>`;
 
         for (let d = 1; d <= daysInMonth; d++) {
-            const date = `${year}-${monthNum}-${String(d).padStart(2,'0')}`;
+            const date = `${year}-${month}-${String(d).padStart(2,'0')}`;
             const record = data.find(r => r.attendance_date === date);
+            let status = '-',
+                cls = 'bg-light',
+                title = '';
 
-            let status = "-",
-                cls = "bg-light",
-                title = "";
-
-            if (record && ["WL", "HL"].includes(record.leave_type)) {
+            if (record && ['WL', 'HL'].includes(record.leave_type)) {
                 status = record.leave_type;
-                cls = "bg-warning";
+                cls = 'bg-warning';
                 title = record.holiday_title || '';
-            } else if (record && record.attendance_type === "P") {
-                status = "P";
-                cls = "bg-success";
+            } else if (record && record.attendance_type === 'P') {
+                status = `<div class="fs-6">${record.att_time ?? ''}</div><div class="fs-6">${record.end_time ?? ''}</div>`;
+                cls = 'bg-success';
                 totalPresent++;
-            } else {
-                status = "-";
-                cls = "bg-light";
+            } else if (record) {
+                const recordDate = record.attendance_date
+                const today = new Date();
+                const formattedDate = today.toISOString().slice(0, 10);
+
+                if (recordDate < formattedDate) {
+                    status = 'A';
+                    cls = 'bg-danger';
+                } else {
+                    status = '-';
+                    cls = 'bg-light';
+                }
             }
+
 
             bodyRow.innerHTML += `<td class="day-cell ${cls} text-white fw-bold" data-day="${d}" ${title ? 'title="'+title+'"' : ''}>${status}</td>`;
         }
 
         bodyRow.innerHTML += `<td id="totalPresent" class="fw-bold">${totalPresent}</td>`;
+    });
+</script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('liveTime').textContent = now.toLocaleTimeString('en-US', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: true
+            });
+        }
+
+        updateTime();
+        setInterval(updateTime, 1000);
     });
 </script>
 

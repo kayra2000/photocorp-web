@@ -346,6 +346,10 @@
                       <input class="form-check-input" type="checkbox" name="user_access[]" value="14.5" {{ in_array('14.5', $menuIds) ? 'checked' : '' }}>
                       <label class="form-check-label" for="user_view">Crew Ceremony</label>
                     </div>
+                     <div class="form-check me-3 mt-2">
+                      <input class="form-check-input" type="checkbox" name="user_access[]" value="14.7" {{ in_array('14.7', $menuIds) ? 'checked' : '' }}>
+                      <label class="form-check-label" for="user_view">Crew Event</label>
+                    </div>
                     <div class="form-check me-3 mt-2">
                       <input class="form-check-input" type="checkbox" name="user_access[]" value="14.1" {{ in_array('14.1', $menuIds) ? 'checked' : '' }}>
                       <label class="form-check-label" for="user_add">Customer Reports</label>
@@ -365,7 +369,7 @@
                     </div>
 
                     <div class="form-check me-3 mt-2">
-                      <input class="form-check-input" type="checkbox" name="user_access[]" value="14.5" {{ in_array('14.5', $menuIds) ? 'checked' : '' }}>
+                      <input class="form-check-input" type="checkbox" name="user_access[]" value="14.6" {{ in_array('14.6', $menuIds) ? 'checked' : '' }}>
                       <label class="form-check-label" for="user_view">Quotation Reports</label>
                     </div>
                   </div>

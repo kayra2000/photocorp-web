@@ -467,7 +467,8 @@ class CrewController extends BaseApiController
                         'services' => $items->map(function ($item) {
                             return [
                                 'service_name' => $item['service']['name'] ?? '—',
-                                'payment' => $item['payment'] ?? 0
+                                'payment' => $item['payment'] ?? 0,
+                                'id' => $item['id']
                             ];
                         })->toArray()
                     ];
@@ -477,9 +478,71 @@ class CrewController extends BaseApiController
 
         return view('api.crew.crewCeremonyServicesMaster', compact(
             'ceremoniesData',
+            'company_id',
             'services',
             'crewAccount',
             'crewCeremonyCharges',
         ));
+    }
+
+    public function reportEvent(Request $request, $id = null)
+    {
+        $this->initToken($request);
+        $company_id = session('company_id');
+
+        $event_details_raw = DB::table('tbl_event_ceremony_details')
+            ->leftJoin('tbl_events', 'tbl_event_ceremony_details.tblevent_id', '=', 'tbl_events.id')
+            ->leftJoin('master_events', 'tbl_events.event_name', '=', 'master_events.id')
+            ->leftJoin('master_customers', 'tbl_event_ceremony_details.customer_id', '=', 'master_customers.id')
+            ->leftJoin('master_ceremonies', 'tbl_event_ceremony_details.ceremony_name', '=', 'master_ceremonies.id')
+            ->leftJoin('tbl_service_booking_for', 'tbl_event_ceremony_details.ceremony_name', '=', 'tbl_service_booking_for.ceremony_no')
+            ->leftJoin('master_services', 'tbl_event_ceremony_details.service_booking_for', '=', 'master_services.id')
+            ->leftJoin('master_crews', 'tbl_service_booking_for.crew_id', '=', 'master_crews.id')
+            ->where('tbl_event_ceremony_details.company_id', $company_id)
+            ->select(
+                'tbl_event_ceremony_details.event_id',
+                'tbl_event_ceremony_details.ceremony_no',
+                'tbl_event_ceremony_details.ceremony_start_date',
+                'tbl_event_ceremony_details.ceremony_end_date',
+                'tbl_event_ceremony_details.ceremony_start_time',
+                'tbl_event_ceremony_details.ceremony_end_time',
+                'tbl_event_ceremony_details.ceremony_location',
+                'tbl_events.event_for',
+                'master_events.name as event_name',
+                'master_ceremonies.name as ceremony_name',
+                'tbl_events.event_id as EventId',
+                'master_customers.customer_name',
+                'master_customers.customer_id',
+                'master_customers.mobile_no as customer_phone',
+                'master_services.name as service_name',
+                'master_crews.crew_name'
+            )
+            ->orderBy('tbl_event_ceremony_details.ceremony_start_date', 'ASC')
+            ->get();
+
+        $event_details = $event_details_raw->groupBy(function ($item) {
+            return $item->event_id . '' . $item->ceremony_name . '' . $item->ceremony_start_date;
+        });
+
+        foreach ($event_details as $groupKey => $details) {
+            // Create array of service names and crew names
+            $serviceArray = $details->pluck('service_name')->filter()->unique()->values()->all();
+            $crewArray = $details->pluck('crew_name')->filter()->unique()->values()->all();
+
+            // Store both as arrays
+            $detail = $details->first();
+            $detail->service_booking_for_names = $serviceArray;
+            $detail->crew_names_array = $crewArray;
+
+            // Also make comma-separated versions for display
+            $detail->service_booking_for_names_str = implode(', ', $serviceArray);
+            $detail->crew_names_str = implode(', ', $crewArray);
+
+            $event_details[$groupKey] = $detail;
+        }
+
+        // dd($event_details);
+
+        return view('api.crew.reportEvent', compact('event_details'));
     }
 }
