@@ -16,7 +16,8 @@ class ReportsController extends BaseApiController
     public function __construct(Request $request)
     {
         parent::__construct();
-        $this->middleware('check.jwt');
+        $this->middleware('check.jwt')->except('bookingRecPrintView');
+
     }
 
 
@@ -50,10 +51,22 @@ class ReportsController extends BaseApiController
         // $response = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . "/add-more-ceremony/getEventDetails/{$id}");
         // $bookingReport = $response->json();
         $bookingReport = $this->getEventDetailsByEventID($id);
-        //dd($bookingReport);
+        // dd($bookingReport);
         $baseUrl = rtrim($this->apiBaseUrl, '/api');
         return view('api.bookingReports', compact('bookingReport', 'baseUrl'));
     }
+
+
+    public function bookingRecPrintView(Request $request, $id = null)
+    {
+        
+        $bookingReport = $this->getEventDetailsByEventID($id);
+        $baseUrl = rtrim($this->apiBaseUrl, '/api');
+        return view('api.bookingRecPrint', compact('bookingReport', 'baseUrl'));
+    }
+
+
+    
 
     public function getEventDetailsByEventID($id)
     {

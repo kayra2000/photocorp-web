@@ -63,6 +63,7 @@ Route::post('/search-similar/{id}', [ImageUploadController::class, 'searchSimila
 Route::get('/search-similar/{id}', [ImageUploadController::class, 'searchSimilarPage'])
     ->name('searchSimilarPage');
 Route::post('/download-images-zip', [ImageUploadController::class, 'downloadImagesZip'])->name('downloadImagesZip');
+  Route::get('/bookingRecPrint/{id}', [ReportsController::class, 'bookingRecPrintView'])->name('bookingRecPrint');
     
 
 Route::get('/', [LoginController::class, 'login'])->name('api.login');
@@ -287,6 +288,7 @@ Route::middleware(['check.jwt'])->group(function () {
         // Report Section
         Route::get('/bookingReceipt', [ReportsController::class, 'bookingReceiptView'])->name('api.bookingReceipt')->middleware('check.menu:5');
         Route::get('/bookingReport/{id}', [ReportsController::class, 'bookingReportsView'])->name('api.bookingReports');
+      
 
         // Calendar Section
         Route::get('/ceremony-calendar', [ReportsController::class, 'getCeremonyCalendar'])->name('api.calendar.ceremonyCalendar')->middleware('check.menu:6');;

@@ -254,10 +254,21 @@
                 <h5 class="card-title m-0 text-primary">Customer Account</h5>
             </div>
             <div class="col-md-8 text-end">
+                  <!-- Email Button -->
+                <button type="button" class="btn btn-success btn-sm" onclick="sendPaymentReminderEmail()">
+                    <i class="fas fa-envelope"></i> Email
+                </button>
+
+                <!-- WhatsApp Button -->
+                <button type="button" class="btn btn-success btn-sm" onclick="sendPaymentReminderWhatsApp()">
+                    <i class="fab fa-whatsapp"></i> WhatsApp
+                </button>
                 <!-- Print Button -->
                 <button type="button" class="btn btn-primary btn-sm" onclick="printContent()">
                     <i class="fas fa-print"></i> Print
                 </button>
+
+              
             </div>
         </div>
         @include('api.layout.alerts')
@@ -824,7 +835,7 @@
                 behavior: 'smooth'
             });
 
-       
+
 
         } catch (error) {
             console.error('❌ Error fetching edit data:', error);
@@ -832,6 +843,160 @@
                 icon: 'error',
                 title: 'Error',
                 text: error.message || 'Failed to load record for editing'
+            });
+        }
+    }
+</script>
+
+
+<script>
+    /**
+     * Send Payment Reminder via Email
+     */
+    function sendPaymentReminderEmail() {
+        // Get dynamic data from the page
+        const customerName = "{{ $customerAccountPay['customer']['customer_name'] ?? '' }}";
+        const customerEmail = "{{ $customerAccountPay['customer']['customer_email'] ?? '' }}";
+        const eventName = "{{ $customerAccountPay['eventName']['name'] ?? '' }}";
+        const billAmount = "{{ $customerAccountPay['bill_amount'] ?? '0' }}";
+        const studioName = "{{ $customerAccountPay['company']['company_name'] ?? '' }}";
+        const advancedTaken = document.getElementById('advancedTaken')?.textContent || "{{ $customerAccountPay['advanced_taken'] ?? '0' }}";
+        const balanceAmount = document.getElementById('balanceAmount')?.textContent || "{{ $customerAccountPay['balance_amount'] ?? '0' }}";
+     
+        
+
+        // Construct email subject
+        const subject = encodeURIComponent(`Payment Reminder - ${eventName}`);
+
+        // Construct email body with the template
+        const body = encodeURIComponent(`🌟 Warm Greetings from ${studioName} — Your Memory Partner! 🌟
+
+Dear ${customerName},
+
+We hope you loved the experience and the memories we've created for you.
+This is a gentle reminder that your payment for the ${eventName} is still pending.
+
+💰 Payment Summary:
+
+Event Name: ${eventName}
+Total Charges: ₹${billAmount}
+Advance Paid: ₹${advancedTaken}
+Balance Due: ₹${balanceAmount}
+
+Kindly take a moment to complete the balance payment at your earliest convenience so we can close your project smoothly and keep everything on record.
+
+We truly value your trust and look forward to serving you again with even more creativity and excellence!
+
+
+For any assistance, feel free to contact us — we're always happy to help.
+
+Warm regards,
+Team ${studioName}
+`);
+
+        // Validate customer email
+        if (!customerEmail) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Email Not Available',
+                text: 'Customer email address is not available. Please add it first.',
+                confirmButtonText: 'OK'
+            });
+            return;
+        }
+
+        // Check if balance is zero
+        if (parseFloat(balanceAmount) <= 0) {
+            Swal.fire({
+                icon: 'info',
+                title: 'No Pending Balance',
+                text: 'There is no pending balance for this customer.',
+                confirmButtonText: 'OK'
+            });
+            return;
+        }
+
+        // Open Gmail with pre-filled content
+        const gmailUrl = `https://mail.google.com/mail/?view=cm&to=${customerEmail}&su=${subject}&body=${body}`;
+        window.open(gmailUrl, '_blank');
+    }
+
+    /**
+     * Send Payment Reminder via WhatsApp
+     */
+    function sendPaymentReminderWhatsApp() {
+        // Get dynamic data from the page
+        const customerName = "{{ $customerAccountPay['customer']['customer_name'] ?? '' }}";
+        const customerPhone = "{{ $customerAccountPay['customer']['mobile_no'] ?? '' }}";
+        const eventName = "{{ $customerAccountPay['eventName']['name'] ?? '' }}";
+        const billAmount = "{{ $customerAccountPay['bill_amount'] ?? '0' }}";
+         const studioName = "{{ $customerAccountPay['company']['company_name'] ?? '' }}";
+        const advancedTaken = document.getElementById('advancedTaken')?.textContent || "{{ $customerAccountPay['advanced_taken'] ?? '0' }}";
+        const balanceAmount = document.getElementById('balanceAmount')?.textContent || "{{ $customerAccountPay['balance_amount'] ?? '0' }}";
+     
+        // Bank/UPI details
+        const paymentDetails = `
+*Bank Name:* [Your Bank Name]
+*Account Number:* [Your Account Number]
+*IFSC Code:* [Your IFSC Code]
+*UPI ID:* [Your UPI ID]
+    `.trim();
+
+        // Construct WhatsApp message with emojis and formatting
+        const message = encodeURIComponent(`🌟 *Warm Greetings from ${studioName} — Your Memory Partner!* 🌟
+
+Dear ${customerName},
+
+We hope you loved the experience and the memories we've created for you.
+This is a gentle reminder that your payment for the *${eventName}* is still pending.
+
+💰 *Payment Summary:*
+
+*Event Name:* ${eventName}
+*Total Charges:* ₹${billAmount}
+*Advance Paid:* ₹${advancedTaken}
+*Balance Due:* ₹${balanceAmount}
+
+Kindly take a moment to complete the balance payment at your earliest convenience so we can close your project smoothly and keep everything on record.
+
+We truly value your trust and look forward to serving you again with even more creativity and excellence!
+
+
+For any assistance, feel free to contact us — we're always happy to help.
+
+Warm regards,
+*Team ${studioName}*
+`);
+
+        // Check if balance is zero
+        if (parseFloat(balanceAmount) <= 0) {
+            Swal.fire({
+                icon: 'info',
+                title: 'No Pending Balance',
+                text: 'There is no pending balance for this customer.',
+                confirmButtonText: 'OK'
+            });
+            return;
+        }
+
+        // Open WhatsApp
+        if (customerPhone) {
+            // Remove any non-numeric characters and ensure proper format
+            const cleanPhone = customerPhone.replace(/[^0-9]/g, '');
+            
+            window.open(`https://wa.me/${cleanPhone}?text=${message}`, '_blank');
+        } else {
+            // Fallback: open WhatsApp without specific number
+            Swal.fire({
+                icon: 'warning',
+                title: 'Phone Number Not Available',
+                text: 'Customer phone number is not available. You can still send the message by selecting the contact manually.',
+                confirmButtonText: 'Continue',
+                showCancelButton: true
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.open(`https://wa.me/?text=${message}`, '_blank');
+                }
             });
         }
     }

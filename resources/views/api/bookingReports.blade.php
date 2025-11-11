@@ -15,6 +15,7 @@ $customerPincode = $customer['pincode'] ?? '';
 $customerEmail = $customer['customer_email'] ?? '';
 
 // Event Info
+$tudioname = $eventData['company']['company_name'] ?? '';
 $eventId = $eventData['id'];
 $eventName = $eventData['event_name']['name'] ?? '';
 $eventCharge = $eventData['event_name']['charges'] ?? 0;
@@ -321,7 +322,6 @@ $ceremonies = $eventData['get_ceremony_data'];
 
     .description-cell {
         white-space: normal !important;
-        /* allow wrapping */
         word-break: break-word;
         overflow-wrap: break-word;
         text-align: justify;
@@ -643,7 +643,6 @@ $ceremonies = $eventData['get_ceremony_data'];
                             @endif
                         </td>
 
-
                         <td class="text-end"></td>
 
                     </tr>
@@ -787,7 +786,7 @@ $ceremonies = $eventData['get_ceremony_data'];
                 <!--</button>-->
 
                 <!-- Email -->
-                <button class="card-btn card-email">
+                <button class="card-btn card-email" onclick="shareEmailWeb()">
                     <i class="fas fa-envelope"></i> Email
                 </button>
 
@@ -852,11 +851,51 @@ $ceremonies = $eventData['get_ceremony_data'];
     }
 
     function shareWhatsApp() {
+        const customerName = "<?php echo addslashes($customerName); ?>";
+        const studioname = "<?php echo addslashes($tudioname); ?>";
+        const customermobileno = "<?php echo addslashes($customerPhone); ?>";
         const text = encodeURIComponent(
-            "Check out our photo studio services quotation! Professional photography at competitive rates."
+            `Hi ${customerName},\n\nThank you for choosing ${studioname}! Please find your invoice attached. We are always delighted to help you preserve life’s precious memories.\n\nBest wishes,\nTeam ${studioname}`
         );
-        window.open(`https://wa.me/?text=${text}`, "_blank");
+
+        if (customermobileno) {
+            // Open WhatsApp with a predefined recipient number
+            window.open(`https://wa.me/${customermobileno}?text=${text}`, "_blank");
+        } else {
+            // Fallback if no number is provided
+            window.open(`https://wa.me/?text=${text}`, "_blank");
+        }
     }
+
+    function shareEmailWeb() {
+        const customerName = "<?php echo addslashes($customerName); ?>";
+        const studioname = "<?php echo addslashes($tudioname); ?>";
+        const customerEmail = "<?php echo addslashes($customerEmail); ?>";
+        const bookingId = "<?php echo $bookingReport['id']; ?>";
+
+        // Laravel route for invoice view
+        const invoiceLink = `{{ route('bookingRecPrint', ['id' => '__ID__']) }}`.replace('__ID__', bookingId);
+
+        const subject = encodeURIComponent(`Thank You for Your Recent Service`);
+
+        // Plain text version - most email clients will auto-detect and make URLs clickable
+        const body = encodeURIComponent(
+            `Hi ${customerName},\n\n` +
+            `We're grateful you chose ${studioname}! Your invoice is attached for your reference.\n\n` +
+            `View Invoice: ${invoiceLink}\n\n` +
+            `It's always a pleasure helping you preserve life's precious moments.\n\n` +
+            `Best wishes,\nTeam ${studioname}`
+        );
+
+        if (customerEmail) {
+            // Gmail prefilled link
+            const gmailUrl = `https://mail.google.com/mail/?view=cm&to=${customerEmail}&su=${subject}&body=${body}`;
+            window.open(gmailUrl, "_blank");
+        } else {
+            alert("Customer email not available.");
+        }
+    }
+
 
 
 

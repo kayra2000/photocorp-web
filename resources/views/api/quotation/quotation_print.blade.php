@@ -908,9 +908,9 @@
         <!-- Details -->
         <p class="mb-3" style="margin: 12px 0 0; font-size: 13px; color: #444; line-height: 1.6;">
           {!!
-          (!empty($quotations['album_type']['name']) ? 'Album Type - <strong>' . $quotations['album_type']['name'] . '</strong>, ' : '') .
-          (!empty($quotations['cover_type_name']['name']) ? 'Cover Type - <strong>' . $quotations['cover_type_name']['name'] . '</strong>, ' : '') .
-          (!empty($quotations['media_print_name']['name']) ? 'Media Print - <strong>' . $quotations['media_print_name']['name'] . '</strong>, ' : '') .
+          (!empty($quotations['albumType']['name']) ? 'Album Type - <strong>' . $quotations['albumType']['name'] . '</strong>, ' : '') .
+          (!empty($quotations['coverTypeName']['name']) ? 'Cover Type - <strong>' . $quotations['coverTypeName']['name'] . '</strong>, ' : '') .
+          (!empty($quotations['mediaPrintName']['name']) ? 'Media Print - <strong>' . $quotations['mediaPrintName']['name'] . '</strong>, ' : '') .
           (!empty($quotations['no_of_sheets']) ? 'No. of Sheets - <strong>' . $quotations['no_of_sheets'] . '</strong>, ' : '') .
           (!empty($quotations['photo_print_no']) ? 'Photo Per Sheet - <strong>' . $quotations['photo_print_no'] . '</strong>, ' : '') .
           (!empty($quotations['no_of_photos']) ? 'No. of Photos - <strong>' . $quotations['no_of_photos'] . '</strong>, ' : '') .
