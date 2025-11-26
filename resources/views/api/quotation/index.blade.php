@@ -1003,7 +1003,7 @@
                                                                     </select>
                                                                 </td>
                                                                 <td>
-                                                                    <input type="text" name="qty[]" class="form-control input-design validate-numeric" placeholder="Enter Team Members">
+                                                                    <input type="text" name="qty[]" class="form-control input-design validate-numeric" placeholder="Enter Team Members" value="1">
                                                                 </td>
                                                                 <td>
                                                                     <!-- Add Service Button -->
@@ -1070,7 +1070,7 @@
                                                                     <td>
                                                                         <input type="text" name="qty[]"
                                                                             class="form-control input-design validate-numeric qty-input"
-                                                                            placeholder="Enter Quantity">
+                                                                            placeholder="Enter Quantity" value="1">
                                                                     </td>
                                                                     <td>
                                                                         <input type="text" name="total[]"
@@ -1740,7 +1740,7 @@
        </select>
    </td>
    <td>
-      <input type="text" name="qty[]" class="form-control input-design validate-numeric" placeholder="Enter Team Members">
+      <input type="text" name="qty[]" class="form-control input-design validate-numeric" placeholder="Enter Team Members" value="1">
    </td>
    <td>
       <button type="button" class="btn btn-sm btn-outline-danger remove-btn">×</button>
@@ -1804,7 +1804,7 @@
    <td>
        <input type="text" name="qty[]" 
               class="form-control input-design validate-numeric qty-input"
-              placeholder="Enter Quantity">
+              placeholder="Enter Quantity" value="1">
    </td>
    <td>
        <input type="text" name="total[]" 
@@ -2056,7 +2056,7 @@
       </select>
    </td>
    <td>
-      <input type="text" class="form-control input-design validate-numeric" name="qty[]" placeholder="Enter Team Members">
+      <input type="text" class="form-control input-design validate-numeric" name="qty[]" placeholder="Enter Team Members" value="1">
    </td>
    <td>
       <button type="button" class="btn btn-sm btn-outline-success add-service-btn" data-ceremony-id="${ceremonyId}">+</button>
@@ -2103,7 +2103,7 @@
       <input type="text" name="price[]" class="form-control input-design validate-numeric price-input" placeholder="Enter Price">
    </td>
    <td>
-      <input type="text" name="qty[]" class="form-control input-design validate-numeric  qty-input" placeholder="Enter Quantity">
+      <input type="text" name="qty[]" class="form-control input-design validate-numeric  qty-input" placeholder="Enter Quantity" value="1">
    </td>
    <td>
       <input type="text" name="total[]" class="form-control input-design total-input validate-numeric" placeholder="Enter Total">

@@ -15,7 +15,6 @@ $customerPincode = $customer['pincode'] ?? '';
 $customerEmail = $customer['customer_email'] ?? '';
 
 // Event Info
-$tudioname = $eventData['company']['company_name'] ?? '';
 $eventId = $eventData['id'];
 $eventName = $eventData['event_name']['name'] ?? '';
 $eventCharge = $eventData['event_name']['charges'] ?? 0;
@@ -39,33 +38,329 @@ $ceremonies = $eventData['get_ceremony_data'];
 @section('content')
 
 <!-- Your dashboard content goes here -->
-<style>
-    /* Responsive */
-    @media (max-width: 768px) {
-        .action-buttons {
-            flex-direction: column;
-            align-items: center;
-            gap: 10px;
-        }
 
-        .action-buttons>* {
-            width: 200px;
-            max-width: 90%;
-        }
+<style>
+    :root {
+        --primary-color: #0a2463;
+        --primary-light: #1e4b8f;
+        --accent-color: #cda434;
+        --accent-light: #daa520;
+        --secondary-color: #64748b;
+        --dark-color: #1e293b;
+        --light-bg: #f8fafc;
+        --card-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        --border-radius: 12px;
     }
 
+
+    .invoice-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        background: white;
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+    }
+
+    /* =============================
+           HEADER BANNER WITH GEOMETRIC DESIGN
+        ============================== */
+    .header-banner {
+        position: relative;
+        background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 50%, var(--primary-color) 100%);
+        padding: 20px 30px;
+        overflow: hidden;
+        margin-bottom: 10px;
+    }
+
+    /* Decorative geometric shapes */
+    .header-banner::before {
+        content: '';
+        position: absolute;
+        top: -50px;
+        right: -100px;
+        width: 600px;
+        height: 300px;
+        background: linear-gradient(135deg, rgba(205, 164, 52, 0.3) 0%, rgba(218, 165, 32, 0.5) 100%);
+        clip-path: polygon(30% 0%, 100% 0%, 100% 100%, 0% 100%);
+        transform: skewY(-3deg);
+    }
+
+    /* Golden accent line at bottom */
+    .header-accent {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 8px;
+        background: linear-gradient(90deg, var(--accent-color) 0%, var(--accent-light) 50%, var(--accent-color) 100%);
+    }
+
+    .header-content {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .logo-section {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .logo-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px 16px;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        width: auto;
+        height: auto;
+    }
+
+    .logo-icon img {
+        max-height: 60px;
+        width: auto;
+    }
+
+    .brand-text h1 {
+        font-weight: 700;
+        color: var(--accent-color);
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        margin-bottom: 5px;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .brand-text p {
+        font-size: 16px;
+        color: white;
+        font-style: italic;
+        letter-spacing: 1px;
+        margin: 0;
+    }
+
+    .company-details {
+        text-align: right;
+        color: white;
+    }
+
+    .company-details p {
+        margin: 5px 0;
+        font-size: 14px;
+        letter-spacing: 0.5px;
+    }
+
+    .company-details strong {
+        color: var(--accent-color);
+        font-weight: 600;
+    }
+
+    /* =============================
+           FOOTER STYLING WITH GEOMETRIC DESIGN
+        ============================== */
+    .footer-banner {
+        position: relative;
+        background: linear-gradient(90deg, var(--primary-color) 0%, var(--primary-light) 50%, var(--primary-color) 100%);
+        color: white;
+        padding: 20px 22px;
+        border-bottom-left-radius: 10px;
+        border-bottom-right-radius: 10px;
+        margin-top: 20px;
+        overflow: hidden;
+    }
+
+    /* Left geometric arrow */
+    .footer-banner::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 200px;
+        background: linear-gradient(135deg, rgba(205, 164, 52, 0.4) 0%, rgba(218, 165, 32, 0.6) 100%);
+        clip-path: polygon(0 0, 100% 0, 60% 100%, 0 100%);
+        z-index: 1;
+    }
+
+    /* Right geometric section */
+    .footer-banner::after {
+        content: '';
+        position: absolute;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        width: 300px;
+        background: var(--primary-color);
+        clip-path: polygon(25% 0, 100% 0, 100% 100%, 0 100%);
+        z-index: 1;
+    }
+
+    /* Golden accent line at top */
+    .footer-accent {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 6px;
+        background: linear-gradient(90deg, var(--accent-color) 0%, var(--accent-light) 50%, var(--accent-color) 100%);
+        z-index: 2;
+    }
+
+    .footer-content {
+        position: relative;
+        z-index: 3;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+
+
+    .footer-item {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .footer-icon {
+        width: 26px;
+        height: 26px;
+        background: rgba(205, 164, 52, 0.2);
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .footer-icon svg {
+        width: 20px;
+        height: 20px;
+        fill: var(--accent-color);
+    }
+
+    .footer-text {
+        font-size: 15px;
+        font-weight: 500;
+        color: white;
+    }
+
+    .footer-website {
+        font-size: 16px;
+        font-weight: 600;
+        color: white;
+    }
+
+    .footer-address {
+        font-size: 14px;
+        font-style: italic;
+        color: rgba(255, 255, 255, 0.9);
+    }
+
+    /* =============================
+           CONTENT SECTION
+        ============================== */
+    .content-section {
+        padding: 30px 60px;
+    }
+
+    .invoice-title {
+        text-align: center;
+        color: var(--primary-color);
+        font-size: 28px;
+        font-weight: 700;
+        margin-bottom: 30px;
+        padding-bottom: 15px;
+        border-bottom: 3px solid var(--accent-color);
+    }
+
+    /* =============================
+           CARD STYLING
+        ============================== */
+    .card {
+        border: 1px solid #e2e8f0;
+        border-radius: var(--border-radius);
+        margin-bottom: 20px;
+    }
+
+    .card-body {
+        padding: 0;
+    }
+
+    .card h6 {
+        font-size: 16px;
+        font-weight: 600;
+        color: #daa520;
+    }
+
+    .text-primary {
+        color: #daa520 !important;
+    }
+
+    .border-primary {
+        border-color: #daa520 !important;
+    }
+
+    /* =============================
+           TABLE STYLING
+        ============================== */
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 20px;
+    }
+
+    table thead th {
+        background-color: #f1f1f0 !important;
+        color: var(--dark-color);
+        padding: 12px 8px;
+        text-align: left;
+        font-weight: 600;
+        border-bottom: 2px solid var(--accent-color);
+    }
+
+    table tbody td {
+        padding: 10px 8px;
+        border-bottom: 1px solid #e2e8f0;
+        font-size: 14px;
+    }
+
+    .total-row {
+        font-weight: bold;
+        background-color: #f8f9fa;
+    }
+
+    .table-active {
+        background-color: #f1f5f9 !important;
+    }
+
+    .description-cell {
+        white-space: normal;
+        word-break: break-word;
+        text-align: justify;
+    }
+
+    /* =============================
+           BUTTON STYLES
+        ============================== */
     .action-buttons {
         display: flex;
         justify-content: center;
         gap: 12px;
         flex-wrap: wrap;
+        margin-top: 30px;
+        margin-bottom: 30px;
     }
 
-    /* Style 5: Floating Cards */
     .card-btn {
-        padding: 9px 15px;
+        padding: 12px 20px;
         border: none;
-        border-radius: 12px;
+        border-radius: var(--border-radius);
         background: white;
         color: #374151;
         cursor: pointer;
@@ -74,15 +369,16 @@ $ceremonies = $eventData['get_ceremony_data'];
         align-items: center;
         gap: 8px;
         font-weight: 500;
-        min-width: 120px;
+        min-width: 140px;
         justify-content: center;
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        box-shadow: var(--card-shadow);
         border-left: 4px solid;
+        font-size: 14px;
     }
 
     .card-btn:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
     }
 
     .card-back {
@@ -105,228 +401,134 @@ $ceremonies = $eventData['get_ceremony_data'];
         border-left-color: #f59e0b;
     }
 
-
-
-    :root {
-        --primary-color: #2563eb;
-        --secondary-color: #64748b;
-        --accent-color: #0ea5e9;
-        --success-color: #10b981;
-        --warning-color: #f59e0b;
-        --danger-color: #ef4444;
-        --dark-color: #1e293b;
-        --light-bg: #f8fafc;
-        --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1),
-            0 2px 4px -1px rgba(0, 0, 0, 0.06);
-        --border-radius: 12px;
+    /* =============================
+           SIGNATURE SECTION
+        ============================== */
+    .signature-line {
+        padding-top: 20px;
+        border-top: 1px solid #e2e8f0;
     }
 
-    .page-header {
-        margin-left: auto !important;
-        margin-right: auto !important;
-        padding: 0px 0px !important;
+    /* =============================
+           RESPONSIVE DESIGN
+        ============================== */
+    @media (max-width: 768px) {
+        .header-banner {
+            padding: 30px 20px;
+            min-height: auto;
+        }
+
+        .header-content {
+            flex-direction: column;
+            gap: 20px;
+            text-align: center;
+        }
+
+        .logo-section {
+            flex-direction: column;
+        }
+
+        .brand-text h1 {
+            font-size: 32px;
+        }
+
+        .company-details {
+            text-align: center;
+        }
+
+        .content-section {
+            padding: 20px;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .action-buttons .card-btn {
+            width: 200px;
+            max-width: 90%;
+        }
+
+        table {
+            font-size: 12px;
+        }
+
+        table thead th,
+        table tbody td {
+            padding: 8px 4px;
+        }
+
+        /* Footer responsive */
+        .footer-banner {
+            overflow-x: auto;
+        }
+
+        .footer-content,
+        .footer-contact {
+            flex-wrap: nowrap !important;
+            white-space: nowrap;
+        }
+
+
+
+
+        .footer-banner::before {
+            width: 100px;
+        }
+
+        .footer-banner::after {
+            width: 150px;
+        }
     }
 
-
-
-    .company-name {
-        font-size: 2rem;
-        font-weight: 700;
-        color: var(--dark-color);
-        margin-bottom: 15px;
-    }
-
-    .company-details {
-        color: var(--secondary-color);
-        line-height: 1.6;
-    }
-
-    .company-details .detail-item {
-        display: flex;
-        align-items: center;
-        margin-bottom: 8px;
-    }
-
-    .company-details .detail-icon {
-        width: 20px;
-        color: var(--primary-color);
-        margin-right: 10px;
-    }
-
-    .company-logo {
-
-        /*display: flex;*/
-        align-items: center;
-        justify-content: center;
-        /* box-shadow: var(--card-shadow); */
-        position: relative;
-        overflow: hidden;
-    }
-
-    .company-logo img {
-        width: 50%;
-    }
-
-    .additional-items {
-        max-height: 100%;
-        overflow-y: auto;
-    }
-
-    /* Ensure all columns have equal height */
-    .card-body>.row {
-        display: flex;
-        flex-wrap: wrap;
-    }
-
-    .card-body>.row>[class*="col-"] {
-        display: flex;
-        flex-direction: column;
-    }
-
-    .container {
-        background-color: white;
-        padding: 20px;
-        box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
-        margin-top: 30px;
-        margin-bottom: 30px;
-        border-radius: 10px;
-    }
-
-    .header-section {
-        border-bottom: 2px solid #dee2e6;
-        padding-bottom: 20px;
-        margin-bottom: 20px;
-    }
-
-    .details-line-height p {
-        margin-bottom: 5px;
-        line-height: 1.4;
-    }
-
-    .card {
-        border: none;
-        box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
-    }
-
-    table {
-        width: 100%;
-        border-collapse: collapse;
-    }
-
-    table th {
-        /* background-color: #343a40; */
-        color: white;
-        padding: 5px;
-        text-align: left;
-    }
-
-    table td {
-        padding: 5px;
-        border-bottom: 1px solid #dee2e6;
-    }
-
-    .total-row {
-        font-weight: bold;
-        background-color: #f8f9fa;
-    }
-
-    /*.signature-line {*/
-    /*    margin-top: 30px;*/
-    /*}*/
-
-    .watermark {
-        display: none;
-    }
-
-    .payment-summary {
-        background-color: #f8f9fa;
-        padding-left: 10px;
-        padding-top: 5px;
-        border-radius: 5px;
-    }
-
-    .payment-details {
-        background-color: #e9ecef;
-        padding: 15px;
-        border-radius: 5px;
-        margin-top: 20px;
-    }
-
-    .invoice-title {
-        color: #dc3545;
-        font-weight: 700;
-        text-align: center;
-        margin-bottom: 30px;
-    }
-
-    .terms-conditions {
-        margin-top: 30px;
-        font-size: 12px;
-        color: #6c757d;
-    }
-
+    /* =============================
+           PRINT OPTIMIZATION
+        ============================== */
     @media print {
         .no-print {
             display: none !important;
         }
 
-        /* .header-section {
-            color: transparent !important;
-        }
-
-        .header-section img {
-            visibility: hidden !important;
-        }
-
-        .header-section * {
-            color: transparent !important;
-        }
-
-        .header-section {
-            min-height: 120px;
-        } */
-
-        header,
-        .header,
-        .page-header {
-            display: none !important;
-            /* fully remove header from print */
-        }
-
-        /* Optional: adjust body top padding/margin if header was pushing down */
         body {
-            margin-top: 0 !important;
-            padding-top: 0 !important;
+            background: white !important;
+            padding: 0;
+        }
+
+        .invoice-container {
+            box-shadow: none;
         }
 
         .container {
-            margin-top: 0px !important;
-            margin-bottom: 0px !important;
-            width: 100%;
-            max-width: 100%;
+            margin: 0 !important;
+            box-shadow: none !important;
+            border: none;
         }
 
-        .watermark {
-            position: fixed;
-            opacity: 0.1;
-            font-size: 80px;
-            width: 100%;
-            text-align: center;
-            z-index: 1000;
-            transform: rotate(-45deg);
-            transform-origin: 50% 50%;
-            top: 40%;
-            left: 0;
+        .header-banner,
+        .footer-banner {
+            -webkit-print-color-adjust: exact;
+            color-adjust: exact;
+            print-color-adjust: exact;
         }
-    }
 
-    .description-cell {
-        white-space: normal !important;
-        word-break: break-word;
-        overflow-wrap: break-word;
-        text-align: justify;
+        .card {
+            border: 1px solid #ddd;
+            page-break-inside: avoid;
+        }
+
+        table {
+            page-break-inside: auto;
+        }
+
+        table tr {
+            page-break-inside: avoid;
+            page-break-after: auto;
+        }
     }
 </style>
+
 <!-- [ Main Content ] start -->
 
 <!-- [ breadcrumb ] start -->
@@ -353,14 +555,40 @@ $ceremonies = $eventData['get_ceremony_data'];
     <!-- <pre>{{ print_r($bookingReport, true) }}</pre> -->
 
     <div class="container">
-        <div class="header-section">
+        <div class="header-banner">
+            <div class="header-content">
+                <div class="logo-section">
+                    <div class="logo-icon">
+                        <img src="{{ $baseUrl . '/storage/' . ($eventData['company']['logo_image'] ?? '') }}" alt="" height="50">
+
+                        <!-- <img src="{{ $baseUrl . '/storage/' . ($eventData['company']['logo_image'] ?? '') }}"
+                                    alt="{{ $eventData['company']['company_name'] ?? '' }}"
+                                    onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" /> -->
+                    </div>
+                    <div class="brand-text">
+                        <h1>{{ $eventData['company']['company_name'] ?? '' }}</h1>
+                        @if($eventData['company']['company_name'] == 'Sankha Studio')
+                        <p>Your Memory Partner</p>
+                        @endif
+                    </div>
+                </div>
+                <div class="company-details">
+                    @if(!empty($eventData['company']['gst_no']))
+                    <p><strong>GSTIN:</strong> {{ $eventData['company']['gst_no'] }}</p>
+                    @endif
+                    <!-- <p><strong>Reg. No.:</strong> BR-37-0007243</p> -->
+                </div>
+            </div>
+
+            <div class="header-accent"></div>
+        </div>
+
+
+        <!-- <div class="header-section">
             <div class="row">
-                <!-- First column - full width with nested 3:9 columns -->
                 <div class="col-12">
-                    <!-- Changed from col-md-6 to col-12 for full width -->
                     <div class="row">
                         <div class="col-md-8">
-                            <!-- Added col-8 for mobile -->
                             <h2 class="company-name">{{ $eventData['company']['company_name'] ?? '' }}</h2>
 
                             <div class="company-details">
@@ -406,10 +634,6 @@ $ceremonies = $eventData['get_ceremony_data'];
                                 </div>
                                 @endif
 
-                                <!--<div>-->
-                                <!--    <strong class="me-2">Due Date:</strong> <span id="due-date"></span>-->
-                                <!--</div>-->
-
                                 <div class="col-sm-6"></div>
                             </div>
                         </div>
@@ -426,24 +650,12 @@ $ceremonies = $eventData['get_ceremony_data'];
                                 <span>{{ \Carbon\Carbon::parse($eventData['created_at'])->format('D, d-M-Y') }}</span>
                             </div>
                             @endif
-                            <!--@if(!empty($eventData['event_id']))-->
-                            <!--  <div class="detail-item">-->
-                            <!--     <b> Event ID : </b>-->
-                            <!--      <span>{{ $eventData['event_id'] }}</span>-->
-                            <!--  </div>-->
-                            <!--  @endif-->
-                            <!--  @if(!empty($eventData['event_name']['name']))-->
-                            <!--<div class="detail-item">-->
-                            <!--<i class="fas fa-hashtag detail-icon"></i>-->
-                            <!--   <b> Event Name : </b>-->
-                            <!--    <span>{{ $eventData['event_name']['name'] }}</span>-->
-                            <!--</div>-->
-                            <!--@endif-->
+
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
+        </div> -->
         <div class="card border-primary">
             <div class="card-body p-0"> <!-- Remove padding from card-body -->
                 <div class="row g-0"> <!-- Remove gutters from row -->
@@ -588,38 +800,67 @@ $ceremonies = $eventData['get_ceremony_data'];
                 </thead>
                 <tbody>
                     @foreach ($ceremonies as $ceremony)
+
+                    <!--@php-->
+                    <!--$bookingNames = collect($ceremony['services'] ?? [])-->
+                    <!--pluck('booking_for_name')-->
+                    <!--filter()-->
+                    <!---unique()-->
+                    <!---implode(', ');-->
+
+
+                    <!--// Build service details with qty-->
+                    <!--$output = [];-->
+                    <!--if (!empty($ceremony['service_booking_for_names']) || !empty($ceremony['service_qty'])) {-->
+                    <!--$serviceIds = explode(',', $ceremony['service_booking_for'] ?? '');-->
+                    <!--$serviceNames = explode(',', $ceremony['service_booking_for_names'] ?? '');-->
+                    <!--$quantitiesRaw = $ceremony['service_qty'] ?? [];-->
+
+                    <!--$quantities = is_string($quantitiesRaw) ? json_decode($quantitiesRaw, true) : $quantitiesRaw;-->
+
+                    <!--$serviceNames = array_map('trim', $serviceNames);-->
+                    <!--$serviceNames = array_reverse($serviceNames);-->
+                    <!--$serviceMap = [];-->
+                    <!--foreach ($serviceIds as $index => $id) {-->
+                    <!--$id = trim($id);-->
+                    <!--$serviceMap[$id] = $serviceNames[$index] ?? '-';-->
+                    <!--}-->
+
+                    <!--foreach ($quantities as $serviceId => $qty) {-->
+                    <!--$name = $serviceMap[$serviceId] ?? '-';-->
+                    <!--$output[] = $name . " ($qty)";-->
+                    <!--}-->
+                    <!--}-->
+                    <!--@endphp-->
+
+
                     @php
-                    $bookingNames = collect($ceremony['services'] ?? [])
-                    ->pluck('booking_for_name')
-                    ->filter()
-                    ->unique()
-                    ->implode(', ');
-
-
-                    // Build service details with qty
                     $output = [];
-                    if (!empty($ceremony['service_booking_for_names']) || !empty($ceremony['service_qty'])) {
+
+                    // 1️⃣ If service + qty exist → show with qty
                     $serviceIds = explode(',', $ceremony['service_booking_for'] ?? '');
                     $serviceNames = explode(',', $ceremony['service_booking_for_names'] ?? '');
                     $quantitiesRaw = $ceremony['service_qty'] ?? [];
 
                     $quantities = is_string($quantitiesRaw) ? json_decode($quantitiesRaw, true) : $quantitiesRaw;
 
+                    if (!empty($serviceIds) && !empty($quantities)) {
                     $serviceNames = array_map('trim', $serviceNames);
-                    $serviceNames = array_reverse($serviceNames);
-                    $serviceMap = [];
-                    foreach ($serviceIds as $index => $id) {
-                    $id = trim($id);
-                    $serviceMap[$id] = $serviceNames[$index] ?? '-';
-                    }
+                    $serviceMap = array_combine($serviceIds, $serviceNames);
 
                     foreach ($quantities as $serviceId => $qty) {
-                    $name = $serviceMap[$serviceId] ?? '-';
-                    $output[] = $name . " ($qty)";
+                    $name = $serviceMap[$serviceId] ?? null;
+                    if ($name) {
+                    $output[] = "{$name} ({$qty})";
                     }
+                    }
+                    }
+
+                    // 2️⃣ If no service qty but service_booking_for_names exists → show name(s)
+                    if (empty($output) && !empty($ceremony['service_booking_for_names'])) {
+                    $output[] = $ceremony['service_booking_for_names'];
                     }
                     @endphp
-
 
                     <tr style="text-align: justify;">
                         <td>
@@ -642,7 +883,6 @@ $ceremonies = $eventData['get_ceremony_data'];
                             <div class="ms-3 text-muted">-</div>
                             @endif
                         </td>
-
                         <td class="text-end"></td>
 
                     </tr>
@@ -760,6 +1000,63 @@ $ceremonies = $eventData['get_ceremony_data'];
                 <div class="mt-2">Date ________________________ </div>
             </div>
         </div>
+
+        <div class="footer-banner">
+            <div class="footer-accent"></div>
+            <div class="footer-content">
+                <div class="footer-contact">
+                    <div class="footer-item">
+                        <div class="footer-icon">
+                            <i class="fa-solid fa-phone" style="color: #cda434;"></i>
+                        </div>
+                        @if(!empty($eventData['company']['mobile_no']))
+                        <span class="footer-text">+91 {{ $eventData['company']['mobile_no'] }}</span>
+                        @endif
+
+                        <div class="footer-icon">
+                            <i class="fa-solid fa-envelope" style="color: #cda434;"></i>
+                        </div>
+                        <span class="footer-email">{{ $eventData['company']['email_id'] }}</span>
+                    </div>
+                    @if(!empty($eventData['company']['website_link']))
+                    <div class="footer-item mt-2">
+                        <div class="footer-icon">
+                            <i class="fa-solid fa-globe" style="color: #cda434;"></i>
+                        </div>
+                        <a href="{{ $eventData['company']['website_link'] }}"
+                            target="_blank"
+                            class="footer-website"
+                            style="text-decoration: none; color: inherit;">
+                            {{ $eventData['company']['website_link'] }}
+                        </a>
+                    </div>
+                    @endif
+
+                </div>
+
+                <div class="footer-item">
+                    <div class="footer-icon">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 2C7.589 2 4 5.589 4 9.995 3.971 16.44 11.696 21.784 12 22c0 0 8.029-5.56 8-12 0-4.411-3.589-8-8-8zm0 12c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4z" />
+                        </svg>
+                    </div>
+                    @php
+                    $address = collect([
+                    data_get($eventData, 'business_address.business_address'),
+                    data_get($eventData, 'business_address.business_city'),
+                    data_get($eventData, 'business_address.business_state'),
+                    data_get($eventData, 'business_address.business_country'),
+                    data_get($eventData, 'business_address.business_pincode'),
+                    ])->filter()->implode(', ');
+                    @endphp
+
+                    @if ($address !== '')
+                    <span class="footer-address">{{ $address }}</span>
+                    @endif
+                </div>
+            </div>
+        </div>
+
         <div class="action-buttons no-print text-center mt-5">
             <div class="d-flex flex-wrap justify-content-center gap-2">
 
@@ -786,7 +1083,7 @@ $ceremonies = $eventData['get_ceremony_data'];
                 <!--</button>-->
 
                 <!-- Email -->
-                <button class="card-btn card-email" onclick="shareEmailWeb()">
+                <button class="card-btn card-email">
                     <i class="fas fa-envelope"></i> Email
                 </button>
 
@@ -851,76 +1148,36 @@ $ceremonies = $eventData['get_ceremony_data'];
     }
 
     function shareWhatsApp() {
-        const customerName = "<?php echo addslashes($customerName); ?>";
-        const studioname = "<?php echo addslashes($tudioname); ?>";
-        const customermobileno = "<?php echo addslashes($customerPhone); ?>";
         const text = encodeURIComponent(
-            `Hi ${customerName},\n\nThank you for choosing ${studioname}! Please find your invoice attached. We are always delighted to help you preserve life’s precious memories.\n\nBest wishes,\nTeam ${studioname}`
+            "Check out our photo studio services quotation! Professional photography at competitive rates."
         );
-
-        if (customermobileno) {
-            // Open WhatsApp with a predefined recipient number
-            window.open(`https://wa.me/${customermobileno}?text=${text}`, "_blank");
-        } else {
-            // Fallback if no number is provided
-            window.open(`https://wa.me/?text=${text}`, "_blank");
-        }
+        window.open(`https://wa.me/?text=${text}`, "_blank");
     }
-
-    function shareEmailWeb() {
-        const customerName = "<?php echo addslashes($customerName); ?>";
-        const studioname = "<?php echo addslashes($tudioname); ?>";
-        const customerEmail = "<?php echo addslashes($customerEmail); ?>";
-        const bookingId = "<?php echo $bookingReport['id']; ?>";
-
-        // Laravel route for invoice view
-        const invoiceLink = `{{ route('bookingRecPrint', ['id' => '__ID__']) }}`.replace('__ID__', bookingId);
-
-        const subject = encodeURIComponent(`Thank You for Your Recent Service`);
-
-        // Plain text version - most email clients will auto-detect and make URLs clickable
-        const body = encodeURIComponent(
-            `Hi ${customerName},\n\n` +
-            `We're grateful you chose ${studioname}! Your invoice is attached for your reference.\n\n` +
-            `View Invoice: ${invoiceLink}\n\n` +
-            `It's always a pleasure helping you preserve life's precious moments.\n\n` +
-            `Best wishes,\nTeam ${studioname}`
-        );
-
-        if (customerEmail) {
-            // Gmail prefilled link
-            const gmailUrl = `https://mail.google.com/mail/?view=cm&to=${customerEmail}&su=${subject}&body=${body}`;
-            window.open(gmailUrl, "_blank");
-        } else {
-            alert("Customer email not available.");
-        }
-    }
-
 
 
 
     function printWithoutHeader() {
-        const header = document.querySelector('.header-section');
+        const headerBanner = document.querySelector('.header-banner');
+        const footerBanner = document.querySelector('.footer-banner');
 
-        // Hide text & images but keep block space
-        header.querySelectorAll('*').forEach(el => {
-            el.style.color = 'transparent';
-            el.style.borderColor = 'transparent';
-            if (el.tagName === 'IMG') {
-                el.style.visibility = 'hidden';
-            }
-        });
+        if (headerBanner) {
+            headerBanner.style.display = 'none';
+        }
+
+        if (footerBanner) {
+            footerBanner.style.display = 'none';
+        }
 
         window.print();
 
         // Reset styles after print
-        header.querySelectorAll('*').forEach(el => {
-            el.style.color = '';
-            el.style.borderColor = '';
-            if (el.tagName === 'IMG') {
-                el.style.visibility = '';
-            }
-        });
+        if (headerBanner) {
+            headerBanner.style.display = '';
+        }
+
+        if (footerBanner) {
+            footerBanner.style.display = '';
+        }
     }
 </script>
 

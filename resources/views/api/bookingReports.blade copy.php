@@ -15,7 +15,6 @@ $customerPincode = $customer['pincode'] ?? '';
 $customerEmail = $customer['customer_email'] ?? '';
 
 // Event Info
-$tudioname = $eventData['company']['company_name'] ?? '';
 $eventId = $eventData['id'];
 $eventName = $eventData['event_name']['name'] ?? '';
 $eventCharge = $eventData['event_name']['charges'] ?? 0;
@@ -40,7 +39,8 @@ $ceremonies = $eventData['get_ceremony_data'];
 
 <!-- Your dashboard content goes here -->
 <style>
-    /* Responsive */
+
+ /* Responsive */
     @media (max-width: 768px) {
         .action-buttons {
             flex-direction: column;
@@ -127,7 +127,7 @@ $ceremonies = $eventData['get_ceremony_data'];
         padding: 0px 0px !important;
     }
 
-
+   
 
     .company-name {
         font-size: 2rem;
@@ -319,8 +319,7 @@ $ceremonies = $eventData['get_ceremony_data'];
             left: 0;
         }
     }
-
-    .description-cell {
+     .description-cell {
         white-space: normal !important;
         word-break: break-word;
         overflow-wrap: break-word;
@@ -588,38 +587,67 @@ $ceremonies = $eventData['get_ceremony_data'];
                 </thead>
                 <tbody>
                     @foreach ($ceremonies as $ceremony)
+
+                     <!--@php-->
+                    <!--$bookingNames = collect($ceremony['services'] ?? [])-->
+                    <!--pluck('booking_for_name')-->
+                    <!--filter()-->
+                    <!---unique()-->
+                    <!---implode(', ');-->
+
+
+                    <!--// Build service details with qty-->
+                    <!--$output = [];-->
+                    <!--if (!empty($ceremony['service_booking_for_names']) || !empty($ceremony['service_qty'])) {-->
+                    <!--$serviceIds = explode(',', $ceremony['service_booking_for'] ?? '');-->
+                    <!--$serviceNames = explode(',', $ceremony['service_booking_for_names'] ?? '');-->
+                    <!--$quantitiesRaw = $ceremony['service_qty'] ?? [];-->
+
+                    <!--$quantities = is_string($quantitiesRaw) ? json_decode($quantitiesRaw, true) : $quantitiesRaw;-->
+
+                    <!--$serviceNames = array_map('trim', $serviceNames);-->
+                    <!--$serviceNames = array_reverse($serviceNames);-->
+                    <!--$serviceMap = [];-->
+                    <!--foreach ($serviceIds as $index => $id) {-->
+                    <!--$id = trim($id);-->
+                    <!--$serviceMap[$id] = $serviceNames[$index] ?? '-';-->
+                    <!--}-->
+
+                    <!--foreach ($quantities as $serviceId => $qty) {-->
+                    <!--$name = $serviceMap[$serviceId] ?? '-';-->
+                    <!--$output[] = $name . " ($qty)";-->
+                    <!--}-->
+                    <!--}-->
+                    <!--@endphp-->
+
+
                     @php
-                    $bookingNames = collect($ceremony['services'] ?? [])
-                    ->pluck('booking_for_name')
-                    ->filter()
-                    ->unique()
-                    ->implode(', ');
-
-
-                    // Build service details with qty
                     $output = [];
-                    if (!empty($ceremony['service_booking_for_names']) || !empty($ceremony['service_qty'])) {
+
+                    // 1️⃣ If service + qty exist → show with qty
                     $serviceIds = explode(',', $ceremony['service_booking_for'] ?? '');
                     $serviceNames = explode(',', $ceremony['service_booking_for_names'] ?? '');
                     $quantitiesRaw = $ceremony['service_qty'] ?? [];
 
                     $quantities = is_string($quantitiesRaw) ? json_decode($quantitiesRaw, true) : $quantitiesRaw;
 
+                    if (!empty($serviceIds) && !empty($quantities)) {
                     $serviceNames = array_map('trim', $serviceNames);
-                    $serviceNames = array_reverse($serviceNames);
-                    $serviceMap = [];
-                    foreach ($serviceIds as $index => $id) {
-                    $id = trim($id);
-                    $serviceMap[$id] = $serviceNames[$index] ?? '-';
-                    }
+                    $serviceMap = array_combine($serviceIds, $serviceNames);
 
                     foreach ($quantities as $serviceId => $qty) {
-                    $name = $serviceMap[$serviceId] ?? '-';
-                    $output[] = $name . " ($qty)";
+                    $name = $serviceMap[$serviceId] ?? null;
+                    if ($name) {
+                    $output[] = "{$name} ({$qty})";
                     }
+                    }
+                    }
+
+                    // 2️⃣ If no service qty but service_booking_for_names exists → show name(s)
+                    if (empty($output) && !empty($ceremony['service_booking_for_names'])) {
+                    $output[] = $ceremony['service_booking_for_names'];
                     }
                     @endphp
-
 
                     <tr style="text-align: justify;">
                         <td>
@@ -635,14 +663,13 @@ $ceremonies = $eventData['get_ceremony_data'];
                         <td>
                             {{ !empty($ceremony['ceremony_start_time']) ? date('h:i A', strtotime($ceremony['ceremony_start_time'])) : '-' }}
                         </td>
-                        <td class="description-cell">
+                              <td class="description-cell">
                             @if (!empty($output))
                             <div class="ms-3">{{ implode(', ', $output) }}</div>
                             @else
                             <div class="ms-3 text-muted">-</div>
                             @endif
                         </td>
-
                         <td class="text-end"></td>
 
                     </tr>
@@ -786,7 +813,7 @@ $ceremonies = $eventData['get_ceremony_data'];
                 <!--</button>-->
 
                 <!-- Email -->
-                <button class="card-btn card-email" onclick="shareEmailWeb()">
+                <button class="card-btn card-email">
                     <i class="fas fa-envelope"></i> Email
                 </button>
 
@@ -849,55 +876,15 @@ $ceremonies = $eventData['get_ceremony_data'];
     function printWithHeader() {
         window.print(); // just print normally
     }
-
-    function shareWhatsApp() {
-        const customerName = "<?php echo addslashes($customerName); ?>";
-        const studioname = "<?php echo addslashes($tudioname); ?>";
-        const customermobileno = "<?php echo addslashes($customerPhone); ?>";
+    
+     function shareWhatsApp() {
         const text = encodeURIComponent(
-            `Hi ${customerName},\n\nThank you for choosing ${studioname}! Please find your invoice attached. We are always delighted to help you preserve life’s precious memories.\n\nBest wishes,\nTeam ${studioname}`
+            "Check out our photo studio services quotation! Professional photography at competitive rates."
         );
-
-        if (customermobileno) {
-            // Open WhatsApp with a predefined recipient number
-            window.open(`https://wa.me/${customermobileno}?text=${text}`, "_blank");
-        } else {
-            // Fallback if no number is provided
-            window.open(`https://wa.me/?text=${text}`, "_blank");
-        }
+        window.open(`https://wa.me/?text=${text}`, "_blank");
     }
 
-    function shareEmailWeb() {
-        const customerName = "<?php echo addslashes($customerName); ?>";
-        const studioname = "<?php echo addslashes($tudioname); ?>";
-        const customerEmail = "<?php echo addslashes($customerEmail); ?>";
-        const bookingId = "<?php echo $bookingReport['id']; ?>";
-
-        // Laravel route for invoice view
-        const invoiceLink = `{{ route('bookingRecPrint', ['id' => '__ID__']) }}`.replace('__ID__', bookingId);
-
-        const subject = encodeURIComponent(`Thank You for Your Recent Service`);
-
-        // Plain text version - most email clients will auto-detect and make URLs clickable
-        const body = encodeURIComponent(
-            `Hi ${customerName},\n\n` +
-            `We're grateful you chose ${studioname}! Your invoice is attached for your reference.\n\n` +
-            `View Invoice: ${invoiceLink}\n\n` +
-            `It's always a pleasure helping you preserve life's precious moments.\n\n` +
-            `Best wishes,\nTeam ${studioname}`
-        );
-
-        if (customerEmail) {
-            // Gmail prefilled link
-            const gmailUrl = `https://mail.google.com/mail/?view=cm&to=${customerEmail}&su=${subject}&body=${body}`;
-            window.open(gmailUrl, "_blank");
-        } else {
-            alert("Customer email not available.");
-        }
-    }
-
-
-
+  
 
     function printWithoutHeader() {
         const header = document.querySelector('.header-section');

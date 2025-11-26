@@ -89,6 +89,8 @@ class QuotationController extends BaseApiController
         $selectedCeremonies = [];
 
         if ($enquiryId) {
+            $breadcrumbTitle = 'Enquiry Reference';
+
             try {
                 // $response = Http::withToken($this->jwtToken)->withHeaders($this->headers)
                 //     ->get($this->apiBaseUrl . "/by-enquiry-id/{$enquiryId}");

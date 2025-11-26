@@ -51,7 +51,6 @@ class ReportsController extends BaseApiController
         // $response = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . "/add-more-ceremony/getEventDetails/{$id}");
         // $bookingReport = $response->json();
         $bookingReport = $this->getEventDetailsByEventID($id);
-        // dd($bookingReport);
         $baseUrl = rtrim($this->apiBaseUrl, '/api');
         return view('api.bookingReports', compact('bookingReport', 'baseUrl'));
     }

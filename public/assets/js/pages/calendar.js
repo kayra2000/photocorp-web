@@ -147,6 +147,8 @@
                         event.title ?? "";
                     document.querySelector(".pc-event-customer").innerHTML =
                         props.customerName ?? "";
+                    document.querySelector(".pc-event-mobile").innerHTML =
+                        props.customerMobile ?? "";
                     document.querySelector(".pc-event-title").innerHTML =
                         props.eventName ?? "";
 

@@ -270,7 +270,7 @@
                                                                     </td>
                                                                     <td>
                                                                         <input type="text" name="qty[]" class="form-control input-design validate-numeric"
-                                                                            placeholder="Enter Team Members" required>
+                                                                            placeholder="Enter Team Members" required value="1">
                                                                     </td>
                                                                     <td>
                                                                         <button type="button" class="btn btn-sm btn-outline-success add-service-btn">+</button>
@@ -391,7 +391,7 @@
                                                                             </select>
                                                                         </td>
                                                                         <td><input type="text" name="price[]" class="form-control input-design validate-numeric price-input" placeholder="Enter Price" required></td>
-                                                                        <td><input type="text" name="qty[]" class="form-control input-design validate-numeric" placeholder="Enter Team Members" required></td>
+                                                                        <td><input type="text" name="qty[]" class="form-control input-design validate-numeric" placeholder="Enter Team Members" required value="1"></td>
                                                                         <td><input type="text" name="total[]" class="form-control input-design" placeholder="Enter Total" readonly></td>
                                                                         <td>
                                                                             <button type="button" class="btn btn-sm btn-outline-success add-service-btn">+</button>
@@ -742,7 +742,7 @@ document.addEventListener("DOMContentLoaded", function() {
                     </select>
                 </td>
                 <td><input type="text" name="price[]" class="form-control input-design validate-numeric price-input" placeholder="Enter Price" required></td>
-                <td><input type="text" name="qty[]" class="form-control input-design validate-numeric" placeholder="Enter Team Members" required></td>
+                <td><input type="text" name="qty[]" class="form-control input-design validate-numeric" placeholder="Enter Team Members" value="1" required></td>
                 <td><input type="text" name="total[]" class="form-control input-design" placeholder="Enter Total" readonly></td>
                 <td>
                     <button type="button" class="btn btn-sm btn-outline-success add-service-btn">+</button>
@@ -757,7 +757,7 @@ document.addEventListener("DOMContentLoaded", function() {
                         ${optionsHtml}
                     </select>
                 </td>
-                <td><input type="text" name="qty[]" class="form-control input-design validate-numeric" placeholder="Enter Team Members" required></td>
+                <td><input type="text" name="qty[]" class="form-control input-design validate-numeric" placeholder="Enter Team Members" value="1" required></td>
                 <td>
                     <button type="button" class="btn btn-sm btn-outline-success add-service-btn">+</button>
                     <button type="button" class="btn btn-sm btn-outline-danger remove-btn">×</button>
@@ -797,7 +797,7 @@ document.addEventListener("DOMContentLoaded", function() {
                 </select>
             </td>
             <td><input type="text" name="price[]" class="form-control input-design validate-numeric price-input" placeholder="Enter Price" ></td>
-            <td><input type="text" name="qty[]" class="form-control input-design validate-numeric" placeholder="Enter Team Members" ></td>
+            <td><input type="text" name="qty[]" class="form-control input-design validate-numeric" placeholder="Enter Team Members" value="1"></td>
             <td><input type="text" name="total[]" class="form-control input-design" placeholder="Enter Total" readonly></td>
             <td>
                 <button type="button" class="btn btn-sm btn-outline-success add-service-btn">+</button>
@@ -834,7 +834,7 @@ document.addEventListener("DOMContentLoaded", function() {
                     `).join('')}
                 </select>
             </td>
-            <td><input type="text" name="qty[]" class="form-control input-design validate-numeric" placeholder="Enter Team Members" ></td>
+            <td><input type="text" name="qty[]" class="form-control input-design validate-numeric" placeholder="Enter Team Members" value="1"></td>
             <td>
                 <button type="button" class="btn btn-sm btn-outline-success add-service-btn">+</button>
                 <button type="button" class="btn btn-sm btn-outline-danger remove-btn">×</button>
