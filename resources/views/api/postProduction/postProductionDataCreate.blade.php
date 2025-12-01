@@ -479,17 +479,7 @@
                                     </a>
                                 </li>
 
-                                 <li>
-                                   <a href="#" 
-                                    class="uploadimage-option" 
-                                    data-id="${postProduction.service_id}" 
-                                    data-url="${editImageUrl}" 
-                                    title="Upload Image">
-                                    <i class="fa fa-upload text-primary"></i> Upload Image
-                                    </a>
-                                                                        
-                               </li>
-
+                               
                             </ul>
                         </div>
                     </td>

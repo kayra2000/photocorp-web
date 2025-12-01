@@ -270,7 +270,7 @@
                                                                     </td>
                                                                     <td>
                                                                         <input type="text" name="qty[]" class="form-control input-design validate-numeric"
-                                                                            placeholder="Enter Team Members" required value="1">
+                                                                            placeholder="Enter Team Members" value="1" required>
                                                                     </td>
                                                                     <td>
                                                                         <button type="button" class="btn btn-sm btn-outline-success add-service-btn">+</button>
@@ -391,7 +391,7 @@
                                                                             </select>
                                                                         </td>
                                                                         <td><input type="text" name="price[]" class="form-control input-design validate-numeric price-input" placeholder="Enter Price" required></td>
-                                                                        <td><input type="text" name="qty[]" class="form-control input-design validate-numeric" placeholder="Enter Team Members" required value="1"></td>
+                                                                        <td><input type="text" name="qty[]" class="form-control input-design validate-numeric" placeholder="Enter Team Members" value="1" required></td>
                                                                         <td><input type="text" name="total[]" class="form-control input-design" placeholder="Enter Total" readonly></td>
                                                                         <td>
                                                                             <button type="button" class="btn btn-sm btn-outline-success add-service-btn">+</button>
@@ -1432,7 +1432,7 @@ document.addEventListener("DOMContentLoaded", function() {
             } else if (response.status === 422) {
                 let errorMessages = '';
                 for (const field in result.errors) {
-                    errorMessages += `â€¢ ${field}: ${result.errors[field][0]}\n`;
+                    errorMessages += `• ${field}: ${result.errors[field][0]}\n`;
                 }
                 await Swal.fire({
                     icon: 'error',

@@ -739,6 +739,10 @@
 
       <div class="studio-header keep-together">
           @php
+          $customerName= $quotations['customer_name'] ?? '';
+          $tudioname = $quotations['studio']['company_name'] ?? '';
+          $customerPhone = $quotations['mobile_no'] ?? '';
+            $customerEmail = $quotations['customer_email'] ?? '';
         $replacements = [
         '[studio name]' => $quotations['studio']['company_name'] ?? '',
         '[event name]' => $quotations['event_name']['name'] ?? '',
@@ -751,6 +755,13 @@
         $quotations['header_text']
         );
         @endphp
+        @php
+        $enc1 = \App\Helpers\EncryptHelper::encryptId($quotations['company_id']);
+        $enc2 = \App\Helpers\EncryptHelper::encryptId($quotations['id']);
+        $fullUrl = url('QuotationRecPrint/' . $enc1 . '/' . $enc2);
+        $InvoiceLink = '<a href="' . $fullUrl . '" target="_blank">' . $fullUrl . '</a>';
+
+@endphp
         <h1>
           <i class="fas fa-camera"></i>
           Pricing Proposal
@@ -1059,7 +1070,7 @@
       <!-- <button onclick="downloadPDF(this)" class="card-btn card-download">
         <i class="fas fa-download"></i>Download PDF
       </button> -->
-      <button onclick="emailQuotation()" class="card-btn card-email">
+      <button onclick="shareEmailWeb()" class="card-btn card-email">
         <i class="fas fa-envelope"></i>Email
       </button>
       <button onclick="shareWhatsApp()" class="card-btn card-whatsapp">
@@ -1099,22 +1110,45 @@
     );
   }
 
-  function emailQuotation() {
-    const subject = encodeURIComponent("Photo Studio Service Quotation");
-    const body = encodeURIComponent(
-      "Please find attached the quotation for our photo studio services. We look forward to working with you!"
-    );
-    window.location.href = `mailto:?subject=${subject}&body=${body}`;
-  }
-
   function shareWhatsApp() {
+     const customerName = "<?php echo addslashes($customerName); ?>";
+      const studioname = "<?php echo addslashes($tudioname); ?>";
+     const customermobileno = "<?php echo addslashes($customerPhone); ?>";
+     const InvoiceLink = "<?php echo addslashes(url('QuotationRecPrint/' . $enc1 . '/' . $enc2)); ?>"; // make sure this is a full https:// link
     const text = encodeURIComponent(
-      "Check out our photo studio services quotation! Professional photography at competitive rates."
+       `Hi ${customerName},\n\nThank you for choosing ${studioname}! Please find your invoice attached. We are always delighted to help you preserve life’s precious memories.\n Invoice Link - ${InvoiceLink} \n\nBest wishes,\nTeam ${studioname}`
     );
-    window.open(`https://wa.me/?text=${text}`, "_blank");
-  }
-</script>
 
+        if (customermobileno) {
+        // Open WhatsApp with a predefined recipient number
+        window.open(`https://wa.me/${customermobileno}?text=${text}`, "_blank");
+    } else {
+        // Fallback if no number is provided
+        window.open(`https://wa.me/?text=${text}`, "_blank");
+    }
+    }
+    
+function shareEmailWeb() {
+    const customerName = "<?php echo addslashes($customerName); ?>";
+    const studioname = "<?php echo addslashes($tudioname); ?>";
+    const customerEmail = "<?php echo addslashes($customerEmail); ?>";
+    const InvoiceLink = "<?php echo addslashes(url('QuotationRecPrint/' . $enc1 . '/' . $enc2)); ?>"; // make sure this is a full https:// link
+
+     const subject = encodeURIComponent(`Thank You for Your Recent Service`);
+    const body = encodeURIComponent(
+        `Hi ${customerName},\n\nWe’re grateful you chose ${studioname}! Your invoice is attached for your reference.\nIt’s always a pleasure helping you preserve life’s precious moments.\n\n Invoice Link - ${InvoiceLink} \n\nBest wishes,\nTeam ${studioname}`
+    );
+
+    if (customerEmail) {
+        // Gmail prefilled link
+        const gmailUrl = `https://mail.google.com/mail/?view=cm&to=${customerEmail}&su=${subject}&body=${body}`;
+        window.open(gmailUrl, "_blank");
+    } else {
+        alert("Customer email not available.");
+    }
+}
+
+</script>
 
 <script src="{{ asset('assets/js/pdf.min.js') }}"></script>
 <script>

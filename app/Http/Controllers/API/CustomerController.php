@@ -95,7 +95,6 @@ class CustomerController extends BaseApiController
         $company_id = session('company_id');
         $ceremonyDetails = $this->eventDetailsCeremony($id);
         $customerAccountPay = MasterHelper::bookingReceiptReportForInvoice($company_id, $id);
-        // dd($customerAccountPay['company']);
         return view('api.customer.customerAccountPay', compact('customerAccountPay', 'ceremonyDetails'));
     }
 

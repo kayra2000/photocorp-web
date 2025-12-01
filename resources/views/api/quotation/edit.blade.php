@@ -1189,12 +1189,11 @@
                                                     </select>
                                                 </div>
 
-                                                  <label for="no_of_albums" class="mb-2 mt-2 col-md-2 col-form-label fontweight">No. of Albums</label>
+                                            <label for="no_of_albums" class="mb-2 mt-2 col-md-2 col-form-label fontweight">No. of Albums</label>
                                                 <div class="mb-2 mt-2 col-md-2">
                                                     <input type="text" name="no_of_albums" value="{{ $quotationEdit['no_of_albums'] ?? '' }}" class="form-control input-design validate-numeric" id="no_of_albums" placeholder="No. of Albums">
                                                 </div>
-
-
+                                                
                                                 <!-- Cover Type -->
                                                 <label for="cover_type" class="mt-3 col-md-2 col-form-label fontweight">Cover Type</label>
                                                 <div class="mt-3 col-md-2">
@@ -1256,7 +1255,6 @@
                                                     <input type="text" name="post_production_remarks" value="{{ $quotationEdit['post_production_remarks'] ?? '' }}" class="form-control input-design" id="post_production_remarks" placeholder="Remarks">
                                                 </div>
 
-            
                                                 <label for="highlight"
                                                     class="mt-2 col-md-2 col-lg-2  col-sm-2 col-form-label fontweight mb-3">Highlight</label>
                                                 <div class="mb-2 col-md-2 col-lg-2  col-sm-2 mb-3">

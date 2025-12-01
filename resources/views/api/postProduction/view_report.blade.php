@@ -356,16 +356,16 @@
                                             'crew_id' => $viewPostProduction['crew_id'],
                                             ];
                                             @endphp
-                                            <li>
-                                                <a href="#"
-                                                    class="uploadimage-option"
-                                                    data-id="{{ $viewPostProduction['service_id'] ?? '' }}"
-                                                    data-url="{{ route('api.image.edit', ['id' => $viewPostProduction['service_id']]) . '?' . http_build_query($editParams) }}"
-                                                    title="Upload Image">
-                                                    <i class="fa fa-upload text-primary"></i> Upload Image
+                                            <!--<li>-->
+                                            <!--    <a href="#"-->
+                                            <!--        class="uploadimage-option"-->
+                                            <!--        data-id="{{ $viewPostProduction['service_id'] ?? '' }}"-->
+                                            <!--        data-url="{{ route('api.image.edit', ['id' => $viewPostProduction['service_id']]) . '?' . http_build_query($editParams) }}"-->
+                                            <!--        title="Upload Image">-->
+                                            <!--        <i class="fa fa-upload text-primary"></i> Upload Image-->
 
-                                                </a>
-                                            </li>
+                                            <!--    </a>-->
+                                            <!--</li>-->
 
                                         </ul>
                                     </div>

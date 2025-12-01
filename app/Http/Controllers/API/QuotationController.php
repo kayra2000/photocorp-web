@@ -35,15 +35,15 @@ class QuotationController extends BaseApiController
         $breadcrumbTitle = 'Without Reference';
         $data = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . '/customers');
         $customers = $data->json();
-
+        
         // $ceremonies = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . '/ceremonies');
         // $ceremoniesData = $ceremonies->json();
-
-        $ceremoniesData = MasterHelper::ceremony_master($company_id);
+        
+         $ceremoniesData = MasterHelper::ceremony_master($company_id);
 
 
         $allPackages = Package::where('status', 1)->where('company_id', $company_id)->get();
-        // $allPackages = $response->json();
+       // $allPackages = $response->json();
 
         // $response = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . '/quotationsData');
         // $quotations = $response->json();
@@ -52,19 +52,19 @@ class QuotationController extends BaseApiController
         $quotationAddressResponse = $response->json();
 
         $lastQuotationResponsejson = $this->getLastInsertedquotationId();
-        $lastQuotationResponse = $lastQuotationResponsejson->getData(true) ?? [];
-
-        $events = MasterHelper::event_master($company_id);
-        $services = MasterHelper::service_master($company_id);
+        $lastQuotationResponse = $lastQuotationResponsejson->getData(true) ?? []; 
+       
+         $events = MasterHelper::event_master($company_id);
+         $services = MasterHelper::service_master($company_id);
 
         $albumtypesData = MasterHelper::album_master($company_id);
 
         $mediaprintsData = MasterHelper::media_master($company_id);
-
+       
         $covertypesData = MasterHelper::cover_type($company_id);
 
         $photoprint_sizeData = MasterHelper::photo_print_size($company_id);
-        $quotationFormat = QuotationFormat::where('status', 1)->where('company_id', $company_id)->orderBy('id', 'DESC')->get();
+ $quotationFormat = QuotationFormat::where('status', 1)->where('company_id', $company_id)->orderBy('id', 'DESC')->get();
 
 
         $prefix_details = PrefixHelper::getprefix($company_id);
@@ -76,35 +76,34 @@ class QuotationController extends BaseApiController
         //         $numericPart = (int) filter_var($lastQuotationResponse ?? '', FILTER_SANITIZE_NUMBER_INT);
         //         $max_quotation_id = ($prefix_details->quotation_prefix ?? '') . ($numericPart + 1);
         //     }
-
-        if (empty($lastQuotationResponse['last_inserted_quotation_id'])) {
-            $max_quotation_id = ($prefix_details->quotation_prefix ?? '') . ($prefix_details->quotation_start_value ?? '');
-        } else {
-            $numericPart = (int) filter_var($lastQuotationResponse['last_inserted_quotation_id'] ?? '', FILTER_SANITIZE_NUMBER_INT);
-            $max_quotation_id = ($prefix_details->quotation_prefix ?? '') . ($numericPart + 1);
-        }
-
-        //dd($max_quotation_id);
+            
+            if (empty($lastQuotationResponse['last_inserted_quotation_id'])) {
+                $max_quotation_id = ($prefix_details->quotation_prefix ?? '') . ($prefix_details->quotation_start_value ?? '');
+            } else {
+                $numericPart = (int) filter_var($lastQuotationResponse['last_inserted_quotation_id'] ?? '', FILTER_SANITIZE_NUMBER_INT);
+                $max_quotation_id = ($prefix_details->quotation_prefix ?? '') . ($numericPart + 1);
+            }
+            
+            //dd($max_quotation_id);
 
         $selectedCeremonies = [];
 
         if ($enquiryId) {
-            $breadcrumbTitle = 'Enquiry Reference';
-
+             $breadcrumbTitle = 'Enquiry Reference';
             try {
                 // $response = Http::withToken($this->jwtToken)->withHeaders($this->headers)
                 //     ->get($this->apiBaseUrl . "/by-enquiry-id/{$enquiryId}");
                 // if (!$response->successful()) {
                 //     dd("API Call Failed", $response->status(), $response->body());
                 // }
+                
+              $enquiry = Enquiry::with('lead', 'customer', 'source', 'quotation', 'event', 'getQuotationFormat','getEnquiryCeremony.ceremony')
+            ->where('id', $enquiryId)
+            ->where('status', 1)
+            ->where('company_id', $company_id)
+            ->first();
 
-                $enquiry = Enquiry::with('lead', 'customer', 'source', 'quotation', 'event', 'getQuotationFormat', 'getEnquiryCeremony.ceremony')
-                    ->where('id', $enquiryId)
-                    ->where('status', 1)
-                    ->where('company_id', $company_id)
-                    ->first();
-
-                //  $enquiry = $response->json();
+              //  $enquiry = $response->json();
 
                 // dd($enquiry);
                 if ($response->successful()) {
@@ -156,7 +155,7 @@ class QuotationController extends BaseApiController
         ));
     }
 
-    public function enquiryReference(Request $request)
+   public function enquiryReference(Request $request)
     {
         $this->initToken($request);
         $breadcrumbTitle = 'Enquiry Reference';
@@ -172,10 +171,10 @@ class QuotationController extends BaseApiController
 
     public function showQuotation(Request $request)
     {
-        $company_id = session('company_id');
+         $company_id = session('company_id');
         $this->initToken($request);
-        //  $response = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . '/getQuotationData');
-        $quotations = Quotation::with('event')->where('company_id', $company_id)->orderBy('id', 'DESC')->get();
+      //  $response = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . '/getQuotationData');
+         $quotations = Quotation::with('event')->where('company_id', $company_id)->orderBy('id', 'DESC')->get();
         // $quotations = $response->json();
         // // Make sure $quotations is at least an array
         // if (!is_array($quotations)) {
@@ -186,18 +185,18 @@ class QuotationController extends BaseApiController
 
 
 
-    public function quotationPrint(Request $request, $id = null)
+     public function quotationPrint(Request $request, $id = null)
     {
         $this->initToken($request);
-        $company_id = session('company_id');
-
+          $company_id = session('company_id');
+     
         $quotations = $this->getQuotationDataReport($id);
-
-        $quotationsServices = DB::table('quotation_services as q')
+        
+         $quotationsServices = DB::table('quotation_services as q')
             ->leftJoin('master_ceremonies as cn', 'q.ceremony_name', '=', 'cn.id')
             ->leftJoin('master_services as s', 'q.services', '=', 's.id')
             ->where('q.quotation_id', $id)
-            ->whereNull('q.deleted_at')
+             ->whereNull('q.deleted_at')
             ->where('q.status', 1)
             ->where('q.company_id', $company_id)
             ->orderBy('q.quotation_id', 'asc')
@@ -208,12 +207,12 @@ class QuotationController extends BaseApiController
             )
             ->get();
         // dd($quotationsServices);
-
+       
         $baseUrl = rtrim($this->apiBaseUrl, '/api');
         return view('api.quotation.quotation_print', compact('quotations', 'quotationsServices', 'baseUrl'));
     }
 
-    public function getQuotationDataReport($id)
+     public function getQuotationDataReport($id)
     {
         $company_id = session('company_id');
         $quotation = Quotation::with([
@@ -237,8 +236,8 @@ class QuotationController extends BaseApiController
 
         return $quotation;
     }
-
-    public function getQuotationServiceDetails($id)
+    
+     public function getQuotationServiceDetails($id)
     {
         $company_id = session('company_id');
         $quotation_services = DB::table('quotation_services as q')
@@ -263,7 +262,7 @@ class QuotationController extends BaseApiController
     }
 
 
-    public function quotationFormat(Request $request, $id = null)
+   public function quotationFormat(Request $request, $id = null)
     {
         $this->initToken($request);
         $company_id = session('company_id');
@@ -276,10 +275,10 @@ class QuotationController extends BaseApiController
         $quotationsGetOne = $response3->json() ?? [];
         return view('api.quotation.quotationFormat', compact('quotations', 'company_id', 'quotationsData', 'quotationsGetOne'));
     }
-
-    public function  getLastInsertedquotationId()
+    
+     public function  getLastInsertedquotationId()
     {
-        $company_id = session('company_id');
+       $company_id = session('company_id');
         $lastQuotation = Quotation::withTrashed()->where('company_id', $company_id)->latest()->first();
 
         if (!$lastQuotation) {
@@ -288,7 +287,7 @@ class QuotationController extends BaseApiController
 
         return response()->json(['last_inserted_quotation_id' => $lastQuotation->q_id], 200);
     }
-
+    
     public function edit(Request $request, $id = null)
     {
         $this->initToken($request);
@@ -327,7 +326,7 @@ class QuotationController extends BaseApiController
 
 
         $prefix_details = PrefixHelper::getprefix($company_id);
-
+    
         if (empty($lastQuotationResponse['last_inserted_quotation_id'])) {
             $max_quotation_id = ($prefix_details->quotation_prefix ?? '') . ($prefix_details->quotation_start_value ?? '');
         } else {
@@ -335,13 +334,13 @@ class QuotationController extends BaseApiController
             $max_quotation_id = ($prefix_details->quotation_prefix ?? '') . ($numericPart + 1);
         }
 
-
+      
 
         $selectedCeremonies = [];
 
         if ($id) {
             try {
-
+               
 
                 $quotationEdit = Quotation::with(
                     'ComBusinessAddress',

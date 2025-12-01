@@ -1,6 +1,6 @@
 <!-- header Start -->
 @php
-$eventData = $bookingReport;
+$eventData = $bookingReport['EventData'];
 //album_name info
 $album_name = $eventData['album_name'];
 
@@ -25,12 +25,13 @@ $eventDueDate = \Carbon\Carbon::parse($eventData['created_at'])->addDays(7)->for
 // Financials
 $billAmount = $eventData['bill_amount'] ?? 0;
 $advancedTaken = $eventData['advanced_taken'] ?? 0;
-$discount = $eventData['discount'] ?? 0;
+$discount = $eventData['discount'] ?? 0;`
 $balanceAmount = $eventData['balance_amount'] ?? 0;
 
 
 // Ceremony List
 $ceremonies = $eventData['get_ceremony_data'];
+
 @endphp
 
 
@@ -39,230 +40,10 @@ $ceremonies = $eventData['get_ceremony_data'];
 
 <!-- Your dashboard content goes here -->
 <style>
-
- /* Responsive */
-    @media (max-width: 768px) {
-        .action-buttons {
-            flex-direction: column;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .action-buttons>* {
-            width: 200px;
-            max-width: 90%;
-        }
-    }
-
-    .action-buttons {
-        display: flex;
-        justify-content: center;
-        gap: 12px;
-        flex-wrap: wrap;
-    }
-
-    /* Style 5: Floating Cards */
-    .card-btn {
-        padding: 9px 15px;
-        border: none;
-        border-radius: 12px;
-        background: white;
-        color: #374151;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        font-weight: 500;
-        min-width: 120px;
-        justify-content: center;
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-        border-left: 4px solid;
-    }
-
-    .card-btn:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
-    }
-
-    .card-back {
-        border-left-color: #8b5cf6;
-    }
-
-    .card-print {
-        border-left-color: #ec4899;
-    }
-
-    .card-download {
-        border-left-color: #06b6d4;
-    }
-
-    .card-email {
-        border-left-color: #10b981;
-    }
-
-    .card-whatsapp {
-        border-left-color: #f59e0b;
-    }
-
-
-
-    :root {
-        --primary-color: #2563eb;
-        --secondary-color: #64748b;
-        --accent-color: #0ea5e9;
-        --success-color: #10b981;
-        --warning-color: #f59e0b;
-        --danger-color: #ef4444;
-        --dark-color: #1e293b;
-        --light-bg: #f8fafc;
-        --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1),
-            0 2px 4px -1px rgba(0, 0, 0, 0.06);
-        --border-radius: 12px;
-    }
-
     .page-header {
         margin-left: auto !important;
         margin-right: auto !important;
         padding: 0px 0px !important;
-    }
-
-   
-
-    .company-name {
-        font-size: 2rem;
-        font-weight: 700;
-        color: var(--dark-color);
-        margin-bottom: 15px;
-    }
-
-    .company-details {
-        color: var(--secondary-color);
-        line-height: 1.6;
-    }
-
-    .company-details .detail-item {
-        display: flex;
-        align-items: center;
-        margin-bottom: 8px;
-    }
-
-    .company-details .detail-icon {
-        width: 20px;
-        color: var(--primary-color);
-        margin-right: 10px;
-    }
-
-    .company-logo {
-
-        /*display: flex;*/
-        align-items: center;
-        justify-content: center;
-        /* box-shadow: var(--card-shadow); */
-        position: relative;
-        overflow: hidden;
-    }
-
-    .company-logo img {
-        width: 50%;
-    }
-
-    .additional-items {
-        max-height: 100%;
-        overflow-y: auto;
-    }
-
-    /* Ensure all columns have equal height */
-    .card-body>.row {
-        display: flex;
-        flex-wrap: wrap;
-    }
-
-    .card-body>.row>[class*="col-"] {
-        display: flex;
-        flex-direction: column;
-    }
-
-    .container {
-        background-color: white;
-        padding: 20px;
-        box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
-        margin-top: 30px;
-        margin-bottom: 30px;
-        border-radius: 10px;
-    }
-
-    .header-section {
-        border-bottom: 2px solid #dee2e6;
-        padding-bottom: 20px;
-        margin-bottom: 20px;
-    }
-
-    .details-line-height p {
-        margin-bottom: 5px;
-        line-height: 1.4;
-    }
-
-    .card {
-        border: none;
-        box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
-    }
-
-    table {
-        width: 100%;
-        border-collapse: collapse;
-    }
-
-    table th {
-        /* background-color: #343a40; */
-        color: white;
-        padding: 5px;
-        text-align: left;
-    }
-
-    table td {
-        padding: 5px;
-        border-bottom: 1px solid #dee2e6;
-    }
-
-    .total-row {
-        font-weight: bold;
-        background-color: #f8f9fa;
-    }
-
-    /*.signature-line {*/
-    /*    margin-top: 30px;*/
-    /*}*/
-
-    .watermark {
-        display: none;
-    }
-
-    .payment-summary {
-        background-color: #f8f9fa;
-        padding-left: 10px;
-        padding-top: 5px;
-        border-radius: 5px;
-    }
-
-    .payment-details {
-        background-color: #e9ecef;
-        padding: 15px;
-        border-radius: 5px;
-        margin-top: 20px;
-    }
-
-    .invoice-title {
-        color: #dc3545;
-        font-weight: 700;
-        text-align: center;
-        margin-bottom: 30px;
-    }
-
-    .terms-conditions {
-        margin-top: 30px;
-        font-size: 12px;
-        color: #6c757d;
     }
 
     @media print {
@@ -270,33 +51,8 @@ $ceremonies = $eventData['get_ceremony_data'];
             display: none !important;
         }
 
-        /* .header-section {
-            color: transparent !important;
-        }
-
-        .header-section img {
-            visibility: hidden !important;
-        }
-
-        .header-section * {
-            color: transparent !important;
-        }
-
-        .header-section {
-            min-height: 120px;
-        } */
-
-        header,
-        .header,
-        .page-header {
-            display: none !important;
-            /* fully remove header from print */
-        }
-
-        /* Optional: adjust body top padding/margin if header was pushing down */
         body {
-            margin-top: 0 !important;
-            padding-top: 0 !important;
+            font-size: 11px;
         }
 
         .container {
@@ -319,31 +75,174 @@ $ceremonies = $eventData['get_ceremony_data'];
             left: 0;
         }
     }
-     .description-cell {
-        white-space: normal !important;
-        word-break: break-word;
-        overflow-wrap: break-word;
-        text-align: justify;
+
+    body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background-color: #f8f9fa;
+    }
+
+    .container {
+        background-color: white;
+        padding: 20px;
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+        margin-top: 30px;
+        margin-bottom: 30px;
+        border-radius: 10px;
+    }
+
+    .header-section {
+        border-bottom: 2px solid #dee2e6;
+        padding-bottom: 20px;
+        margin-bottom: 20px;
+    }
+
+
+
+    .studio-logo {
+        border-radius: 0px;
+        width: 80%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+        /*background: linear-gradient(135deg, #667eea, #764ba2);*/
+        /*box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);*/
+    }
+
+
+    .studio-logo::before {
+        content: "";
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: linear-gradient(45deg,
+                transparent,
+                rgba(255, 255, 255, 0.1),
+                transparent);
+        animation: shimmer 3s infinite;
+    }
+
+    .studio-logo img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 0px;
+        position: relative;
+        z-index: 2;
+    }
+
+    .logo-fallback {
+        display: none;
+        color: white;
+        font-size: 2rem;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+        z-index: 1;
+        position: absolute;
+        top: 0;
+        left: 0;
+
+    }
+
+    .company-name h2 {
+        color: #343a40;
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+
+    .company-name h5 {
+        color: #6c757d;
+    }
+
+    .details-line-height p {
+        margin-bottom: 5px;
+        line-height: 1.4;
+    }
+
+    .card {
+        border: none;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    table th {
+        background-color: #343a40;
+        color: white;
+        padding: 5px;
+        text-align: left;
+    }
+
+    table td {
+        padding: 5px;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    .total-row {
+        font-weight: bold;
+        background-color: #f8f9fa;
+    }
+
+    .signature-line {
+        margin-top: 30px;
+    }
+
+    .watermark {
+        display: none;
+    }
+
+    .payment-summary {
+        background-color: #f8f9fa;
+        padding: 15px;
+        border-radius: 5px;
+    }
+
+    .payment-details {
+        background-color: #e9ecef;
+        padding: 15px;
+        border-radius: 5px;
+        margin-top: 20px;
+    }
+
+    .invoice-title {
+        color: #dc3545;
+        font-weight: 700;
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .terms-conditions {
+        margin-top: 30px;
+        font-size: 12px;
+        color: #6c757d;
     }
 </style>
 <!-- [ Main Content ] start -->
 
 <!-- [ breadcrumb ] start -->
-<div class="page-header no-print">
+<div class="page-header">
     <div class="page-block no-print">
         <div class="row align-items-center">
-            <div class="col-md-12 col-sm-12 col-lg-12 no-print">
+            <div class="col-md-12 col-sm-12 col-lg-12">
                 <ul class="breadcrumb mt-3">
                     <li class="breadcrumb-item"><a href="{{ route('api.dashboard') }}">Home</a></li>
-
-                    <li class="breadcrumb-item" aria-current="page">Booking Slip</li>
+                    
+                    <li class="breadcrumb-item" aria-current="page">Booking Report</li>
                 </ul>
             </div>
         </div>
 
         <div class="row align-items-center mt-2">
             <div class="col-md-4">
-                <h5 class="card-title m-0 text-primary">Booking Slip</h5>
+                <h5 class="card-title m-0 text-primary">Booking Report</h5>
             </div>
         </div>
     </div>
@@ -358,53 +257,36 @@ $ceremonies = $eventData['get_ceremony_data'];
                 <div class="col-12">
                     <!-- Changed from col-md-6 to col-12 for full width -->
                     <div class="row">
-                        <div class="col-md-8">
+                        <div class="col-md-9 company-details">
                             <!-- Added col-8 for mobile -->
-                            <h2 class="company-name">{{ $eventData['company']['company_name'] ?? '' }}</h2>
+                            <h2 class="text-uppercase">{{ $eventData['company']['company_name'] ?? '' }}</h2>
 
-                            <div class="company-details">
-                                <div class="">
-                                    @php
-                                    $address = collect([
-                                    data_get($eventData, 'business_address.business_address'),
-                                    data_get($eventData, 'business_address.business_city'),
-                                    data_get($eventData, 'business_address.business_state'),
-                                    data_get($eventData, 'business_address.business_country'),
-                                    data_get($eventData, 'business_address.business_pincode'),
-                                    ])->filter()->implode(', ');
-                                    @endphp
+                            <div class="row">
+                                <div>
+                                    <strong class="me-2">Address:</strong>
+                                    {{ collect([
+                                                $eventData['business_address']['business_address'] ?? null,
+                                            $eventData['business_address']['business_city'] ?? null,
+                                            $eventData['business_address']['business_state'] ?? null,
+                                            $eventData['business_address']['business_country'] ?? null,
+                                            $eventData['business_address']['business_pincode'] ?? null,
+                               
+                                            ])->filter()->implode(', ') }}
 
-                                    @if ($address !== '')
-                                    <div class="detail-item">
-                                        <i class="fas fa-map-marker-alt detail-icon"></i>
-                                        <span>{{ $address }}</span>
-                                    </div>
-                                    @endif
                                 </div>
 
-                                {{-- Email --}}
-                                @if(!empty($eventData['company']['email_id']))
-                                <div class="detail-item">
-                                    <i class="fas fa-envelope detail-icon"></i>
-                                    <span>{{ $eventData['company']['email_id'] }}</span>
-                                </div>
-                                @endif
+                                <div class="d-flex">
+                                    <strong class="me-2">Email:</strong>
 
-                                {{-- Mobile No --}}
-                                @if(!empty($eventData['company']['mobile_no']))
-                                <div class="detail-item">
-                                    <i class="fas fa-phone detail-icon"></i>
-                                    <span>+91 {{ $eventData['company']['mobile_no'] }}</span>
+                                    <div>{{ $eventData['company']['email_id'] ?? '' }}</div>
                                 </div>
-                                @endif
-
-                                @if(!empty($eventData['company']['gst_no']))
-                                <div class="detail-item">
-                                    <i class="fas fa-file-invoice detail-icon"></i>
-                                    <span>{{ $eventData['company']['gst_no'] }}</span>
+                                <div><strong>Event No:</strong> {{ $eventData['event_id'] ?? '' }}</div>
+                                <div>
+                                    <strong class="me-2"> Date:</strong>
+                                    <span id="invoice-date">
+                                        {{ \Carbon\Carbon::parse($eventData['created_at'])->format('D, d-M-Y') ?? ''}}
+                                    </span>
                                 </div>
-                                @endif
-
                                 <!--<div>-->
                                 <!--    <strong class="me-2">Due Date:</strong> <span id="due-date"></span>-->
                                 <!--</div>-->
@@ -412,266 +294,125 @@ $ceremonies = $eventData['get_ceremony_data'];
                                 <div class="col-sm-6"></div>
                             </div>
                         </div>
-                        <div class="col-md-4 company-details">
-                            <div class="company-logo">
+                        <div class="col-md-3 text-end">
+                            <div class="studio-logo">
                                 <img src="{{ $baseUrl . '/storage/' . ($eventData['company']['logo_image'] ?? '') }}"
                                     alt="{{ $eventData['company']['company_name'] ?? '' }}"
                                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-
+                                <div class="logo-fallback">
+                                    <i class="fas fa-camera-retro"></i>
+                                </div>
                             </div>
-                            @if(!empty($eventData['created_at']))
-                            <div class="detail-item mt-4">
-                                <b> Booking Date : </b>
-                                <span>{{ \Carbon\Carbon::parse($eventData['created_at'])->format('D, d-M-Y') }}</span>
+
+                            <div class="d-flex mt-3">
+                                <div class="me-2">
+                                    <strong>Phone:</strong>
+                                </div>
+                                <div>
+                                    <div>{{ $eventData['company']['mobile_no'] ?? '' }}</div>
+                                </div>
+                            </div>
+                            @if(!empty($eventData['company']['gst_no']))
+                            <div class="d-flex">
+                                <div class="me-2">
+                                    <strong>GSTIN:</strong>
+                                </div>
+                                <div>
+                                    <div>{{ $eventData['company']['gst_no'] }}</div>
+                                </div>
                             </div>
                             @endif
-                            <!--@if(!empty($eventData['event_id']))-->
-                            <!--  <div class="detail-item">-->
-                            <!--     <b> Event ID : </b>-->
-                            <!--      <span>{{ $eventData['event_id'] }}</span>-->
-                            <!--  </div>-->
-                            <!--  @endif-->
-                            <!--  @if(!empty($eventData['event_name']['name']))-->
-                            <!--<div class="detail-item">-->
-                            <!--<i class="fas fa-hashtag detail-icon"></i>-->
-                            <!--   <b> Event Name : </b>-->
-                            <!--    <span>{{ $eventData['event_name']['name'] }}</span>-->
-                            <!--</div>-->
-                            <!--@endif-->
+
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-        <div class="card border-primary">
-            <div class="card-body p-0"> <!-- Remove padding from card-body -->
-                <div class="row g-0"> <!-- Remove gutters from row -->
-                    <!-- Customer Information Column -->
-                    <div class="col-md-4 d-flex flex-column"> <!-- Added flex-column -->
-                        <div class="p-3 h-100 border-end"> <!-- Added h-100 and border -->
-                            <h6 class="text-primary mb-3 border-bottom pb-2">
-                                <i class="fas fa-user-circle me-2"></i>Customer Information
-                            </h6>
-                            <div class="mb-3">
-                                <strong class="d-block text-muted small">Customer Name</strong>
-                                <p class="mb-0 ps-3">{{ $customerName ?? 'N/A' }}</p>
-                            </div>
-                            <div>
-                                <strong class=" text-muted small">Billing Address</strong>
-                                <p class="mb-0 ps-3">
-                                    {{ $customerName ?? '' }}
-                                    {{ $customerAddress ?? 'N/A' }},
-                                    {{ $customerCity ?? '' }}, {{ $customerState ?? '' }},
-                                    {{ $customerPincode ?? '' }}
-                                </p>
-                                <strong class="text-muted small">Place of Supply</strong>
-                                <p class="mb-0 ps-3">
-                                    {{ collect([      
-                                $eventData['business_address']['business_address'] ?? null,
-                                $eventData['business_address']['business_city'] ?? null,
-                                $eventData['business_address']['business_state'] ?? null,
-                                $eventData['business_address']['business_country'] ?? null,
-                                $eventData['business_address']['business_pincode'] ?? null,
-                            ])->filter()->implode(', ') ?: 'N/A' }}
-                                </p>
-                            </div>
+
+        <div class="card">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="me-3">
+                            <strong><u>Customer Name</u></strong>
+                            <p>{{ $customerName ?? '' }}</p>
+                        </div>
+                        <div class="me-3">
+                            <strong><u>Billing Address</u></strong>
+                            <p>{{ $customerName ?? '' }}<br />{{ $customerAddress ?? '' }},
+                                {{ $customerCity ?? '' }},{{ $customerState ?? '' }},{{ $customerPincode ?? '' }}
+                            </p>
                         </div>
                     </div>
+                    <div class="col-md-4">
+                        <div class="me-3">
+                            <strong><u>Place of Supply</u></strong>
+                            <p>
+                                {{ collect([
+                                      
+                                            $eventData['business_address']['business_address'] ?? null,
+                                            $eventData['business_address']['business_city'] ?? null,
+                                            $eventData['business_address']['business_state'] ?? null,
+                                            $eventData['business_address']['business_country'] ?? null,
+                                            $eventData['business_address']['business_pincode'] ?? null,
+                               
 
-                    <!-- Order Details Column -->
-                    <div class="col-md-4 d-flex flex-column"> <!-- Added flex-column -->
-                        <div class="p-3 h-100"> <!-- Added h-100 -->
-                            <h6 class="text-primary mb-3 border-bottom pb-2">
-                                <i class="fas fa-tags me-2"></i>Post Production Preferences
-                            </h6>
-                            <div class="additional-items">
-                                <ul class="list-unstyled mb-0 ps-3">
-                                    @if(!empty($eventData['album_name']['name']))
-                                    <li><strong class="text-muted small">Album Type:</strong> {{ $eventData['album_name']['name'] }}</li>
-                                    @endif
-                                    @if(!empty($eventData['cover_type_name']['name']))
-                                    <li><strong class=" text-muted small">Cover Type:</strong> {{ $eventData['cover_type_name']['name'] }}</li>
-                                    @endif
-                                    @if(!empty($eventData['media_print_name']['name']))
-                                    <li><strong class=" text-muted small">Media Print:</strong> {{ $eventData['media_print_name']['name'] }}</li>
-                                    @endif
-                                    @if(!empty($eventData['no_of_sheets']))
-                                    <li><strong class=" text-muted small">No. of Sheets:</strong> {{ $eventData['no_of_sheets'] }}</li>
-                                    @endif
-                                    @if(!empty($eventData['photo_print_no']))
-                                    <li><strong class=" text-muted small">Photo Per Sheet:</strong> {{ $eventData['photo_print_no'] }}</li>
-                                    @endif
 
-                                    @if(!empty($eventData['no_of_photos']))
-                                    <li><strong class=" text-muted small">No. of Photos:</strong> {{ $eventData['no_of_photos'] }}</li>
-                                    @endif
-
-                                    @if(!empty($eventData['photo_print_size_name']['name']))
-                                    <li><strong class=" text-muted small">Photo Print Size:</strong> {{ $eventData['photo_print_size_name']['name'] }}</li>
-                                    @endif
-
-                                </ul>
-
-                            </div>
+                                        ])->filter()->implode(', ') }}
+                            </p>
+                        </div>
+                        <div class="me-3">
+                            <strong><u>Currency</u></strong>
+                            <p>Indian Rupee (INR)</p>
                         </div>
                     </div>
+                    <div class="col-md-4">
+                        <div class="me-3">
+                            <strong><u>Additional Items</u></strong>
+                            <p>
+                                {{ !empty($eventData['album_name']['name']) ? 'Album Type - ' . $eventData['album_name']['name'] . ', ' : '' }}
+                                {{ !empty($eventData['no_of_sheets']) ? 'No. of Sheets - ' . $eventData['no_of_sheets'] . ', ' : '' }}
+                                {{ !empty($eventData['photo_print_no']) ? 'Photo Per Sheet - ' . $eventData['photo_print_no'] . ', ' : '' }}
+                                {{ !empty($eventData['media_print_name']['name']) ? 'Media Print - ' . $eventData['media_print_name']['name'] . ', ' : '' }}
+                                {{ !empty($eventData['no_of_photos']) ? 'No. of Photos - ' . $eventData['no_of_photos'] . ', ' : '' }}
+                                {{ !empty($eventData['cover_type_name']['name']) ? 'Cover Type - ' . $eventData['cover_type_name']['name'] . ', ' : '' }}
+                                {{ !empty($eventData['photo_print_size_name']['name']) ? 'Photo Print Size - ' . $eventData['photo_print_size_name']['name'] : '' }}
+                                <br>
+                                {{ !empty($eventData['post_prodction_remarks']) ? 'Remarks - ' . $eventData['post_prodction_remarks'] : '' }}
+                            </p>
 
-                    <!-- Additional Items Column -->
-                    <div class="col-md-4 d-flex flex-column"> <!-- Added flex-column -->
-                        <div class="p-3 h-100"> <!-- Added h-100 -->
-                            <h6 class="text-primary mb-3 border-bottom pb-2">
-                                <i class="fas fa-tags me-2"></i> Post Production Preferences
-                            </h6>
-                            <div class="additional-items">
-                                <ul class="list-unstyled mb-0 ps-3">
-                                    @if(!empty($eventData['highlight']))
-                                    <li> <strong class=" text-muted small">Highlight:</strong> {{ $eventData['highlight'] }}</li>
-                                    @endif
-                                    @if(!empty($eventData['teaser']))
-                                    <li> <strong class=" text-muted small">Teaser:</strong> {{ $eventData['teaser'] }}</li>
-                                    @endif
-                                    @if(!empty($eventData['full_movie']))
-                                    <li><strong class=" text-muted small">Full Movie:</strong> {{ $eventData['full_movie'] }}</li>
-                                    @endif
-                                    @if(!empty($eventData['reel']))
-                                    <li> <strong class=" text-muted small">Reel:</strong> {{ $eventData['reel'] }}</li>
-                                    @endif
-                                    @if(!empty($eventData['e_invitation_card']))
-                                    <li> <strong class=" text-muted small">E Invitation Card:</strong> {{ $eventData['e_invitation_card'] }}</li>
-                                    @endif
-                                    @if(!empty($eventData['Pen Drive']))
-                                    <li><strong class=" text-muted small">Pen Drive:</strong> {{ $eventData['pen_drive'] }}</li>
-                                    @endif
-                                    @if(!empty($eventData['Pen Drive']))
-                                    <li> {{ $eventData['post_prodction_remarks'] }}</li>
-                                    @endif
-                                </ul>
-
-                            </div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-        <div class="row">
+
+        <div class="table-responsive">
             <table class="table mb-4">
-                <thead class="">
+                <thead class="table-dark">
                     <tr>
-                        <th scope="col" style="background-color:#f1f1f0 !important">
-                            <h6>Event Id</h6>
-                        </th>
-                        <th scope="col" style="background-color:#f1f1f0 !important"></th>
-                        <th scope="col" style="background-color:#f1f1f0 !important">
-                            <h6>Event Name</h6>
-                        </th>
-                        <th scope="col" style="background-color:#f1f1f0 !important"></th>
-                        <th scope="col" class="text-end" style="background-color:#f1f1f0 !important">
-                            <h6>AMOUNT (₹)</h6>
-                        </th>
-                    </tr>
-                    <tr>
-                        <td>{{ $eventData['event_id'] ?? ''}}</td>
-                        <td></td>
-                        <td>{{ $eventData['event_name']['name'] ??'' }}</td>
-                        <td></td>
-                        <td class="text-end">{{ number_format($billAmount, 2) ?? '' }}</td>
-                    </tr>
-                    <tr>
-                        <th scope="col">Date</th>
-                        <th scope="col">Ceremony</th>
-                        <th scope="col">Ceremony Start Time</th>
-                        <th scope="col">Description</th>
-                        <td scope="col" class="text-end">
-                            </th>
+                        <th scope="col">Sr. No.</th>
+                        <th scope="col">DATE</th>
+                        <th scope="col">EVENT</th>
+                        <th scope="col">DESCRIPTION</th>
+                        <th scope="col" class="text-end">AMOUNT (₹)</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach ($ceremonies as $ceremony)
-
-                     <!--@php-->
-                    <!--$bookingNames = collect($ceremony['services'] ?? [])-->
-                    <!--pluck('booking_for_name')-->
-                    <!--filter()-->
-                    <!---unique()-->
-                    <!---implode(', ');-->
-
-
-                    <!--// Build service details with qty-->
-                    <!--$output = [];-->
-                    <!--if (!empty($ceremony['service_booking_for_names']) || !empty($ceremony['service_qty'])) {-->
-                    <!--$serviceIds = explode(',', $ceremony['service_booking_for'] ?? '');-->
-                    <!--$serviceNames = explode(',', $ceremony['service_booking_for_names'] ?? '');-->
-                    <!--$quantitiesRaw = $ceremony['service_qty'] ?? [];-->
-
-                    <!--$quantities = is_string($quantitiesRaw) ? json_decode($quantitiesRaw, true) : $quantitiesRaw;-->
-
-                    <!--$serviceNames = array_map('trim', $serviceNames);-->
-                    <!--$serviceNames = array_reverse($serviceNames);-->
-                    <!--$serviceMap = [];-->
-                    <!--foreach ($serviceIds as $index => $id) {-->
-                    <!--$id = trim($id);-->
-                    <!--$serviceMap[$id] = $serviceNames[$index] ?? '-';-->
-                    <!--}-->
-
-                    <!--foreach ($quantities as $serviceId => $qty) {-->
-                    <!--$name = $serviceMap[$serviceId] ?? '-';-->
-                    <!--$output[] = $name . " ($qty)";-->
-                    <!--}-->
-                    <!--}-->
-                    <!--@endphp-->
-
-
                     @php
-                    $output = [];
-
-                    // 1️⃣ If service + qty exist → show with qty
-                    $serviceIds = explode(',', $ceremony['service_booking_for'] ?? '');
-                    $serviceNames = explode(',', $ceremony['service_booking_for_names'] ?? '');
-                    $quantitiesRaw = $ceremony['service_qty'] ?? [];
-
-                    $quantities = is_string($quantitiesRaw) ? json_decode($quantitiesRaw, true) : $quantitiesRaw;
-
-                    if (!empty($serviceIds) && !empty($quantities)) {
-                    $serviceNames = array_map('trim', $serviceNames);
-                    $serviceMap = array_combine($serviceIds, $serviceNames);
-
-                    foreach ($quantities as $serviceId => $qty) {
-                    $name = $serviceMap[$serviceId] ?? null;
-                    if ($name) {
-                    $output[] = "{$name} ({$qty})";
-                    }
-                    }
-                    }
-
-                    // 2️⃣ If no service qty but service_booking_for_names exists → show name(s)
-                    if (empty($output) && !empty($ceremony['service_booking_for_names'])) {
-                    $output[] = $ceremony['service_booking_for_names'];
-                    }
+                    $bookingNames = collect($ceremony['services'] ?? [])
+                    ->pluck('booking_for_name')
+                    ->filter()
+                    ->unique()
+                    ->implode(', ');
                     @endphp
-
                     <tr style="text-align: justify;">
-                        <td>
-                            {{ isset($ceremony['ceremony_start_date']) && $ceremony['ceremony_start_date'] 
-                                ? \Carbon\Carbon::parse($ceremony['ceremony_start_date'])->format('D, d-M-Y') 
-                                : '-' 
-                            }}
-                        </td>
-                        <td>
-                            {{ $ceremony['ceremony']['name'] ?? '' }}
-
-                        </td>
-                        <td>
-                            {{ !empty($ceremony['ceremony_start_time']) ? date('h:i A', strtotime($ceremony['ceremony_start_time'])) : '-' }}
-                        </td>
-                              <td class="description-cell">
-                            @if (!empty($output))
-                            <div class="ms-3">{{ implode(', ', $output) }}</div>
-                            @else
-                            <div class="ms-3 text-muted">-</div>
-                            @endif
-                        </td>
+                        <td>{{ $loop->iteration }}</td>
+                        <td>{{ \Carbon\Carbon::parse($ceremony['ceremony_start_date'])->format('D, d-M-Y') }}</td>
+                        <td>{{ $ceremony['ceremony']['name'] ?? '' }}</td>
+                        <td>{{ $bookingNames ?? '' }}</td>
                         <td class="text-end"></td>
-
                     </tr>
                     @endforeach
 
@@ -679,7 +420,7 @@ $ceremonies = $eventData['get_ceremony_data'];
                         <td colspan="4" class="text-end"><strong>Total</strong></td>
                         <td class="text-end">{{ number_format($billAmount, 2) ?? '' }}</td>
                     </tr>
-                    @if(($discount > 0))
+                    @if(!empty($discount))
                     <tr>
                         <td colspan="4" class="text-end"><strong>Discount</strong></td>
                         <td class="text-end">{{ number_format($discount, 2) ?? '' }}</td>
@@ -700,12 +441,14 @@ $ceremonies = $eventData['get_ceremony_data'];
                 </tbody>
             </table>
 
+
         </div>
+
         <div class="payment-summary">
             <div class="row">
                 <div class="col-md-6">
                     <div class="mb-3">
-
+                        <strong>Total Value in words:</strong>
                         @php
                         if (!function_exists('convertToIndianCurrency')) {
                         function convertToIndianCurrency($number)
@@ -763,69 +506,63 @@ $ceremonies = $eventData['get_ceremony_data'];
                                 $str=array_reverse($str);
                                 $result=implode(' ', array_filter($str));
                                             $points = ($point) ? "And " . $words[floor($point / 10) * 10] . ' ' . $words[$point % 10] . ' Paise' : '' ;
-                                return $result . ' Only' . ($points ? ' ' . $points : '' );
+                                return $result . ' Rupees Only' . ($points ? ' ' . $points : '' );
                                 }
                                 }
                                 @endphp
 
-                                <p> <strong>Amount in words:</strong> {{ convertToIndianCurrency($billAmount) ?? ''}}</p>
+                                <p>{{ convertToIndianCurrency($billAmount) ?? ''}}</p>
                     </div>
                 </div>
-
+                <div class="col-md-6">
+                    <!-- <div class="d-flex flex-column">
+                                                                                          <div class="d-flex justify-content-between">
+                                                                                            <div><strong>Taxable Amount:</strong></div>
+                                                                                            <div>₹45,000.00</div>
+                                                                                          </div>
+                                                                                          <div class="d-flex justify-content-between mb-2">
+                                                                                            <div><strong>CGST (9%):</strong></div>
+                                                                                            <div>₹4,050.00</div>
+                                                                                          </div>
+                                                                                          <div class="d-flex justify-content-between mb-2">
+                                                                                            <div><strong>SGST (9%):</strong></div>
+                                                                                            <div>₹4,050.00</div>
+                                                                                          </div>
+                                                                                          <div class="d-flex justify-content-between">
+                                                                                            <div><strong>Grand Total:</strong></div>
+                                                                                            <div>₹53,100.00</div>
+                                                                                          </div>
+                                                                                        </div> -->
+                </div>
             </div>
         </div>
+
         <div class="row signature-line">
             <div class="col-md-6">
                 <div class="mt-3">Signature </div>
-                <div class="mt-2">Customer Name ________________________ </div>
-                <div class="mt-2">Date ________________________ </div>
+                <div class="mt-2">Customer Name _______ </div>
+                <div class="mt-2">Date _______ </div>
 
             </div>
             <div class="col-md-6 text-start" style="padding-left: 100px;">
                 <div class="mt-3">Authorized Signature </div>
-                <div class="mt-2">For {{ $eventData['company']['company_name'] ?? '' }}</div>
-                <div class="mt-2">Date ________________________ </div>
+                <div class="mt-2">For  {{ $eventData['company']['company_name'] ?? '' }}</div>
+                <div class="mt-2">Date _______ </div>
             </div>
         </div>
-        <div class="action-buttons no-print text-center mt-5">
-            <div class="d-flex flex-wrap justify-content-center gap-2">
 
-                <!-- Back Button -->
-                <button onclick="window.history.back();" class="card-btn card-back">
-                    <i class="fas fa-arrow-left"></i> Back
-                </button>
-
-                <!-- Print With Header -->
-                <button onclick="printWithHeader()" class="card-btn card-print">
-                    <i class="fas fa-print"></i> Print With Header
-                </button>
-
-                <!-- Print Without Header -->
-                <button onclick="printWithoutHeader()" class="card-btn card-print">
-                    <i class="fas fa-print"></i> Print Without Header
-                </button>
-
-
-
-                <!-- Download PDF -->
-                <!--<button onclick="downloadPDF()" class="card-btn card-download">-->
-                <!--    <i class="fas fa-download"></i> Download PDF-->
-                <!--</button>-->
-
-                <!-- Email -->
-                <button class="card-btn card-email">
-                    <i class="fas fa-envelope"></i> Email
-                </button>
-
-                <!-- WhatsApp -->
-                <button onclick="shareWhatsApp()" class="card-btn card-whatsapp">
-                    <i class="fab fa-whatsapp"></i> WhatsApp
-                </button>
-
-            </div>
+        <div class="no-print text-center mt-4">
+            <button onclick="window.print()" class="btn btn-primary me-2">
+                Print
+            </button>
+            <button onclick="downloadPDF()" class="btn btn-success">
+                Download as PDF
+            </button>
         </div>
     </div>
 </div>
+
+
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
@@ -862,6 +599,15 @@ $ceremonies = $eventData['get_ceremony_data'];
         return `${dayName}, ${day}-${month}-${year}`;
     }
 
+    function downloadPDF() {
+        alert(
+            "In a real implementation, this would generate a PDF version of the invoice."
+        );
+        // In a real implementation, you would use a library like jsPDF or html2pdf.js
+        // Example:
+        // const element = document.querySelector('.container');
+        // html2pdf().from(element).save('Sankha-company-Invoice.pdf');
+    }
 
     // Add watermark when printing
     window.addEventListener("beforeprint", () => {
@@ -871,44 +617,6 @@ $ceremonies = $eventData['get_ceremony_data'];
     window.addEventListener("afterprint", () => {
         document.querySelector(".watermark").style.display = "none";
     });
-</script>
-<script>
-    function printWithHeader() {
-        window.print(); // just print normally
-    }
-    
-     function shareWhatsApp() {
-        const text = encodeURIComponent(
-            "Check out our photo studio services quotation! Professional photography at competitive rates."
-        );
-        window.open(`https://wa.me/?text=${text}`, "_blank");
-    }
-
-  
-
-    function printWithoutHeader() {
-        const header = document.querySelector('.header-section');
-
-        // Hide text & images but keep block space
-        header.querySelectorAll('*').forEach(el => {
-            el.style.color = 'transparent';
-            el.style.borderColor = 'transparent';
-            if (el.tagName === 'IMG') {
-                el.style.visibility = 'hidden';
-            }
-        });
-
-        window.print();
-
-        // Reset styles after print
-        header.querySelectorAll('*').forEach(el => {
-            el.style.color = '';
-            el.style.borderColor = '';
-            if (el.tagName === 'IMG') {
-                el.style.visibility = '';
-            }
-        });
-    }
 </script>
 
 <!-- Footer Start -->

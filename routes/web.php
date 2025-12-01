@@ -33,6 +33,7 @@ use App\Http\Controllers\API\ExpenseIncomeController;
 use App\Http\Controllers\API\PostProductionData;
 use App\Http\Controllers\API\AttendanceController;
 use App\Http\Controllers\API\CounterBookingController;
+use App\Http\Controllers\API\ReportsNewController;
 use Illuminate\Console\Scheduling\Event;
 use Illuminate\Http\Request;
 
@@ -54,21 +55,20 @@ use Illuminate\Http\Request;
 //     return view('welcome');
 // });
 
-// Customer Section
-
 // No need Authentication
 // Keep your existing POST route for the actual search
+Route::get('/QuotationRecPrint/{company_id}/{id}', [ReportsNewController::class, 'QuotationRecPrintView'])->name('QuotationRecPrint');
+Route::get('/bookingRecPrint/{company_id}/{id}', [ReportsNewController::class, 'bookingRecPrintView'])->name('bookingRecPrint');
 Route::post('/search-similar/{id}', [ImageUploadController::class, 'searchSimilar'])->name('searchSimilar');
 // Add a GET route for QR code access
 Route::get('/search-similar/{id}', [ImageUploadController::class, 'searchSimilarPage'])
     ->name('searchSimilarPage');
 Route::post('/download-images-zip', [ImageUploadController::class, 'downloadImagesZip'])->name('downloadImagesZip');
-  Route::get('/bookingRecPrint/{id}', [ReportsController::class, 'bookingRecPrintView'])->name('bookingRecPrint');
     
-
+    
 Route::get('/', [LoginController::class, 'login'])->name('api.login');
 // forgot password web
-Route::get('/forgot-password', [LoginController::class, 'forgotPassword'])->name('api.forgotPass');
+Route::get('/forgotPass', [LoginController::class, 'forgotPassword'])->name('api.forgotPass');
 
 
 Route::post('/clear-session', function () {
@@ -101,10 +101,12 @@ Route::get('/get-token', function () {
 
 
 
+
+
 Route::middleware(['check.jwt'])->group(function () {
     Route::prefix('api')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('api.dashboard');
-        Route::get('/home-page', [DashboardController::class, 'homePage'])->name('api.home');
+      Route::get('/home-page', [DashboardController::class, 'homePage'])->name('api.home');
 
         Route::get('/dashboard/crew', [DashboardController::class, 'index'])->name('api.dashboard.crew');
         Route::get('/dashboard/editor', [DashboardController::class, 'index'])->name('api.dashboard.editor');
@@ -129,8 +131,7 @@ Route::middleware(['check.jwt'])->group(function () {
         Route::get('/counterProfitLoss', [CounterBookingController::class, 'counterProfitLoss'])->name('api.counterBooking.counterProfitLoss');
 
         //AttendanceController
-
-        Route::get('/attendance', [AttendanceController::class, 'index'])->name('api.attendance.index')->middleware('check.menu:15.18');
+             Route::get('/attendance', [AttendanceController::class, 'index'])->name('api.attendance.index')->middleware('check.menu:15.18');
         Route::get('/leave', [AttendanceController::class, 'holidayPage'])->name('api.attendance.leave')->middleware('check.menu:15.18');
         Route::get('/download-holiday-report/{company_id}', [AttendanceController::class, 'downloadHolidayReport'])->name('download.holiday.report');
         Route::get('/attendanceReport', [AttendanceController::class, 'report'])->name('api.attendance.report');
@@ -143,7 +144,7 @@ Route::middleware(['check.jwt'])->group(function () {
         // ENDN
 
         //customer Section
-        Route::get('/service-master/customer', [CustomerController::class, 'index'])->name('api.customer.index')->middleware('check.menu:15.6');
+      Route::get('/service-master/customer', [CustomerController::class, 'index'])->name('api.customer.index')->middleware('check.menu:15.6');
         Route::get('/service-master/customer/show', [CustomerController::class, 'show'])->name('api.customer.show')->middleware('check.menu:14.1');
         Route::get('/service-master/customer/accounts', [CustomerController::class, 'customerEventData'])->name('api.customer.accounts')->middleware('check.menu:14.1');
         Route::get('/service-master/customer/{id}', [CustomerController::class, 'index'])->name('api.customer.edit');;
@@ -170,7 +171,7 @@ Route::middleware(['check.jwt'])->group(function () {
 
 
         // Crew Section
-        Route::get('/crew-ceremony-service-charges/{id}', [CrewController::class, 'crewCeremonyServicesMaster'])->name('api.crew.addCeremonyServices');
+          Route::get('/crew-ceremony-service-charges/{id}', [CrewController::class, 'crewCeremonyServicesMaster'])->name('api.crew.addCeremonyServices');
         Route::get('/service-master/crew-editor', [CrewController::class, 'index'])->name('api.crew.index')->middleware('check.menu:15.4');
         Route::get('/crew-editor/show', [CrewController::class, 'show'])->name('api.crew.show')->middleware('check.menu:14');
         Route::get('/service-master/crew-editor/{id}', [CrewController::class, 'index'])->name('api.crew-editor.edit');
@@ -183,7 +184,7 @@ Route::middleware(['check.jwt'])->group(function () {
         Route::get('/crew-account-list-by-crew-id/{id}', [CrewController::class, 'crewAccountCreate'])->name('api.crew.crewAccountCreate');
         Route::get('/crew-account-details/{id}', [CrewController::class, 'crewAccountDetails'])->name('api.crew.crewAccountDetails');
         Route::get('/report_ceremony', [CrewController::class, 'reportCeremony'])->name('api.reportCeremony')->middleware('check.menu:14.5');
-        Route::get('/event_report_ceremony', [CrewController::class, 'reportEvent'])->name('api.reportEvent')->middleware('check.menu:14.7');
+          Route::get('/event_report_ceremony', [CrewController::class, 'reportEvent'])->name('api.reportEvent')->middleware('check.menu:14.7');
 
         // EditingOrderController
         Route::get('/lab-booking-report', [EditingOrderController::class, 'labBookingReport'])->name('api.labBookingReport')->middleware('check.menu:7.2');
@@ -288,7 +289,6 @@ Route::middleware(['check.jwt'])->group(function () {
         // Report Section
         Route::get('/bookingReceipt', [ReportsController::class, 'bookingReceiptView'])->name('api.bookingReceipt')->middleware('check.menu:5');
         Route::get('/bookingReport/{id}', [ReportsController::class, 'bookingReportsView'])->name('api.bookingReports');
-      
 
         // Calendar Section
         Route::get('/ceremony-calendar', [ReportsController::class, 'getCeremonyCalendar'])->name('api.calendar.ceremonyCalendar')->middleware('check.menu:6');;
@@ -318,6 +318,7 @@ Route::middleware(['check.jwt'])->group(function () {
         Route::get('/invoice_format/{id}', [InvoiceController::class, 'invoice_format'])->name('api.invoice_format');
 
         Route::get('/post-production', [PostProductionData::class, 'index'])->name('api.postProduction.postProductionData')->middleware('check.menu:11');
+        // Route::get('/post-production-data/{id}', [PostProductionData::class, 'postProductionDataCreate'])->name('api.postProduction.postProductionDataCreate');
         Route::get(
             '/post-production-data/{id}/{eventId?}',
             [PostProductionData::class, 'postProductionDataCreate']

@@ -186,7 +186,7 @@
                                                 <div class="col-md-2 col-lg-2 col-sm-2">
                                                     <span>{{ $eventData['album_name']['name'] ?? '—' }}</span>
                                                 </div>
-                                                 <label class="col-md-2 col-lg-2 col-sm-2 col-form-label fontweight">No. Of Albums:</label>
+                                                   <label class="col-md-2 col-lg-2 col-sm-2 col-form-label fontweight">No. Of Albums:</label>
                                                 <div class="col-md-2 col-lg-2 col-sm-2">
                                                     <span>{{ $eventData['no_of_albums']?? '—' }}</span>
                                                 </div>
@@ -222,8 +222,7 @@
                                                 <div class="col-md-2 col-lg-2 col-sm-2">
                                                     <span>{{ $eventData['post_prodction_remarks'] ?? '—' }}</span>
                                                 </div>
-   
-
+                                         
                                                 <label class="col-md-2 col-lg-2 col-sm-2 col-form-label fontweight">Highlight:</label>
                                                 <div class="col-md-2 col-lg-2 col-sm-2">
                                                     <span>{{ $eventData['highlight'] ?? '—' }}</span>
@@ -475,7 +474,7 @@
                             <div class="card mb-4 ceremony-services-block" data-ceremony-index="{{ $ceremonyIndex }}">
                                 <div class="card-header d-flex justify-content-between align-items-center">
                                     <h5 class="mt-2 mb-2 header-title fontweight">Ceremony & Services : 1</h5>
-                                       <input type="hidden" name="ceremony_no" class="form-control input-design" id="ceremony_no"
+                                     <input type="hidden" name="ceremony_no" class="form-control input-design" id="ceremony_no"
                                     placeholder="Ceremony No." value="{{ $max_ceremony_id }}" readonly>
                                     <div>
                                         <label class="mb-0 fontweight">Ceremony No: {{ $max_ceremony_id }}</label>

@@ -42,14 +42,13 @@
                 <div class="fs-5 fw-bold"></div>
 
                 @if(isset($crew))
-
                 <button type="button" class="btn btn-sm btn-outline-dark d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#changePasswordModal">
                   <svg class="pc-icon me-2" fill="currentColor" viewBox="0 0 24 24">
                     <path d="M6 10v-4c0-3.313 2.687-6 6-6s6 2.687 6 6v4h1c1.103 0 2 .897 2 2v8c0 1.103-.897 2-2 2H5c-1.103 0-2-.897-2-2v-8c0-1.103.897-2 2-2h1zm2 0h8v-4c0-2.206-1.794-4-4-4s-4 1.794-4 4v4z" />
                   </svg>
                   <span>Change Password</span>
                 </button>
-                @endif
+                  @endif
               </div>
 
 
@@ -664,16 +663,16 @@
   document.getElementById('crewForm').addEventListener('submit', async function(e) {
     e.preventDefault();
     const isEdit = crewId !== null;
-    const imageInput = document.getElementById('crewImage');
-    const docInput = document.getElementById('crewDocs');
+    // const imageInput = document.getElementById('crewImage');
+    // const docInput = document.getElementById('crewDocs');
 
-    const imageExists = imageInput.files.length > 0;
-    const docExists = docInput.files.length > 0;
+    // const imageExists = imageInput.files.length > 0;
+    // const docExists = docInput.files.length > 0;
 
-    if (!isEdit && (!imageExists || !docExists)) {
-      alert('Please upload both image and document.');
-      return;
-    }
+    // if (!isEdit && (!imageExists || !docExists)) {
+    //   alert('Please upload both image and document.');
+    //   return;
+    // }
 
 
     const form = e.target;

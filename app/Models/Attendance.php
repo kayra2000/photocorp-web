@@ -15,7 +15,7 @@ class Attendance extends Model
         'user_id',
         'attendance_date',
         'attendance_type',
-        'att_time',
+         'att_time',
         'end_time',
         'to_date',
         'status',

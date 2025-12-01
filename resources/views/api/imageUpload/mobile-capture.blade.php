@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>📸 Event Photo Search</title>
+    <title> <i class="fas fa-camera me-2"></i> Event Photo Search</title>
     <!-- Bootstrap + Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
@@ -64,7 +64,7 @@
 
 <div class="container py-4">
     <div class="text-center mb-4">
-        <h3>📸 Event Photo Search</h3>
+        <h3> <i class="fas fa-camera me-2"></i> Event Photo Search</h3>
         <p class="text-muted">Take a photo or upload from gallery</p>
     </div>
 
@@ -209,10 +209,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     <i class="bi bi-check-lg" style="display:none;"></i>
                 </div>
                 <div class="download-hint">${isMobile ? 'Tap to download' : 'Click to download'}</div>
-                ${similarity ? `
-                    <div class="position-absolute bottom-0 start-0 end-0 bg-dark bg-opacity-75 text-white text-center py-1" 
-                         style="font-size:11px;">${similarity}</div>
-                ` : ''}
+              
             </div>`;
     }
 

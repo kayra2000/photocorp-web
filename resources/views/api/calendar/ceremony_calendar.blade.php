@@ -18,7 +18,7 @@
             <div class="col-md-12">
                 <ul class="breadcrumb mb-3">
                     <li class="breadcrumb-item"><a href="{{ route('api.dashboard') }}">Home</a></li>
-
+                    
                     <li class="breadcrumb-item" aria-current="page">Calendar</li>
                 </ul>
             </div>
@@ -125,7 +125,7 @@
                     }
                 </style>
 
-                <div class="info-block">
+                 <div class="info-block">
                     <div class="icon bg-light-secondary"><i class="ti ti-user"></i></div>
                     <div>
                         <h6>Customer Name</h6>

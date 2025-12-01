@@ -267,8 +267,6 @@
                 <button type="button" class="btn btn-primary btn-sm" onclick="printContent()">
                     <i class="fas fa-print"></i> Print
                 </button>
-
-              
             </div>
         </div>
         @include('api.layout.alerts')
@@ -835,7 +833,7 @@
                 behavior: 'smooth'
             });
 
-
+       
 
         } catch (error) {
             console.error('❌ Error fetching edit data:', error);
@@ -983,7 +981,6 @@ Warm regards,
         if (customerPhone) {
             // Remove any non-numeric characters and ensure proper format
             const cleanPhone = customerPhone.replace(/[^0-9]/g, '');
-            
             window.open(`https://wa.me/${cleanPhone}?text=${message}`, '_blank');
         } else {
             // Fallback: open WhatsApp without specific number

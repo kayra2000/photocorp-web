@@ -15,6 +15,7 @@ $customerPincode = $customer['pincode'] ?? '';
 $customerEmail = $customer['customer_email'] ?? '';
 
 // Event Info
+$tudioname = $eventData['company']['company_name'] ?? '';
 $eventId = $eventData['id'];
 $eventName = $eventData['event_name']['name'] ?? '';
 $eventCharge = $eventData['event_name']['charges'] ?? 0;
@@ -31,6 +32,14 @@ $balanceAmount = $eventData['balance_amount'] ?? 0;
 
 // Ceremony List
 $ceremonies = $eventData['get_ceremony_data'];
+@endphp
+
+@php
+$enc1 = \App\Helpers\EncryptHelper::encryptId($eventData['company_id']);
+$enc2 = \App\Helpers\EncryptHelper::encryptId($eventData['id']);
+$fullUrl = url('bookingRecPrint/' . $enc1 . '/' . $enc2);
+$InvoiceLink = '<a href="' . $fullUrl . '" target="_blank">' . $fullUrl . '</a>';
+
 @endphp
 
 
@@ -1077,13 +1086,7 @@ $ceremonies = $eventData['get_ceremony_data'];
 
 
 
-                <!-- Download PDF -->
-                <!--<button onclick="downloadPDF()" class="card-btn card-download">-->
-                <!--    <i class="fas fa-download"></i> Download PDF-->
-                <!--</button>-->
-
-                <!-- Email -->
-                <button class="card-btn card-email">
+                <button class="card-btn card-email" onclick="shareEmailWeb()">
                     <i class="fas fa-envelope"></i> Email
                 </button>
 
@@ -1146,14 +1149,43 @@ $ceremonies = $eventData['get_ceremony_data'];
     function printWithHeader() {
         window.print(); // just print normally
     }
-
     function shareWhatsApp() {
+        const customerName = "<?php echo addslashes($customerName); ?>";
+        const studioname = "<?php echo addslashes($tudioname); ?>";
+        const customermobileno = "<?php echo addslashes($customerPhone); ?>";
+        const InvoiceLink = "<?php echo addslashes(url('bookingRecPrint/' . $enc1 . '/' . $enc2)); ?>"; // make sure this is a full https:// link
         const text = encodeURIComponent(
-            "Check out our photo studio services quotation! Professional photography at competitive rates."
+            `Hi ${customerName},\n\nThank you for choosing ${studioname}! Please find your invoice attached. We are always delighted to help you preserve life’s precious memories.\n Invoice Link - ${InvoiceLink} \n\nBest wishes,\nTeam ${studioname}`
         );
-        window.open(`https://wa.me/?text=${text}`, "_blank");
+
+        if (customermobileno) {
+            // Open WhatsApp with a predefined recipient number
+            window.open(`https://wa.me/${customermobileno}?text=${text}`, "_blank");
+        } else {
+            // Fallback if no number is provided
+            window.open(`https://wa.me/?text=${text}`, "_blank");
+        }
     }
 
+    function shareEmailWeb() {
+        const customerName = "<?php echo addslashes($customerName); ?>";
+        const studioname = "<?php echo addslashes($tudioname); ?>";
+        const customerEmail = "<?php echo addslashes($customerEmail); ?>";
+        const InvoiceLink = "<?php echo addslashes(url('bookingRecPrint/' . $enc1 . '/' . $enc2)); ?>"; // make sure this is a full https:// link
+
+        const subject = encodeURIComponent(`Thank You for Your Recent Service`);
+        const body = encodeURIComponent(
+            `Hi ${customerName},\n\nWe’re grateful you chose ${studioname}! Your invoice is attached for your reference.\nIt’s always a pleasure helping you preserve life’s precious moments.\n\n Invoice Link - ${InvoiceLink} \n\nBest wishes,\nTeam ${studioname}`
+        );
+
+        if (customerEmail) {
+            // Gmail prefilled link
+            const gmailUrl = `https://mail.google.com/mail/?view=cm&to=${customerEmail}&su=${subject}&body=${body}`;
+            window.open(gmailUrl, "_blank");
+        } else {
+            alert("Customer email not available.");
+        }
+    }
 
 
     function printWithoutHeader() {

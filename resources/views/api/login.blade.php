@@ -376,7 +376,7 @@
         <form id="loginForm" enctype="multipart/form-data">
             @csrf
             <div class="form-group">
-                <label for="email">Mobile Number / Email</label>
+                <label for="email">Username</label>
                 <input type="text" class="form-control" name="email" id="email" placeholder="Enter your mobile number or email"
                     required>
             </div>

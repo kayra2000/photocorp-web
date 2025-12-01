@@ -481,10 +481,10 @@ class CrewController extends BaseApiController
             'company_id',
             'services',
             'crewAccount',
-            'crewCeremonyCharges',
+            'crewCeremonyCharges'
         ));
     }
-
+    
     public function reportEvent(Request $request, $id = null)
     {
         $this->initToken($request);

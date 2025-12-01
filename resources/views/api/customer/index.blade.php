@@ -298,7 +298,7 @@
       const response = await fetch(url, {
         method: 'POST',
         headers: {
-          'Authorization': 'Bearer' + jwtToken,
+          'Authorization': 'Bearer ' + jwtToken,
           'Accept': 'application/json',
           'X-Company-Id': sessionStorage.getItem("company_id") ?? ""
 

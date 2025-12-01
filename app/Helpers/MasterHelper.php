@@ -30,7 +30,7 @@ class MasterHelper
 
             $events = Event::where('status', 1)
                 ->where('company_id', $company_id)
-                ->orderBy('name', 'asc')
+               ->orderBy('name', 'asc')
                 ->get();
             return $events;
         } catch (\Exception $e) {
@@ -83,7 +83,7 @@ class MasterHelper
     }
 
 
-    public static function getCrewsbooking($company_id)
+ public static function getCrewsbooking($company_id)
     {
 
         try {
@@ -97,7 +97,7 @@ class MasterHelper
                 ->get();
 
             $crews = Crew::where('status', 1)
-                ->whereIn('creweditor_type', ['Crew', 'Both'])
+               ->whereIn('creweditor_type', ['Crew', 'Both'])
                 ->where('company_id', $company_id)
                 ->orderBy('id', 'DESC')
                 ->get();
@@ -171,7 +171,7 @@ class MasterHelper
         }
     }
 
-    public static function getQuotationsData($company_id)
+   public static function getQuotationsData($company_id)
     {
         try {
             if (!is_numeric($company_id)) {
@@ -204,19 +204,19 @@ class MasterHelper
             return null;
         }
     }
-
-    public  static function getCompanyLogo($company_id)
+    
+       public  static function getCompanyLogo($company_id)
     {
-
+    
         if (!$company_id) {
             return null;
         }
 
         return CompanyMaster::where('id', $company_id)
             ->where('status', 1)
-            ->first(['id', 'logo_image', 'company_name', 'state', 'city']);
+            ->first(['id', 'logo_image', 'company_name','state','city']);
     }
-
+    
     public static function convertToIndianCurrency($number)
     {
         $no = floor($number);

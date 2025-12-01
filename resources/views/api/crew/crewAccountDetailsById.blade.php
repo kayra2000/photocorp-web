@@ -139,7 +139,7 @@
               <table class="table table-hover customPersistTable fixed-header-table" id="crewAccDetailByIdTable">
                 <thead class="thead-red">
                   <tr id="headerRow">
-                    <th>Upload Image</th>
+                    <!--<th>Upload Image</th>-->
                     <th scope="col" draggable="true">
                       <div class="filter-container">
                         <div class="filter-header">
@@ -259,13 +259,13 @@
 
                   @foreach($crewAccountDetails as $crewAccountDetail)
                   <tr>
-                    <td>
-                      <a href="{{ route('api.uploadImage.index', $crewAccountDetail['booking_for_name']) }}?event_id={{ $crewAccountDetail['eventId'] }}&ceremony_id={{ $crewAccountDetail['ceremony_no'] }}&customer_id={{ $crewAccountDetail['customer_id'] }}&crew_id={{ $crewAccountDetail['crew_id'] }}"
-                        class="create-option"
-                        title="Upload Image">
-                        <i class="fas fa-upload text-primary"></i>
-                      </a>
-                    </td>
+                    <!--<td>-->
+                    <!--  <a href="{{ route('api.uploadImage.index', $crewAccountDetail['booking_for_name']) }}?event_id={{ $crewAccountDetail['eventId'] }}&ceremony_id={{ $crewAccountDetail['ceremony_no'] }}&customer_id={{ $crewAccountDetail['customer_id'] }}&crew_id={{ $crewAccountDetail['crew_id'] }}"-->
+                    <!--    class="create-option"-->
+                    <!--    title="Upload Image">-->
+                    <!--    <i class="fas fa-upload text-primary"></i>-->
+                    <!--  </a>-->
+                    <!--</td>-->
                     <td>{{ $crewAccountDetail['event_id'] ?? '—'}}</td>
                     <td>{{ $crewAccountDetail['event_name'] ?? '—'}}</td>
                     <td>{{ $crewAccountDetail['customer_name'] ?? '—'}}</td>

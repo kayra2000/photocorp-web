@@ -51,7 +51,7 @@ class CounterBookingController extends BaseApiController
         // dd($productData);
         $breadcrumbTitle = 'Product Master';
 
-        return view('api.counterBooking.productMaster', compact('productData', 'breadcrumbTitle', 'company_id', 'materialData', 'productEdit'));
+        return view('api.counterBooking.productMaster', compact('productData', 'breadcrumbTitle', 'company_id', 'materialData','productEdit'));
     }
 
     public function materialEntry(Request $request, $id = null)
@@ -125,7 +125,7 @@ class CounterBookingController extends BaseApiController
         return view('api.counterBooking.materialEntryReport', compact('breadcrumbTitle', 'company_id', 'materialEntryData', 'addresses'));
     }
 
-    public function materialEntryReport(Request $request, $id = null)
+   public function materialEntryReport(Request $request, $id = null)
     {
         $this->initToken($request);
         $company_id = session('company_id');
@@ -165,6 +165,7 @@ class CounterBookingController extends BaseApiController
 
         return view('api.counterBooking.materialEntryReport', compact('breadcrumbTitle', 'company_id', 'report', 'branches'));
     }
+
 
     public function counterEntry(Request $request, $id = null)
     {
@@ -248,12 +249,12 @@ class CounterBookingController extends BaseApiController
         // dd($materialData);
         $productData = ProductMaster::with('productDetails.materialName')->where('company_id', $company_id)->where('status', 1)->get();
         $studioAddress = ComBusinessAddress::where('companyId', $company_id)->where('status', 1)->get();
-        $damageData = MaterialEntry::with('materialMaster', 'ComBusinessAddress')->where('company_id', $company_id)->where('status', 3)->get();
+        $damageData = MaterialEntry::with('materialMaster','ComBusinessAddress')->where('company_id', $company_id)->where('status', 3)->get();
 
         // dd($damageData);
         $breadcrumbTitle = 'Material Damage Entry';
 
-        return view('api.counterBooking.materialDamageEntry', compact('productData', 'breadcrumbTitle', 'company_id', 'materialData', 'studioAddress', 'damageData'));
+        return view('api.counterBooking.materialDamageEntry', compact('productData', 'breadcrumbTitle', 'company_id', 'materialData', 'studioAddress','damageData'));
     }
 
     public function counterProfitLoss(Request $request, $id = null)
