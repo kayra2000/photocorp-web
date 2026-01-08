@@ -731,20 +731,36 @@ class EventController extends BaseApiController
 
                 // Convert service_booking_for IDs to names
                 if (!empty($ceremony['service_booking_for']) && !empty($eventData['services_data'])) {
-                    $serviceIds = array_filter(explode(',', $ceremony['service_booking_for']));
+                    $rawServiceIds = array_filter(explode(',', $ceremony['service_booking_for']));
 
-                    $serviceNames = collect($eventData['services_data'])
-                        ->whereIn('id', $serviceIds)
-                        ->pluck('name')
-                        ->toArray();
+                    // Get active booking names from tbl_service_booking_for (via services relationship)
+                    $activeBookingNames = collect($ceremony['services'])->pluck('booking_for_name')->map(function($name) {
+                        return trim($name);
+                    })->toArray();
 
+                    // Filter services to only include active ones (present in services_data AND in active bookings)
+                    $filteredServices = collect($eventData['services_data'])
+                        ->whereIn('id', $rawServiceIds)
+                        ->filter(function ($service) use ($activeBookingNames) {
+                             return in_array(trim($service['name']), $activeBookingNames);
+                        });
+                    
+                    // Get filtered IDs and Names
+                    $validServiceIds = $filteredServices->pluck('id')->toArray();
+                    $serviceNames = $filteredServices->pluck('name')->toArray();
+
+                    // Update the ceremony data with filtered lists
+                    $ceremony['service_booking_for'] = implode(',', $validServiceIds);
                     $ceremony['service_booking_for_names'] = implode(', ', $serviceNames);
-                    $qtyData = EventServiceQty::where('tblevent_id', $ceremony['tblevent_id'])
-                    ->where('ceremony_id', $ceremony['ceremony_name'])
-                        ->whereIn('service_id', $serviceIds)
-                        ->get(['service_id', 'qty']);
 
-                    $ceremony['service_qty'] = $qtyData->pluck('qty', 'service_id')->toArray();
+                    // Fetch quantities matching the working getQtysAttribute approach
+                $qtyData = EventServiceQty::where('tblevent_id', $ceremony['tblevent_id'])
+                    ->where('ceremony_id', $ceremony['ceremony_name'])
+                    ->whereIn('service_id', $validServiceIds)
+                    ->whereNull('deleted_at')  // Exclude soft-deleted records
+                    ->get(['service_id', 'qty']);
+
+                $ceremony['service_qty'] = $qtyData->pluck('qty', 'service_id')->toArray();
                 } else {
                     $ceremony['service_booking_for_names'] = '';
                     $ceremony['service_qty'] = [];

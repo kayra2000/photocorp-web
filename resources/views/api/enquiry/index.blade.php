@@ -105,9 +105,11 @@
                       Customer ID</label>
                     <div class="col-md-2 col-lg-2 col-sm-3 mt-3">
                       <input type="text" name="lead_id" class="form-control input-design" id="lead_id"
-                        placeholder="Customer ID" value="{{ old('lead_id', $enquiry['lead_id'] ?? $lastLeadId + 1) }}"
+                        placeholder="Customer ID" value="{{ $isEdit ? ($enquiry['lead_id'] ?? '') : ($lastLeadId + 1) }}"
                         readonly>
                     </div>
+
+          
 
 
 
@@ -115,7 +117,7 @@
                     <label for="name" id="lead_name_label" class="col-md-2 col-lg-2 col-sm-3 mt-3 col-form-label fontweight">Customer Name*</label>
                     <div class="col-md-2 col-lg-2 col-sm-3 mt-3">
                       <input type="text" name="name" class="form-control input-design" id="lead_name"
-                        placeholder="Customer Name" value="{{ old('name', $enquiry['name'] ?? '') }}" required>
+                        placeholder="Customer Name" value="" required>
                     </div>
 
                     <label for="contact_person"

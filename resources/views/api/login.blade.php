@@ -394,16 +394,21 @@
             </div>
             <div class="d-flex  justify-content-between align-items-center">
                 <div class="form-check">
-                    <input class="form-check-input input-primary" type="checkbox" id="customCheckc1" checked="">
+
+                    <input class="form-check-input input-primary" type="checkbox" id="customCheckc1">
+
                     <label class="form-check-label text-muted" for="customCheckc1">I am not a Robot</label>
                 </div>
                 <h6 class="text-secondary f-w-400 mb-0"><a href="{{route('api.forgotPass')}}" class="link-primary">Forgot Password?</a></h6>
             </div>
             <!-- <button type="submit" class="btn  btn-login btn-block login-btn mt-3">Login</button> -->
-            <button type="submit" class="btn btn-login btn-block login-btn mt-3" id="loginButton">
+            <button type="submit" class="btn btn-login btn-block login-btn mt-3" id="loginButton" disabled>
                 <span id="loginText">Login</span>
                 <span id="loginSpinner" class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
             </button>
+
+
+
             <div class="d-flex justify-content-between align-items-end mt-4">
                 <h6 class="f-w-500 mb-0"> Don't have an Account?<a href="/api/register"
                         class="link-primary">Register</a></h6>
@@ -427,6 +432,25 @@
             <span style="font-size: 15px; font-weight: 600;">Phone No. </span> +91 837 782 5678
         </div>
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const robotCheckbox = document.getElementById('customCheckc1');
+            const loginButton = document.getElementById('loginButton');
+
+            // Disable button initially
+            loginButton.disabled = true;
+
+            robotCheckbox.addEventListener('change', function() {
+                if (this.checked) {
+                    loginButton.disabled = false;
+                } else {
+                    loginButton.disabled = true;
+                }
+            });
+        });
+    </script>
+
 
     <script>
         // Toggle password visibility

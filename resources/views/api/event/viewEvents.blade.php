@@ -400,9 +400,8 @@
 
                                                     $quantities = is_string($quantitiesRaw) ? json_decode($quantitiesRaw, true) : $quantitiesRaw;
 
-                                                    // Fix: Reverse the $serviceNames array to match the actual ID mapping
+                                                    // Map service IDs to names without reversing
                                                     $serviceNames = array_map('trim', $serviceNames);
-                                                    $serviceNames = array_reverse($serviceNames);
                                                     $serviceMap = [];
                                                     foreach ($serviceIds as $index => $id) {
                                                     $id = trim($id);

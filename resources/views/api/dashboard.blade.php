@@ -441,8 +441,8 @@
         @if ($anniversary && $anniversary->format('m-d') === $today->format('m-d'))
         @php
 
-        
-        $todaysAnniversaries[] = $customerDob['customer_id'] . ' - ' . $customerDob['customer_name'] . ' - ' . $anniversary->diffInYears()  . 'th Anniversary';
+
+        $todaysAnniversaries[] = $customerDob['customer_id'] . ' - ' . $customerDob['customer_name'] . ' - ' . $anniversary->diffInYears() . 'th Anniversary';
         @endphp
         @endif
         @endforeach
@@ -571,26 +571,54 @@
       </div>
     </div>
   </div>
-</div>
-
-<div class="col-12 col-md-6 col-xl-4 col-xxl-4">
-  <div class="card card-equal-height">
-    <div class="card-header header-crew-type ">
-      <div class="d-flex align-items-center p-2">
-        <div class="flex-grow-1">
-          <h6 class="mb-0">Crew Rating</h6>
+  <div class="col-12 col-md-6 col-xl-4 col-xxl-4">
+    <div class="card card-equal-height">
+      <div class="card-header header-crew-type ">
+        <div class="d-flex align-items-center p-2">
+          <div class="flex-grow-1">
+            <h6 class="mb-0">Crew Rating</h6>
+          </div>
         </div>
       </div>
-    </div>
-    <div class="card-body">
-      <div class="bg-body p-3 rounded">
-        <div class="chart-container">
-          <canvas id="crewRatingBarChart"></canvas>
+      <div class="card-body">
+        <div class="bg-body p-3 rounded">
+          <div class="chart-container">
+            <canvas id="crewRatingBarChart"></canvas>
+          </div>
         </div>
       </div>
     </div>
   </div>
+@php
+  $isAdmin = session('user_role') == 'admin';
+@endphp
+
+@if($isAdmin)
+  {{-- payment details --}}
+  <div class="col-12 col-md-6 col-xl-4 col-xxl-4 col-xxl-4">
+    <div class="card card-equal-height">
+      <div class="card-header header-crew-type">
+        <div class="d-flex align-items-center p-2">
+          <div class="flex-grow-1">
+            <h6 class="mb-0">Payment Details</h6>
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="bg-body p-3 rounded">
+          <div class="chart-container">
+            <canvas id="paymentChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+@endif
+
 </div>
+
+
+
 
 <!-- [ Main Content ] end -->
 
@@ -762,6 +790,50 @@
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+ const ptx = document.getElementById('paymentChart').getContext('2d');
+
+        new Chart(ptx, {
+            type: 'bar',
+            data: {
+                labels: ['Total Payment', 'Advance Payment', 'Discount', 'Balance'],
+                datasets: [{
+                    data: [
+                        {{ $paymentChart['total'] }},
+                        {{ $paymentChart['advance'] }},
+                        {{ $paymentChart['discount'] }},
+                        {{ $paymentChart['balance'] }},
+                    ],
+
+                    backgroundColor: ['#ff0000', '#008000', '#0000ff', '#ffa500'],
+                    borderRadius: 6,
+                    barThickness: 40
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    title: {
+                        display: true,
+                        text: 'Payment Details'
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return '₹ ' + value.toLocaleString();
+                            }
+                        }
+                    }
+                }
+            }
+        });
+</script>
 
 <script>
   const rawEventData = @json($dashboard_event_data);
@@ -915,47 +987,47 @@
 
 <!---------------------------- Editor Type --------------------------------->
 <script>
- const rawCeremonyData = @json($dashboard_ceremony_data);
+  const rawCeremonyData = @json($dashboard_ceremony_data);
 
-function getLightColor() {
-  const r = Math.floor(200 + Math.random() * 55); // 200–255
-  const g = Math.floor(200 + Math.random() * 55);
-  const b = Math.floor(200 + Math.random() * 55);
-  return `rgb(${r}, ${g}, ${b})`;
-}
+  function getLightColor() {
+    const r = Math.floor(200 + Math.random() * 55); // 200–255
+    const g = Math.floor(200 + Math.random() * 55);
+    const b = Math.floor(200 + Math.random() * 55);
+    return `rgb(${r}, ${g}, ${b})`;
+  }
 
-const ceremonyLabels = rawCeremonyData.map(item => item.name);
-const ceremonyValues = rawCeremonyData.map(item => item.count);
-const ceremonyColors = rawCeremonyData.map(() => getLightColor());
+  const ceremonyLabels = rawCeremonyData.map(item => item.name);
+  const ceremonyValues = rawCeremonyData.map(item => item.count);
+  const ceremonyColors = rawCeremonyData.map(() => getLightColor());
 
-// Added missing object and property declarations
-const lineChartData = {
-  labels: ceremonyLabels,
-  datasets: [{
-    label: 'Total Collection (in thousands)',
-    data: ceremonyValues, // Changed from undefined 'photocorpData' to 'ceremonyValues'
-    backgroundColor: ['#FF6384', '#008000', '#4682B4', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40', '#8B0000'],
-    borderColor: '#FF4500',
-    borderWidth: 1
-  }]
-};
+  // Added missing object and property declarations
+  const lineChartData = {
+    labels: ceremonyLabels,
+    datasets: [{
+      label: 'Total Collection (in thousands)',
+      data: ceremonyValues, // Changed from undefined 'photocorpData' to 'ceremonyValues'
+      backgroundColor: ['#FF6384', '#008000', '#4682B4', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40', '#8B0000'],
+      borderColor: '#FF4500',
+      borderWidth: 1
+    }]
+  };
 
-const linechartctx = document.getElementById('editorPieChart').getContext('2d');
-const myLineChart = new Chart(linechartctx, {
-  type: 'line',
-  data: lineChartData,
-  options: {
-    responsive: true,
-    scales: {
-      x: {
-        display: true
-      },
-      y: {
-        beginAtZero: true
+  const linechartctx = document.getElementById('editorPieChart').getContext('2d');
+  const myLineChart = new Chart(linechartctx, {
+    type: 'line',
+    data: lineChartData,
+    options: {
+      responsive: true,
+      scales: {
+        x: {
+          display: true
+        },
+        y: {
+          beginAtZero: true
+        }
       }
     }
-  }
-});
+  });
 </script>
 
 

@@ -88,6 +88,7 @@ class DashboardController extends BaseApiController
             ->groupBy(DB::raw("DATE_FORMAT(ceremony_start_date, '%M - %Y')"))
             ->orderBy(DB::raw("MIN(ceremony_start_date)"), 'asc')
             ->get();
+
         $dashboard_crew_data = DB::table('tbl_service_booking_for')
             ->join('master_crews', 'tbl_service_booking_for.crew_id', '=', 'master_crews.id')
             ->select(
@@ -118,6 +119,24 @@ class DashboardController extends BaseApiController
 
         $role = strtolower(session()->get('user_role', ''));
 
+        // Get payment chart data
+        $paymentSummary = EventTable::where('company_id', $company_id)
+            ->selectRaw('
+                COALESCE(SUM(bill_amount),0) as total,
+                COALESCE(SUM(advanced_taken),0) as advance,
+                COALESCE(SUM(discount),0) as discount,
+                COALESCE(SUM(balance_amount),0) as balance
+            ')
+            ->first();
+
+        $paymentChart = [
+            'total' => $paymentSummary->total,
+            'advance' => $paymentSummary->advance,
+            'discount' => $paymentSummary->discount,
+            'balance' => $paymentSummary->balance,
+        ];
+
+
         switch ($role) {
             case 'crew':
                 $breadcrumbTitle = 'Crew Dashboard';
@@ -129,7 +148,7 @@ class DashboardController extends BaseApiController
                 $breadcrumbTitle = 'Crew & Editor Dashboard';
                 return view('api.crewDashboard', compact('breadcrumbTitle', 'companyLogoData', 'baseUrl'));
             default:
-                return view('api.dashboard', compact('breadcrumbTitle', 'enquiriesData', 'companyLogoData', 'baseUrl', 'customerEventList', 'customerDobList', 'dashboard_crewskills_data', 'dashboard_event_data', 'dashboard_ceremony_data', 'dashboard_state_data', 'dashboard_city_data', 'dashboard_month_data', 'dashboard_crew_data'));
+                return view('api.dashboard', compact('breadcrumbTitle', 'enquiriesData', 'companyLogoData', 'baseUrl', 'customerEventList', 'customerDobList', 'dashboard_crewskills_data', 'dashboard_event_data', 'dashboard_ceremony_data', 'dashboard_state_data', 'dashboard_city_data', 'dashboard_month_data', 'dashboard_crew_data','paymentChart'));
         }
     }
 
