@@ -785,15 +785,11 @@ $InvoiceLink = '<a href="' . $fullUrl . '" target="_blank">' . $fullUrl . '</a>'
         <div class="row mb-4">
             <div class="col-12">
                 <div class="card bg-light border-0 shadow-sm">
-                    <div class="card-body p-3">
+                    <div class="card-body p-2">
                         <div class="row">
-                            <div class="col-md-4">
-                                <strong class="text-muted small d-block">Event ID</strong>
-                                <span class="h6 mb-0">{{ $eventData['event_id'] ?? 'N/A' }}</span>
-                            </div>
-                            <div class="col-md-4 border-start">
-                                <strong class="text-muted small d-block">Event Name</strong>
-                                <span class="h6 mb-0">{{ $eventData['event_name']['name'] ?? 'N/A' }}</span>
+                            <div class="col-md-8">
+                                <strong class="text-muted small d-block">Event ID & Name</strong>
+                                <span class="h6 mb-0">{{ $eventData['event_id'] ?? 'N/A' }} - {{ $eventData['event_name']['name'] ?? 'N/A' }}</span>
                             </div>
                             <div class="col-md-4 border-start text-end">
                                 <strong class="text-muted small d-block">Total Bill Amount</strong>
