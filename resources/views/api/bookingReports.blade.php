@@ -27,7 +27,8 @@ $eventDueDate = \Carbon\Carbon::parse($eventData['created_at'])->addDays(7)->for
 $billAmount = $eventData['bill_amount'] ?? 0;
 $advancedTaken = $eventData['advanced_taken'] ?? 0;
 $discount = $eventData['discount'] ?? 0;
-$balanceAmount = $eventData['balance_amount'] ?? 0;
+// Explicitly calculate balance to ensure accuracy
+$balanceAmount = $billAmount - $discount - $advancedTaken;
 
 
 // Ceremony List
@@ -322,21 +323,26 @@ $InvoiceLink = '<a href="' . $fullUrl . '" target="_blank">' . $fullUrl . '</a>'
         width: 100%;
         border-collapse: collapse;
         margin-bottom: 20px;
+        table-layout: fixed;
+    }
+
+    table thead th,
+    table tbody td {
+        padding: 10px 8px;
+        border-bottom: 1px solid #e2e8f0;
+        font-size: 14px;
+        vertical-align: top;
+        overflow-wrap: break-word;
+        word-wrap: break-word;
+        white-space: normal !important;
     }
 
     table thead th {
         background-color: #f1f1f0 !important;
         color: var(--dark-color);
-        padding: 12px 8px;
         text-align: left;
         font-weight: 600;
         border-bottom: 2px solid var(--accent-color);
-    }
-
-    table tbody td {
-        padding: 10px 8px;
-        border-bottom: 1px solid #e2e8f0;
-        font-size: 14px;
     }
 
     .total-row {
@@ -349,10 +355,16 @@ $InvoiceLink = '<a href="' . $fullUrl . '" target="_blank">' . $fullUrl . '</a>'
     }
 
     .description-cell {
-        white-space: normal;
-        word-break: break-word;
         text-align: justify;
+        line-height: 1.5;
     }
+
+    /* Column Widths to prevent overlapping and cutting */
+    table thead th:nth-child(1), table tbody td:nth-child(1) { width: 18% !important; } /* Date */
+    table thead th:nth-child(2), table tbody td:nth-child(2) { width: 17% !important; } /* Ceremony */
+    table thead th:nth-child(3), table tbody td:nth-child(3) { width: 10% !important; } /* Start Time */
+    table thead th:nth-child(4), table tbody td:nth-child(4) { width: 40% !important; } /* Description */
+    table thead th:nth-child(5), table tbody td:nth-child(5) { width: 15% !important; } /* Amount */
 
     /* =============================
            BUTTON STYLES
@@ -700,11 +712,11 @@ $InvoiceLink = '<a href="' . $fullUrl . '" target="_blank">' . $fullUrl . '</a>'
                         </div>
                     </div>
 
-                    <!-- Order Details Column -->
-                    <div class="col-md-4 d-flex flex-column"> <!-- Added flex-column -->
-                        <div class="p-3 h-100"> <!-- Added h-100 -->
+                    <!-- Post Production Column 1 -->
+                    <div class="col-md-4 d-flex flex-column">
+                        <div class="p-3 h-100 border-end">
                             <h6 class="text-primary mb-3 border-bottom pb-2">
-                                <i class="fas fa-tags me-2"></i>Post Production Preferences
+                                <i class="fas fa-tasks me-2"></i>Post Production Defaults
                             </h6>
                             <div class="additional-items">
                                 <ul class="list-unstyled mb-0 ps-3">
@@ -712,99 +724,96 @@ $InvoiceLink = '<a href="' . $fullUrl . '" target="_blank">' . $fullUrl . '</a>'
                                     <li><strong class="text-muted small">Album Type:</strong> {{ $eventData['album_name']['name'] }}</li>
                                     @endif
                                     @if(!empty($eventData['cover_type_name']['name']))
-                                    <li><strong class=" text-muted small">Cover Type:</strong> {{ $eventData['cover_type_name']['name'] }}</li>
+                                    <li><strong class="text-muted small">Cover Type:</strong> {{ $eventData['cover_type_name']['name'] }}</li>
                                     @endif
                                     @if(!empty($eventData['media_print_name']['name']))
-                                    <li><strong class=" text-muted small">Media Print:</strong> {{ $eventData['media_print_name']['name'] }}</li>
+                                    <li><strong class="text-muted small">Media Print:</strong> {{ $eventData['media_print_name']['name'] }}</li>
                                     @endif
                                     @if(!empty($eventData['no_of_sheets']))
-                                    <li><strong class=" text-muted small">No. of Sheets:</strong> {{ $eventData['no_of_sheets'] }}</li>
+                                    <li><strong class="text-muted small">No. of Sheets:</strong> {{ $eventData['no_of_sheets'] }}</li>
                                     @endif
                                     @if(!empty($eventData['photo_print_no']))
-                                    <li><strong class=" text-muted small">Photo Per Sheet:</strong> {{ $eventData['photo_print_no'] }}</li>
+                                    <li><strong class="text-muted small">Photo Per Sheet:</strong> {{ $eventData['photo_print_no'] }}</li>
                                     @endif
-
                                     @if(!empty($eventData['no_of_photos']))
-                                    <li><strong class=" text-muted small">No. of Photos:</strong> {{ $eventData['no_of_photos'] }}</li>
+                                    <li><strong class="text-muted small">No. of Photos:</strong> {{ $eventData['no_of_photos'] }}</li>
                                     @endif
-
                                     @if(!empty($eventData['photo_print_size_name']['name']))
-                                    <li><strong class=" text-muted small">Photo Print Size:</strong> {{ $eventData['photo_print_size_name']['name'] }}</li>
+                                    <li><strong class="text-muted small">Photo Print Size:</strong> {{ $eventData['photo_print_size_name']['name'] }}</li>
                                     @endif
-
                                 </ul>
-
                             </div>
                         </div>
                     </div>
 
-                    <!-- Additional Items Column -->
-                    <div class="col-md-4 d-flex flex-column"> <!-- Added flex-column -->
-                        <div class="p-3 h-100"> <!-- Added h-100 -->
+                    <!-- Post Production Column 2 -->
+                    <div class="col-md-4 d-flex flex-column">
+                        <div class="p-3 h-100">
                             <h6 class="text-primary mb-3 border-bottom pb-2">
-                                <i class="fas fa-tags me-2"></i> Post Production Preferences
+                                <i class="fas fa-video me-2"></i>Post Production Video/Digital
                             </h6>
                             <div class="additional-items">
                                 <ul class="list-unstyled mb-0 ps-3">
                                     @if(!empty($eventData['highlight']))
-                                    <li> <strong class=" text-muted small">Highlight:</strong> {{ $eventData['highlight'] }}</li>
+                                    <li><strong class="text-muted small">Highlight:</strong> {{ $eventData['highlight'] }}</li>
                                     @endif
                                     @if(!empty($eventData['teaser']))
-                                    <li> <strong class=" text-muted small">Teaser:</strong> {{ $eventData['teaser'] }}</li>
+                                    <li><strong class="text-muted small">Teaser:</strong> {{ $eventData['teaser'] }}</li>
                                     @endif
                                     @if(!empty($eventData['full_movie']))
-                                    <li><strong class=" text-muted small">Full Movie:</strong> {{ $eventData['full_movie'] }}</li>
+                                    <li><strong class="text-muted small">Full Movie:</strong> {{ $eventData['full_movie'] }}</li>
                                     @endif
                                     @if(!empty($eventData['reel']))
-                                    <li> <strong class=" text-muted small">Reel:</strong> {{ $eventData['reel'] }}</li>
+                                    <li><strong class="text-muted small">Reel:</strong> {{ $eventData['reel'] }}</li>
                                     @endif
                                     @if(!empty($eventData['e_invitation_card']))
-                                    <li> <strong class=" text-muted small">E Invitation Card:</strong> {{ $eventData['e_invitation_card'] }}</li>
+                                    <li><strong class="text-muted small">E Invitation Card:</strong> {{ $eventData['e_invitation_card'] }}</li>
                                     @endif
-                                    @if(!empty($eventData['Pen Drive']))
-                                    <li><strong class=" text-muted small">Pen Drive:</strong> {{ $eventData['pen_drive'] }}</li>
+                                    @if(!empty($eventData['pen_drive']))
+                                    <li><strong class="text-muted small">Pen Drive:</strong> {{ $eventData['pen_drive'] }}</li>
                                     @endif
-                                    @if(!empty($eventData['Pen Drive']))
-                                    <li> {{ $eventData['post_prodction_remarks'] }}</li>
+                                    @if(!empty($eventData['post_prodction_remarks']))
+                                    <li><strong class="text-muted small">Remarks:</strong> {{ $eventData['post_prodction_remarks'] }}</li>
                                     @endif
                                 </ul>
-
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card bg-light border-0 shadow-sm">
+                    <div class="card-body p-3">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <strong class="text-muted small d-block">Event ID</strong>
+                                <span class="h6 mb-0">{{ $eventData['event_id'] ?? 'N/A' }}</span>
+                            </div>
+                            <div class="col-md-4 border-start">
+                                <strong class="text-muted small d-block">Event Name</strong>
+                                <span class="h6 mb-0">{{ $eventData['event_name']['name'] ?? 'N/A' }}</span>
+                            </div>
+                            <div class="col-md-4 border-start text-end">
+                                <strong class="text-muted small d-block">Total Bill Amount</strong>
+                                <span class="h5 mb-0 text-primary">₹ {{ number_format($billAmount, 2) }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <div class="row">
             <table class="table mb-4">
-                <thead class="">
-                    <tr>
-                        <th scope="col" style="background-color:#f1f1f0 !important">
-                            <h6>Event Id</h6>
-                        </th>
-                        <th scope="col" style="background-color:#f1f1f0 !important"></th>
-                        <th scope="col" style="background-color:#f1f1f0 !important">
-                            <h6>Event Name</h6>
-                        </th>
-                        <th scope="col" style="background-color:#f1f1f0 !important"></th>
-                        <th scope="col" class="text-end" style="background-color:#f1f1f0 !important">
-                            <h6>AMOUNT (₹)</h6>
-                        </th>
-                    </tr>
-                    <tr>
-                        <td>{{ $eventData['event_id'] ?? ''}}</td>
-                        <td></td>
-                        <td>{{ $eventData['event_name']['name'] ??'' }}</td>
-                        <td></td>
-                        <td class="text-end">{{ number_format($billAmount, 2) ?? '' }}</td>
-                    </tr>
-                    <tr>
+                <thead>
+                    <tr style="background-color:#f1f1f0 !important">
                         <th scope="col">Date</th>
                         <th scope="col">Ceremony</th>
-                        <th scope="col">Ceremony Start Time</th>
+                        <th scope="col">Start Time</th>
                         <th scope="col">Description</th>
-                        <td scope="col" class="text-end">
-                            </th>
+                        <th scope="col" class="text-end">Amount (₹)</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -880,20 +889,18 @@ $InvoiceLink = '<a href="' . $fullUrl . '" target="_blank">' . $fullUrl . '</a>'
                         </td>
                         <td>
                             {{ $ceremony['ceremony']['name'] ?? '' }}
-
                         </td>
                         <td>
                             {{ !empty($ceremony['ceremony_start_time']) ? date('h:i A', strtotime($ceremony['ceremony_start_time'])) : '-' }}
                         </td>
                         <td class="description-cell">
                             @if (!empty($output))
-                            <div class="ms-3">{{ implode(', ', $output) }}</div>
+                            <div class="">{{ implode(', ', $output) }}</div>
                             @else
-                            <div class="ms-3 text-muted">-</div>
+                            <div class="text-muted">-</div>
                             @endif
                         </td>
-                        <td class="text-end"></td>
-
+                        <td class="text-end">-</td>
                     </tr>
                     @endforeach
 
