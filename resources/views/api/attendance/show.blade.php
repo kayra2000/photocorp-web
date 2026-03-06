@@ -76,71 +76,75 @@
     </div>
 </div>
 
-<div class="card">
+<div class="card mb-3 shadow-sm">
     <div class="card-body">
         <input type="hidden" id="company_id" value="{{ $company_id }}">
 
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <div class="row mb-3">
-                <div class="col-md-8">
-                    <label class="fw-bold fs-5 mb-2">Select Month<span class="text-danger">*</span></label>
-                    <div class="d-flex">
-                        <input type="month" id="monthPicker" class="form-control me-2" value="{{ $month }}">
-                        <button id="searchBtn" class="btn btn-primary">Search</button>
-                    </div>
+        <div class="row g-3">
+            <!-- Month -->
+            <div class="col-lg-3 col-md-6">
+                <label class="form-label fw-semibold">Select Month <span class="text-danger">*</span></label>
+                <div class="input-group">
+                    <input type="month" id="monthPicker" class="form-control" value="{{ $month }}">
+                    <button id="searchBtn" class="btn btn-primary">Search</button>
                 </div>
             </div>
 
-            <div class="row mb-3">
-                <div class="col-md-2">
-                    <label for="from_date" class="form-label">From Date<span class="text-danger">*</span></label>
-                    <input type="date" id="from_date" class="form-control" value="{{ date('Y-m-d') }}" required>
-                </div>
+            <!-- From Date -->
+            <div class="col-lg-2 col-md-6">
+                <label class="form-label fw-semibold">From Date <span class="text-danger">*</span></label>
+                <input type="date" id="from_date" class="form-control" value="{{ date('Y-m-d') }}">
+            </div>
 
-                <div class="col-md-2">
-                    <label for="to_date" class="form-label">To Date</label>
-                    <input type="date" id="to_date" class="form-control">
-                </div>
+            <!-- To Date -->
+            <div class="col-lg-2 col-md-6">
+                <label class="form-label fw-semibold">To Date</label>
+                <input type="date" id="to_date" class="form-control">
+            </div>
 
-                <div class="col-md-2">
-                    <label for="start_time" class="form-label">Start Time<span class="text-danger">*</span></label>
-                    <input type="time" id="start_time" class="form-control" required>
-                </div>
+            <!-- Start Time -->
+            <div class="col-lg-2 col-md-6">
+                <label class="form-label fw-semibold">Start Time <span class="text-danger">*</span></label>
+                <input type="time" id="start_time" class="form-control">
+            </div>
 
-                <div class="col-md-2">
-                    <label for="end_time" class="form-label">End Time<span class="text-danger">*</span></label>
-                    <input type="time" id="end_time" class="form-control" required>
-                </div>
+            <!-- End Time -->
+            <div class="col-lg-2 col-md-6">
+                <label class="form-label fw-semibold">End Time <span class="text-danger">*</span></label>
+                <input type="time" id="end_time" class="form-control">
+            </div>
 
-                <div class="col-md-2">
-                    <label for="employee_name" class="form-label">Name<span class="text-danger">*</span></label>
-                    <select id="employee_name" class="form-select select2" required>
-                        <option value="" disabled selected>Select</option>
-                        @foreach($employees->sortBy('name') as $emp)
-                        <option value="{{ $emp->id }}">{{ $emp->name }}</option>
-                        @endforeach
-                    </select>
+            <!-- Employee -->
+            <div class="col-lg-3 col-md-6">
+                <label class="form-label fw-semibold">Employee <span class="text-danger">*</span></label>
+                <select id="employee_name" class="form-select select2">
+                    <option value="" disabled selected>Select Employee</option>
+                    @foreach($employees->sortBy('name') as $emp)
+                    <option value="{{ $emp->id }}">{{ $emp->name }}</option>
+                    @endforeach
+                </select>
+            </div>
 
-                </div>
+            <!-- Attendance Type -->
+            <div class="col-lg-3 col-md-6">
+                <label class="form-label fw-semibold">Attendance Type <span class="text-danger">*</span></label>
+                <select id="attendance_type" class="form-select">
+                    <option value="" disabled selected>Select</option>
+                    <option value="P">Present</option>
+                    <option value="A">Absent</option>
+                    <option value="SL">Sick Leave</option>
+                    <option value="CL">Casual Leave</option>
+                    <option value="ML">Maternity Leave</option>
+                    <option value="LWP">Leave Without Pay</option>
+                    <option value="HD">Half Day</option>
+                </select>
+            </div>
 
-
-
-                <div class="col-md-2">
-                    <label class="mb-2">Att Type<span class="text-danger">*</span></label>
-                    <div class="d-flex">
-                        <select id="attendance_type" class="form-select" required>
-                            <option value="" disabled selected>Select</option>
-                            <option value="P">Present</option>
-                            <option value="A">Absent</option>
-                            <option value="SL">Sick Leave</option>
-                            <option value="CL">Casual Leave</option>
-                            <option value="ML">Maternity Leave</option>
-                            <option value="LWP">Leave Without Pay</option>
-                            <option value="HD">Half Day</option>
-                        </select>
-                        <button class="btn btn-primary ms-2" id="saveAttendance">Save</button>
-                    </div>
-                </div>
+            <!-- Save Button -->
+            <div class="col-lg-2 col-md-6 d-flex align-items-end">
+                <button class="btn btn-success w-100" id="saveAttendance">
+                    Save Attendance
+                </button>
             </div>
 
 

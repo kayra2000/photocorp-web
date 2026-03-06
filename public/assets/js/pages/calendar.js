@@ -97,22 +97,22 @@
                         .then((res) => res.json())
                         .then((data) => {
                             // ✅ FIX: Adjust end dates for FullCalendar's exclusive behavior
-                            const adjustedData = data.map((event) => {
-                                if (event.end) {
-                                    const endDate = new Date(event.end);
-                                    // If it's a multi-day event (has end date different from start), add 1 day
-                                    const startDate = new Date(event.start);
-                                    if (endDate > startDate) {
-                                        endDate.setDate(endDate.getDate() + 1);
-                                        event.end = endDate
-                                            .toISOString()
-                                            .split("T")[0];
-                                    }
-                                }
-                                return event;
-                            });
-                            console.log("Adjusted events:", adjustedData);
-                            successCallback(adjustedData);
+                            // const adjustedData = data.map((event) => {
+                            //     if (event.end) {
+                            //         const endDate = new Date(event.end);
+                            //         // If it's a multi-day event (has end date different from start), add 1 day
+                            //         const startDate = new Date(event.start);
+                            //         if (endDate > startDate) {
+                            //             endDate.setDate(endDate.getDate() + 1);
+                            //             event.end = endDate
+                            //                 .toISOString()
+                            //                 .split("T")[0];
+                            //         }
+                            //     }
+                            //     return event;
+                            // });
+                            console.log("Adjusted events:", data);
+                            successCallback(data);
                         })
                         .catch((err) => {
                             console.error("Error loading ceremonies:", err);
@@ -147,7 +147,7 @@
                         event.title ?? "";
                     document.querySelector(".pc-event-customer").innerHTML =
                         props.customerName ?? "";
-                    document.querySelector(".pc-event-mobile").innerHTML =
+                           document.querySelector(".pc-event-mobile").innerHTML =
                         props.customerMobile ?? "";
                     document.querySelector(".pc-event-title").innerHTML =
                         props.eventName ?? "";
@@ -180,12 +180,30 @@
                         });
                     }
 
-                    document.querySelector(".pc-event-date").innerHTML =
-                        dateformat(event.start) +
-                        (event.end
-                            ? " <i class='text-sm'>to</i> " +
-                              dateformat(event.end)
-                            : "");
+                    // document.querySelector(".pc-event-date").innerHTML =
+                    //     dateformat(event.start) +
+                    //     (event.end
+                    //         ? " <i class='text-sm'>to</i> " +
+                    //           dateformat(event.end)
+                    //         : "");
+                            
+                    let startDate = new Date(event.start);
+                    let endDate = event.end ? new Date(event.end) : null;
+                    
+                    if (endDate) {
+                        // Subtract 1 day because FullCalendar stores exclusive end
+                        endDate.setDate(endDate.getDate() - 1);
+                    }
+                    
+                    // If same day event → show only one date
+                    let dateText = dateformat(startDate);
+                    
+                    if (endDate && startDate.getTime() !== endDate.getTime()) {
+                        dateText += " <i class='text-sm'>to</i> " + dateformat(endDate);
+                    }
+                    
+                    document.querySelector(".pc-event-date").innerHTML = dateText;
+                    
 
                     document.querySelector(".pc-event-venue").innerHTML =
                         props.venue ?? "";

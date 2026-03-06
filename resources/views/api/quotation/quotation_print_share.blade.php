@@ -2,13 +2,13 @@
 
 <head>
 
-    <title>Indicorpit - Photography</title>
+    <title>PhotoCorp - Photography</title>
     <!-- [Meta] -->
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0, minimal-ui">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="description"
-        content="Able Pro is trending dashboard template made using Bootstrap 5 design framework. Able Pro is available in Bootstrap, React, CodeIgniter, Angular,  and .net Technologies.">
+        content="">
     <meta name="keywords"
         content="Bootstrap admin template, Dashboard UI Kit, Dashboard Template, Backend Panel, react dashboard, angular dashboard">
     <meta name="author" content="Phoenixcoded">
@@ -19,7 +19,7 @@
 
     <!-- Assuming assets folder is inside /admin -->
     <link rel="stylesheet" href="{{ asset('assets/fonts/inter/inter.css') }}" id="main-font-link" />
-    <link rel="icon" href="{{ asset('assets/images/crop_logo.png')}}" type="image/x-icon">
+    <link rel="icon" href="{{ asset('assets/images/logo_photo.png')}}" type="image/x-icon">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
 
 
