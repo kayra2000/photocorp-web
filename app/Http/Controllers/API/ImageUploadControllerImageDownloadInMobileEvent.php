@@ -60,7 +60,7 @@ class ImageUploadController extends BaseApiController
 
     public function edit(Request $request, $id)
     {
-      
+
         $this->initToken($request);
         $company_id = session('company_id');
         $breadcrumbTitle = 'Image Upload';
@@ -99,7 +99,7 @@ class ImageUploadController extends BaseApiController
         $breadcrumbTitle = 'Uploaded Image Reports';
         $response = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . '/event-upload-image');
         $multipleImagesData = $response->json();
-        
+
         // dd($multipleImagesData);
         return view('api.imageUpload.show', compact('breadcrumbTitle', 'multipleImagesData'));
     }
@@ -207,33 +207,33 @@ class ImageUploadController extends BaseApiController
 //         //         'build_info' => $matchedFilenames['build_info'] ?? null
 //         //     ], 500);
 //         // }
-        
-        
-        
+
+
+
 //         // Call Python script
 //         $pythonScript = base_path('python/image_recognition.py');
 //         $pythonExecutable = $this->findPythonExecutable();
-        
+
 //         if (!$pythonExecutable) {
 //             return response()->json([
 //                 'success' => false,
 //                 'message' => 'Python executable not found.'
 //             ], 500);
 //         }
-        
+
 //         $cmd = "\"{$pythonExecutable}\" \"{$pythonScript}\" \"{$uploadedPath}\" 2>&1";
-        
+
 //         \Log::info("Executing command: " . $cmd);
-        
+
 //         // Use exec() to capture output + exit code
 //         $output = '';
 //         $return_var = 0;
 //         exec($cmd, $output_lines, $return_var);
 //         $output = implode("\n", $output_lines);
-        
+
 //         \Log::info("Python exit code: " . $return_var);
 //         \Log::info("Python raw output: " . $output);
-        
+
 //         if ($return_var !== 0 || empty($output)) {
 //             return response()->json([
 //                 'success' => false,
@@ -241,9 +241,9 @@ class ImageUploadController extends BaseApiController
 //                 'debug'   => $output
 //             ], 500);
 //         }
-        
+
 //         $matchedFilenames = json_decode($output, true);
-        
+
 //         if ($matchedFilenames === null) {
 //             return response()->json([
 //                 'success' => false,
@@ -251,8 +251,8 @@ class ImageUploadController extends BaseApiController
 //                 'debug'   => $output
 //             ], 500);
 //         }
-                
-                
+
+
 
 //         // Handle new format (object with matched_files)
 //         if (isset($matchedFilenames['matched_files'])) {
@@ -284,7 +284,7 @@ class ImageUploadController extends BaseApiController
 //         foreach ($filteredMatches as $match) {
 //             // Check if $match is array with 'filename'
 //             $filename = is_array($match) && isset($match['filename']) ? $match['filename'] : $match;
-        
+
 //             $matchedImages[] = [
 //                 'name' => basename($filename),
 //                 'url'  => $baseUrl . '/storage/event_multiple_images/' . basename($filename)
@@ -350,8 +350,8 @@ public function searchSimilar(Request $request, $eventId)
         $uploadedUrl  = $baseUrl . '/storage/event_multiple_images/' . $imageName;
 
         // Debug: Log paths
-        \Log::info("Storage directory: " . $storageDir);
-        \Log::info("Uploaded image path: " . $uploadedPath);
+        Log::info("Storage directory: " . $storageDir);
+        Log::info("Uploaded image path: " . $uploadedPath);
 
         // Get all images for this event
         $eventImages = $this->getUploadedImageByEventId($eventId);
@@ -361,42 +361,42 @@ public function searchSimilar(Request $request, $eventId)
             foreach ($eventImages['eventImages'] as $img) {
                 $filename = basename($img['image']);
                 $eventImageFilenames[] = $filename;
-                
+
                 // Ensure event images exist in storage directory
                 $eventImagePath = $storageDir . '/' . $filename;
                 if (!file_exists($eventImagePath)) {
-                    \Log::warning("Event image not found in storage: " . $eventImagePath);
+                    Log::warning("Event image not found in storage: " . $eventImagePath);
                 }
             }
         }
 
-        \Log::info("Event images count: " . count($eventImageFilenames));
-        \Log::info("Event images: " . implode(', ', $eventImageFilenames));
+        Log::info("Event images count: " . count($eventImageFilenames));
+        Log::info("Event images: " . implode(', ', $eventImageFilenames));
 
         // Call Python script
         $pythonScript = base_path('python/image_recognition.py');
         $pythonExecutable = $this->findPythonExecutable();
-        
+
         if (!$pythonExecutable) {
             return response()->json([
                 'success' => false,
                 'message' => 'Python executable not found.'
             ], 500);
         }
-        
+
         // Redirect stderr to stdout to capture all output
         $cmd = "\"{$pythonExecutable}\" \"{$pythonScript}\" \"{$uploadedPath}\" 2>&1";
-        
-        \Log::info("Executing command: " . $cmd);
-        
+
+        Log::info("Executing command: " . $cmd);
+
         $output = '';
         $return_var = 0;
         exec($cmd, $output_lines, $return_var);
         $output = implode("\n", $output_lines);
-        
-        \Log::info("Python exit code: " . $return_var);
-        \Log::info("Python raw output: " . $output);
-        
+
+        Log::info("Python exit code: " . $return_var);
+        Log::info("Python raw output: " . $output);
+
         if ($return_var !== 0) {
             return response()->json([
                 'success' => false,
@@ -404,18 +404,18 @@ public function searchSimilar(Request $request, $eventId)
                 'debug'   => $output
             ], 500);
         }
-        
+
         if (empty($output)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Python script returned empty output'
             ], 500);
         }
-        
+
         // Extract JSON from output
         $jsonStart = strpos($output, '{');
         $jsonEnd = strrpos($output, '}');
-        
+
         if ($jsonStart === false || $jsonEnd === false) {
             return response()->json([
                 'success' => false,
@@ -423,10 +423,10 @@ public function searchSimilar(Request $request, $eventId)
                 'debug'   => $output
             ], 500);
         }
-        
+
         $jsonOutput = substr($output, $jsonStart, $jsonEnd - $jsonStart + 1);
         $pythonResult = json_decode($jsonOutput, true);
-        
+
         if ($pythonResult === null) {
             return response()->json([
                 'success' => false,
@@ -449,8 +449,8 @@ public function searchSimilar(Request $request, $eventId)
         $matchedFiles = $pythonResult['matched_files'] ?? [];
         $debugInfo = $pythonResult['debug_info'] ?? [];
 
-        \Log::info("Python matched files count: " . count($matchedFiles));
-        \Log::info("Python debug info: " . json_encode($debugInfo));
+        Log::info("Python matched files count: " . count($matchedFiles));
+        Log::info("Python debug info: " . json_encode($debugInfo));
 
         // Build results with similarity information
         $results = [];
@@ -458,7 +458,7 @@ public function searchSimilar(Request $request, $eventId)
             if (is_array($match) && isset($match['filename'])) {
                 $filename = $match['filename'];
                 $similarity = $match['similarity'] ?? 0;
-                
+
                 $results[] = [
                     'filename' => $filename,
                     'url' => $baseUrl . '/storage/event_multiple_images/' . $filename,
@@ -467,7 +467,7 @@ public function searchSimilar(Request $request, $eventId)
             }
         }
 
-        \Log::info("Final results count: " . count($results));
+        Log::info("Final results count: " . count($results));
 
         return response()->json([
             'success' => true,
@@ -478,9 +478,9 @@ public function searchSimilar(Request $request, $eventId)
         ]);
 
     } catch (\Exception $e) {
-        \Log::error("Search similar error: " . $e->getMessage());
-        \Log::error($e->getTraceAsString());
-        
+        Log::error("Search similar error: " . $e->getMessage());
+        Log::error($e->getTraceAsString());
+
         return response()->json([
             'success' => false,
             'message' => 'Error: ' . $e->getMessage()
@@ -488,16 +488,16 @@ public function searchSimilar(Request $request, $eventId)
     }
 }
 
-   
+
    public function searchSimilarPage($id)
  {
     $event = Event::findOrFail($id);
-    
+
     // Check if accessed via QR code on mobile
     $isQrAccess = request()->has('qr');
-    $isMobile = request()->header('User-Agent') && 
+    $isMobile = request()->header('User-Agent') &&
                 preg_match('/Mobile|Android|iPhone|iPad/i', request()->header('User-Agent'));
-    
+
     // Show simplified mobile view for QR code access
     if ($isQrAccess && $isMobile) {
         return view('api.imageUpload.mobile-capture', [
@@ -506,8 +506,8 @@ public function searchSimilar(Request $request, $eventId)
             'event' => $event
         ]);
     }
-    
-   
+
+
  }
 
 
@@ -517,20 +517,20 @@ public function searchSimilar(Request $request, $eventId)
     // private function findPythonExecutable()
     // {
     //     $possible_executables = ['python3', 'python'];
-        
+
     //     foreach ($possible_executables as $executable) {
     //         $test_cmd = "which $executable 2>/dev/null";
     //         $result = shell_exec($test_cmd);
-            
+
     //         if ($result && trim($result) !== '') {
     //             return trim($result); // Return full path
     //         }
     //     }
-        
+
     //     return null;
     // }
-    
-    
+
+
     private function findPythonExecutable()
   {
     $possible_executables = [
@@ -539,16 +539,16 @@ public function searchSimilar(Request $request, $eventId)
         'python3.11',
         'python3'
     ];
-    
+
     foreach ($possible_executables as $executable) {
         $test_cmd = "which $executable 2>/dev/null";
         $result = shell_exec($test_cmd);
-        
+
         if ($result && trim($result) !== '') {
             return trim($result);
         }
     }
-    
+
     return null;
  }
 
@@ -1016,12 +1016,12 @@ public function searchSimilar(Request $request, $eventId)
     //         'eventImages'   => $imageUpload->eventImages,
     //     ];
     // }
-    
+
     public function EventUploadImage($id, $event_id, $ceremony_id)
 {
     $company_id = session('company_id');
 
-    $imageUpload = EventImageUpload::with(['eventImages', 'event', 'ceremony'])
+    $imageUpload = EventImageUpload::with(['eventImages', 'eventName', 'ceremony'])
         ->where('company_id', $company_id)
         ->where('event_id', $event_id)
         ->where('ceremony_id', $ceremony_id)

@@ -98,6 +98,9 @@
                         @csrf
                         <div class="row">
                               <div class="col text-end">
+                                <button type="button" class="btn btn-primary btn-sm btn-style mx-2" id="toggleSelectedImages" data-filter="all">
+                                    Customer Selected Images
+                                </button>
                                 <a href="{{ route('api.faceRecImageByEventId', ['id' => $event_id]) }}">
                                     <button type="button" class="btn btn-primary btn-sm btn-style">
                                         Face Recognition
@@ -123,11 +126,11 @@
                                 </div>
 
                                 <input type="hidden" name="company_id" value="{{ $company_id }}" readonly>
-                                <input type="hidden" name="customer_id" value="{{ $customer_id }}" readonly>
-                                <input type="hidden" name="event_id" value="{{ $event_id }}" readonly>
-                                <input type="hidden" name="ceremony_id" value="{{ $ceremony_id }}" readonly>
-                                <input type="hidden" name="service_id" value="{{ $booking_for_name }}" readonly>
-                                <input type="hidden" name="crew_id" value="{{ $crew_id }}" readonly>
+                                <input type="hidden" name="customer_id" value="{{ $customer_id ?? ($service_details['customer_id'] ?? ($multiple_image['customer_id'] ?? '')) }}" readonly>
+                                <input type="hidden" name="event_id" value="{{ $event_id ?? ($service_details['event_id'] ?? ($multiple_image['event_id'] ?? '')) }}" readonly>
+                                <input type="hidden" name="ceremony_id" value="{{ $ceremony_id ?? ($service_details['ceremony_id'] ?? ($multiple_image['ceremony_id'] ?? '')) }}" readonly>
+                                <input type="hidden" name="service_id" value="{{ $booking_for_name ?? '' }}" readonly>
+                                <input type="hidden" name="crew_id" value="{{ $crew_id ?? ($service_details['crew_id'] ?? ($multiple_image['crew_id'] ?? '')) }}" readonly>
                                 <input type="hidden" name="upload_date" value="{{ date('Y-m-d') }}" readonly>
 
 
@@ -135,7 +138,7 @@
                                 @if (!empty($multiple_image['eventImages']))
                                 <div class="gallery row" id="imageGallery">
                                     @foreach ($multiple_image['eventImages'] as $idx => $imgObj)
-                                    <div class="col-md-3 mb-4">
+                                    <div class="col-md-3 mb-4 image-col" data-approved="{{ $imgObj['customer_approved'] }}">
                                         <div class="image-container">
                                             <img src="{{ $baseUrl . '/storage/' . $imgObj['image'] }}"
                                                 alt="Uploaded #{{ $idx + 1 }}" class="img-fluid rounded">
@@ -303,18 +306,6 @@
             modal.style.display = 'none';
         });
 
-        prevBtn.addEventListener('click', function(e) {
-            e.preventDefault();
-            currentIndex = (currentIndex - 1 + images.length) % images.length;
-            updateModal(currentIndex);
-        });
-
-        nextBtn.addEventListener('click', function(e) {
-            e.preventDefault();
-            currentIndex = (currentIndex + 1) % images.length;
-            updateModal(currentIndex);
-        });
-
         window.addEventListener('click', function(e) {
             if (e.target === modal) {
                 modal.style.display = 'none';
@@ -365,6 +356,90 @@
         }
 
         updateCheckedCount();
+
+        // ✅ Toggle Selected Images Filter
+        const toggleSelectedBtn = document.getElementById('toggleSelectedImages');
+        const uploadContainers = document.querySelectorAll('.image-upload-container');
+        const submitBtn = document.querySelector('button[type="submit"]');
+
+        function findVisibleIndex(index, direction) {
+            let nextIndex = index;
+            const total = images.length;
+            for (let i = 0; i < total; i++) {
+                nextIndex = (nextIndex + direction + total) % total;
+                const col = images[nextIndex].closest('.image-col');
+                if (col && col.style.display !== 'none') {
+                    return nextIndex;
+                }
+            }
+            return index;
+        }
+
+        if (toggleSelectedBtn) {
+            toggleSelectedBtn.addEventListener('click', function() {
+                const imageCols = document.querySelectorAll('.image-col');
+                const currentFilter = this.getAttribute('data-filter');
+                
+                if (currentFilter === 'all') {
+                    // Show only selected
+                    let found = false;
+                    imageCols.forEach(col => {
+                        const checkbox = col.querySelector('.circle-checkbox');
+                        if (checkbox && checkbox.checked) {
+                            col.style.display = 'block';
+                            found = true;
+                        } else {
+                            col.style.display = 'none';
+                        }
+                    });
+
+                    if (!found) {
+                        Swal.fire({
+                            icon: 'info',
+                            title: 'No Selection',
+                            text: 'No images are currently selected/approved by the customer.',
+                            confirmButtonColor: '#3085d6'
+                        });
+                        // Don't change filter state if nothing found
+                        imageCols.forEach(col => col.style.display = 'block');
+                        return;
+                    }
+
+                    this.innerText = 'Show All Images';
+                    this.setAttribute('data-filter', 'selected');
+                    this.classList.remove('btn-info');
+                    this.classList.add('btn-warning');
+
+                    // Hide upload features
+                    uploadContainers.forEach(container => container.style.display = 'none');
+                    if (submitBtn) submitBtn.style.display = 'none';
+                } else {
+                    // Show all
+                    imageCols.forEach(col => col.style.display = 'block');
+                    this.innerText = 'Customer Selected Images';
+                    this.setAttribute('data-filter', 'all');
+                    this.classList.remove('btn-warning');
+                    this.classList.add('btn-info');
+
+                    // Show upload features
+                    uploadContainers.forEach(container => container.style.display = 'block');
+                    if (submitBtn) submitBtn.style.display = 'block';
+                }
+            });
+        }
+
+        // Updated modal navigation to respect filters
+        prevBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            currentIndex = findVisibleIndex(currentIndex, -1);
+            updateModal(currentIndex);
+        });
+
+        nextBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            currentIndex = findVisibleIndex(currentIndex, 1);
+            updateModal(currentIndex);
+        });
     });
 </script>
 

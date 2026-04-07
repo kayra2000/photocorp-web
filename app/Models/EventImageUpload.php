@@ -31,6 +31,16 @@ class EventImageUpload extends Model
         return $this->hasMany(EventImageDetails::class, 'event_upload_img_id', 'id');
     }
 
+    public function eventName()
+    {
+        return $this->belongsTo(Event::class, 'event_id', 'id');
+    }
+
+    public function tblEvent()
+    {
+        return $this->belongsTo(EventTable::class, 'event_id', 'event_name');
+    }
+
     public function event()
     {
         return $this->belongsTo(Event::class, 'event_id', 'id');
@@ -40,10 +50,17 @@ class EventImageUpload extends Model
     {
         return $this->belongsTo(Ceremony::class, 'ceremony_id', 'id');
     }
+
+     public function eventCeremonyDetails()
+    {
+        return $this->belongsTo(EventCeremonyDetail::class, 'ceremony_id', 'ceremony_name');
+    }
+
+    
+
+
     public function customer()
     {
         return $this->belongsTo(Customer::class, 'customer_id', 'id');
     }
-
-    
 }

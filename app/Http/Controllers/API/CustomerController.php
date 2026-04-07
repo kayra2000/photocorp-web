@@ -95,6 +95,11 @@ class CustomerController extends BaseApiController
         $company_id = session('company_id');
         $ceremonyDetails = $this->eventDetailsCeremony($id);
         $customerAccountPay = MasterHelper::bookingReceiptReportForInvoice($company_id, $id);
+
+        if (session('user_role') === 'customer') {
+            return view('api.customer.customerAccountStatement', compact('customerAccountPay', 'ceremonyDetails'));
+        }
+
         return view('api.customer.customerAccountPay', compact('customerAccountPay', 'ceremonyDetails'));
     }
 
@@ -131,6 +136,16 @@ class CustomerController extends BaseApiController
     {
         $this->initToken($request);
         $company_id = session('company_id');
+        $role = session('user_role');
+        $session_customer_id = session('user_role_master_id');
+
+        // Security check for customers
+        if ($role == 'customer' && $session_customer_id) {
+            // customer_id in route is usually primary key 'id' of master_customers
+            if ($customer_id != $session_customer_id) {
+                return redirect()->route('api.dashboard')->with('error', 'Unauthorized access to this customer data.');
+            }
+        }
     
         $customerEventList = EventTable::with('customer', 'eventName', 'getCeremonyData.ceremony')
             ->where('company_id', $company_id)
@@ -142,7 +157,8 @@ class CustomerController extends BaseApiController
             ? $customerEventList->first()->customer 
             : null;
     
-        return view('api.customer.customerEventList', compact('customerEventList', 'customer'));
+        $view = session('user_role') === 'customer' ? 'api.customer.customerEventHistory' : 'api.customer.customerEventList';
+        return view($view, compact('customerEventList', 'customer'));
     }
 
 
@@ -157,19 +173,40 @@ class CustomerController extends BaseApiController
         return view('api.customer.customerEvents', compact('customers'));
     }
 
+    public function customerPaymentReport(Request $request)
+    {
+        $this->initToken($request);
+        $breadcrumbTitle = 'Payment History';
+        $customerId = session('user_role_master_id');
+        $company_id = session('company_id');
+
+        $customers = Customer::with('GetEventTableDataByCustomerId')
+            ->where('id', $customerId)
+            ->where('company_id', $company_id)
+            ->get();
+
+        $view = session('user_role') === 'customer' ? 'api.customer.customerPaymentSummary' : 'api.customer.paymentReport';
+        return view($view, compact('customers', 'breadcrumbTitle'));
+    }
+
     public function getCustomers()
     {
         $company_id = session('company_id');
-
+        $role = session('user_role');
+        $customerId = session('user_role_master_id');
 
         if (!$company_id) {
             return null;
         }
 
-        $customers = Customer::with('GetEventTableDataByCustomerId')->where('company_id', $company_id)
-            ->where('status', 1)
-            ->orderBy('id', 'DESC')
-            ->get();
+        $query = Customer::with('GetEventTableDataByCustomerId')->where('company_id', $company_id)
+            ->where('status', 1);
+
+        if ($role == 'customer' && $customerId) {
+            $query->where('id', $customerId);
+        }
+
+        $customers = $query->orderBy('id', 'DESC')->get();
 
         return $customers;
     }

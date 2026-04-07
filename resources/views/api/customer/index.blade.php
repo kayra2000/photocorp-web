@@ -7,13 +7,13 @@
       <div class="col-md-12 col-lg-12  col-sm-12">
         <ul class="breadcrumb mb-3">
           <li class="breadcrumb-item"><a href="{{ route('api.dashboard') }}">Home</a></li>
-          
+
           <li class="breadcrumb-item active" aria-current="page">{{ $breadcrumbTitle }}</li>
         </ul>
       </div>
       @include('api.layout.alerts')
 
-       <div class="row align-items-center">
+      <div class="row align-items-center">
         <div class="col-md-6 d-flex align-items-center">
           <h5 class="card-title m-0 text-primary">{{ isset($customer) ? 'Edit' : 'Create' }} Customer </h5>
         </div>
@@ -49,7 +49,7 @@
                           <select class="form-control input-design" name="customer_type" id="customerType" required>
                             <option value="Individual" {{ (isset($customer['customer_type']) && $customer['customer_type'] == 'Individual') ? 'selected' : '' }}>Individual</option>
                             <option value="Corporate" {{ (isset($customer['customer_type']) && $customer['customer_type'] == 'Corporate') ? 'selected' : '' }}>Corporate</option>
-                             <option value="Studio" {{ (isset($customer['customer_type']) && $customer['customer_type'] == 'Studio') ? 'selected' : '' }}>Studio</option>
+                            <option value="Studio" {{ (isset($customer['customer_type']) && $customer['customer_type'] == 'Studio') ? 'selected' : '' }}>Studio</option>
                           </select>
                         </div>
                       </div>
@@ -92,14 +92,6 @@
 
                     <div class="col-md-4">
                       <div class="mb-3 row align-items-center">
-                        <label for="emailInput" class="col-sm-6 col-form-label fontweight" id="emailLabel">Customer Email</label>
-                        <div class="col-sm-6">
-                          <input type="email" name="customer_email" class="form-control input-design" id="emailInput" placeholder="Customer Email" value="{{ $customer['customer_email'] ?? '' }}">
-                        </div>
-                      </div>
-                    </div>
-                    <div class="col-md-4">
-                      <div class="mb-3 row align-items-center">
                         <label for="alternateMobileInput" class="col-sm-6 col-form-label fontweight" id="altMobileLabel">Alternate Mobile </label>
                         <div class="col-sm-6">
                           <input type="text" name="alternate_mobile_no" class="form-control input-design validate-numeric" id="alternateMobileInput" value="{{ $customer['alternate_mobile_no'] ?? '' }}" placeholder="Alternate Mobile" maxlength="10">
@@ -109,14 +101,25 @@
 
                     <div class="col-md-4">
                       <div class="mb-3 row align-items-center">
-                        <label for="name1"
-                          class="col-sm-6 col-form-label fontweight">Address</label>
+                        <label for="emailInput" class="col-sm-6 col-form-label fontweight" id="emailLabel">Customer Email</label>
                         <div class="col-sm-6">
-
-                          <textarea class="form-control input-design" name="address" id="address" placeholder="Address" rows="1" >{{ $customer['address'] ?? '' }}</textarea>
+                          <input type="email" name="customer_email" class="form-control input-design" id="emailInput" placeholder="Customer Email" value="{{ $customer['customer_email'] ?? '' }}">
                         </div>
                       </div>
                     </div>
+                    <div class="col-md-4">
+                      <div class="mb-3 row align-items-center">
+                        <label for="passwordInput" class="col-sm-6 col-form-label fontweight" id="passwordLabel">Password</label>
+                        <div class="col-sm-6 position-relative">
+                          <input type="password" name="password" class="form-control input-design" id="passwordInput" placeholder="Password">
+                           <!-- Eye icon -->
+                          <i class="bi bi-eye-slash toggle-password" onclick="customerTogglePassword()"
+                            style="position: absolute; top: 50%; right: 17px; transform: translateY(-50%); cursor: pointer;"></i>
+                        </div>
+                      </div>
+                    </div>
+
+                    
                     <div class="col-md-4">
                       <div class="mb-3 row align-items-center">
                         <label for="name2"
@@ -142,6 +145,16 @@
                         <div class="col-sm-6">
                           <input type="text" class="form-control input-design" name="city" id="city" placeholder="City"
                             value="{{ old('city', $customer['city'] ?? '') }}" required readonly>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-md-4">
+                      <div class="mb-3 row align-items-center">
+                        <label for="name1"
+                          class="col-sm-6 col-form-label fontweight">Address</label>
+                        <div class="col-sm-6">
+
+                          <textarea class="form-control input-design" name="address" id="address" placeholder="Address" rows="1">{{ $customer['address'] ?? '' }}</textarea>
                         </div>
                       </div>
                     </div>
@@ -256,6 +269,23 @@
 
 <script>
   const customerId = @json($customer['id'] ?? null);
+</script>
+
+<script>
+    function customerTogglePassword() {
+        const passwordInput = document.getElementById("passwordInput");
+        const toggleIcon = document.querySelector(".toggle-password");
+
+        if (passwordInput.type === "password") {
+            passwordInput.type = "text";
+            toggleIcon.classList.remove("bi-eye-slash");
+            toggleIcon.classList.add("bi-eye");
+        } else {
+            passwordInput.type = "password";
+            toggleIcon.classList.remove("bi-eye");
+            toggleIcon.classList.add("bi-eye-slash");
+        }
+    }
 </script>
 <script>
   sessionStorage.setItem('company_id', "{{ session('company_id') }}");

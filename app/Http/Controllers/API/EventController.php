@@ -250,6 +250,21 @@ class EventController extends BaseApiController
         return view('api.event.enqReference', compact('enquiries', 'breadcrumbTitle'));
     }
 
+    public function customerEventReport(Request $request)
+    {
+        $this->initToken($request);
+        $breadcrumbTitle = 'My Events';
+        $customerId = session('user_role_master_id');
+        $company_id = session('company_id');
+
+        $events = EventTable::with(['eventName', 'getCeremonyData.ceremony', 'customer'])
+            ->where('customer_id', $customerId)
+            ->where('company_id', $company_id)
+            ->get();
+
+        return view('api.customer.eventReport', compact('events', 'breadcrumbTitle'));
+    }
+
 
     public function getEventEnquiryReferenceResponse()
     {
@@ -340,15 +355,19 @@ class EventController extends BaseApiController
     {
         $this->initToken($request);
         $company_id = session('company_id');
-        // $response = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . '/bookingReceiptData');
+        $role = session('user_role');
+        $customerId = session('user_role_master_id');
 
-        // if (!$response->successful()) {
-        //     dd('API call failed', $response->status(), $response->body());
-        // }
-
-        // $events = $response->json() ?? [];
-        $events = MasterHelper::bookingReceiptReport($company_id);
-        // dd($events);
+        if ($role == 'customer' && $customerId) {
+            $events = EventTable::with('customer', 'eventName', 'getCeremonyData.ceremony')
+                ->where('company_id', $company_id)
+                ->where('customer_id', $customerId)
+                ->orderBy('id', 'DESC')
+                ->get();
+        } else {
+            $events = MasterHelper::bookingReceiptReport($company_id);
+        }
+        
         return view('api.event.show', compact('events', 'company_id'));
     }
 
@@ -407,9 +426,16 @@ class EventController extends BaseApiController
     {
         $this->initToken($request);
         $company_id = session('company_id');
-        // $response = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . "/add-more-ceremony/getEventDetails/{$id}");
-        // $eventData = $response->json();
+        $role = session('user_role');
+        $customerId = session('user_role_master_id');
+
         $eventData = $this->getEventDetailsByEventID($id);
+
+        if ($role == 'customer' && $customerId) {
+            if (!$eventData || $eventData['customer_id'] != $customerId) {
+                return redirect()->route('api.dashboard')->with('error', 'Unauthorized access to this event.');
+            }
+        }
         $servicesData = MasterHelper::service_master($company_id);
 
         // $crews_response = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . '/crews');
@@ -421,6 +447,30 @@ class EventController extends BaseApiController
         $cameraTypesData = $cameratypes_response->json();
 
         return view('api.event.viewEvents', compact('eventData', 'servicesData', 'crewsData', 'cameraTypesData', 'company_id'));
+    }
+
+    public function customerViewEvents(Request $request, $id)
+    {
+        $this->initToken($request);
+        $company_id = session('company_id');
+        $role = session('user_role');
+        $customerId = session('user_role_master_id');
+
+        $eventData = $this->getEventDetailsByEventID($id);
+
+        if (!$eventData || ($role == 'customer' && $eventData['customer_id'] != $customerId)) {
+            return redirect()->route('api.dashboard')->with('error', 'Unauthorized access to this event.');
+        }
+
+        $servicesData = MasterHelper::service_master($company_id);
+        $crews = MasterHelper::getCrewsbooking($company_id);
+        $crewsData = $crews['crews'] ?? [];
+
+        $cameratypes_response = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . '/cameratypes');
+        $cameraTypesData = $cameratypes_response->json();
+
+        // Pass a flag to hide edit/add icons
+        return view('api.customer.viewEvents', compact('eventData', 'servicesData', 'crewsData', 'cameraTypesData', 'company_id'));
     }
 
     public function invoice()
@@ -793,3 +843,4 @@ class EventController extends BaseApiController
     
 
 }
+

@@ -9,8 +9,8 @@ use App\Models\Customer;
 use App\Models\EventTable;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\DB;
-
-
+use App\Models\CustomerEventPayment;
+use App\Models\EventImageUpload;
 
 // class DashboardController extends Controller
 class DashboardController extends BaseApiController
@@ -147,6 +147,58 @@ class DashboardController extends BaseApiController
             case 'both':
                 $breadcrumbTitle = 'Crew & Editor Dashboard';
                 return view('api.crewDashboard', compact('breadcrumbTitle', 'companyLogoData', 'baseUrl'));
+            case 'customer':
+                $breadcrumbTitle = 'Customer Dashboard';
+                $customerId = session('user_role_master_id');
+
+                // Fetch events for this customer
+                $customerEventList = EventTable::with(['eventName', 'getCeremonyData.ceremony', 'customer'])
+                    ->where('customer_id', $customerId)
+                    ->where('company_id', $company_id)
+                    ->get();
+
+                // Fetch birthdates/anniversaries (only for themselves)
+                $customerDobList = Customer::where('company_id', $company_id)
+                    ->where('id', $customerId)
+                    ->get();
+
+                // Fetch image galleries for this customer
+                $customerImagesData = EventImageUpload::with(['eventName', 'ceremony', 'eventImages'])
+                    ->where('customer_id', $customerId)
+                    ->where('company_id', $company_id)
+                    ->get();
+
+                // Fetch recent payments for this customer
+                $customerPaymentsData = CustomerEventPayment::where('customer_id', $customerId)
+                    ->where('company_id', $company_id)
+                    ->get();
+
+                $paymentSummary = EventTable::where('company_id', $company_id)
+                    ->where('customer_id', $customerId)
+                    ->selectRaw('
+                        COALESCE(SUM(bill_amount),0) as total,
+                        COALESCE(SUM(advanced_taken),0) as advance,
+                        COALESCE(SUM(discount),0) as discount,
+                        COALESCE(SUM(balance_amount),0) as balance
+                    ')
+                    ->first();
+
+                $paymentChart = [
+                    'total' => $paymentSummary->total,
+                    'advance' => $paymentSummary->advance,
+                    'discount' => $paymentSummary->discount,
+                    'balance' => $paymentSummary->balance,
+                ];
+
+                return view('api.customerDashboard', compact(
+                    'breadcrumbTitle',
+                    'companyLogoData',
+                    'baseUrl',
+                    'customerEventList',
+                    'paymentChart',
+                    'customerImagesData',
+                    'customerPaymentsData'
+                ));
             default:
                 return view('api.dashboard', compact('breadcrumbTitle', 'enquiriesData', 'companyLogoData', 'baseUrl', 'customerEventList', 'customerDobList', 'dashboard_crewskills_data', 'dashboard_event_data', 'dashboard_ceremony_data', 'dashboard_state_data', 'dashboard_city_data', 'dashboard_month_data', 'dashboard_crew_data','paymentChart'));
         }

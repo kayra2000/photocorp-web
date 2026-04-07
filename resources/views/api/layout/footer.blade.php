@@ -1289,7 +1289,7 @@
          document.getElementById('customerIdLabel').textContent = isCorporate ? 'Company ID*' : 'Customer ID*';
          document.getElementById('customerNameLabel').textContent = isCorporate ? 'Company Name*' : 'Customer Name*';
          document.getElementById('customerContactLabel').textContent = isCorporate ? 'Mobile No.*' : 'Mobile No.*';
-         document.getElementById('emailLabel').textContent = isCorporate ? 'Email ID' : 'Customer Email*';
+         document.getElementById('emailLabel').textContent = isCorporate ? 'Email ID' : 'Customer Email';
 
          // Update placeholders
          document.getElementById('customerIdInput').placeholder = isCorporate ? 'Company ID' : 'Customer ID';
@@ -1695,31 +1695,44 @@
                      const tbody = document.getElementById(config.tableBodyId);
                      tbody.innerHTML = '';
 
-                     data.forEach((item, index) => {
-                         const uniqueId = `action-${item.id}`;
+                  data.forEach((item, index) => {
                          const row = document.createElement('tr');
 
-                         const actionMenu = `
-    <td class="text-center align-middle">
-        <div class="d-flex justify-content-center align-items-center">
-            <a href="#" class="table-edit-option me-2" data-id="${item.id}" title="Edit">
-                <i class="fa fa-edit text-warning"></i>
-            </a>
-        </div>
-    </td>`;
+                         // Action Column
+                         let actionHtml = '';
+                         if (!config.hideAction) {
+                             if (typeof config.customAction === 'function') {
+                                 actionHtml = `<td class="text-center align-middle">${config.customAction(item)}</td>`;
+                             } else {
+                                 actionHtml = `
+                               <td class="text-center align-middle">
+                                   <div class="d-flex">
+                                       <a href="#" class="table-edit-option me-2" data-id="${item.id}" title="Edit">
+                                           <i class="fa fa-edit text-warning"></i>
+                                       </a>
+                                   </div>
+                               </td>`;
+                             }
+                         }
 
                          let dynamicFields = `<td>${index + 1}</td>`;
                          config.fields.forEach(field => {
                              if (field === 'status') {
-                                 dynamicFields += `<td>${item.status == 1 ? 'Active' : 'Inactive'}</td>`;
+                                 let statusText = (item.status == 1 || item.status === 'Active') ? 'Active' : 'Inactive';
+                                 dynamicFields += `<td>${statusText}</td>`;
                              } else {
-                                 dynamicFields += `<td>${item[field] || ''}</td>`;
+                                 dynamicFields += `<td>${(item[field] !== undefined && item[field] !== null) ? item[field] : ''}</td>`;
                              }
                          });
 
-                         row.innerHTML = actionMenu + dynamicFields;
+                         row.innerHTML = actionHtml + dynamicFields;
                          tbody.appendChild(row);
                      });
+
+                     // 🔹 Call success callback if provided
+                     if (typeof config.success === 'function') {
+                         config.success(data);
+                     }
                  })
                  .catch(error => {
                      const loaderRow = document.getElementById("tableLoader");

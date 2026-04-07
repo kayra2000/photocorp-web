@@ -32,7 +32,8 @@ abstract class BaseApiController extends Controller
             abort(403, 'JWT token or Company ID not found or expired.');
         }
         $this->headers = [
-            'X-Company-ID' => $company_id
+            'X-Company-ID' => $company_id,
+            'Accept' => 'application/json'
         ];
     }
 }

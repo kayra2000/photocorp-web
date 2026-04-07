@@ -617,7 +617,7 @@
                 <td>${account.balance ?? '—'}</td>
                 <td>${account.payment_type ?? '—'}</td>
                 <td>${account.payment_date ?? '—'}</td>
-                <td class="remarks-cell" style="word-wrap: break-word; white-space: normal; max-width: 200px;">${account.remarks}</td>
+                <td class="remarks-cell" style="word-wrap: break-word; white-space: normal; max-width: 200px;">${account.remarks ?? '—'}</td>
             </tr>`;
             tbody.insertAdjacentHTML('afterbegin', row);
         }
@@ -705,7 +705,7 @@
             tbody.innerHTML = `
             <tr>
                 <td colspan="7" class="text-center">
-                    No Customer Account found
+                    —
                 </td>
             </tr>`;
             return;
@@ -724,7 +724,7 @@
                     <td>${customerAccount.balance ?? '—'}</td>                  
                     <td>${customerAccount.payment_type ?? '—'}</td>                  
                     <td>${customerAccount.payment_date ?? '—'}</td>                  
-                    <td class="remarks-cell" style="word-wrap: break-word; white-space: normal; max-width: 200px;">${customerAccount.remarks}</td>               
+                    <td class="remarks-cell" style="word-wrap: break-word; white-space: normal; max-width: 200px;">${customerAccount.remarks ?? '—'}</td>               
                 </tr>`;
 
             tbody.insertAdjacentHTML('beforeend', row);
@@ -862,6 +862,7 @@
         const balanceAmount = document.getElementById('balanceAmount')?.textContent || "{{ $customerAccountPay['balance_amount'] ?? '0' }}";
      
         
+ 
 
         // Construct email subject
         const subject = encodeURIComponent(`Payment Reminder - ${eventName}`);

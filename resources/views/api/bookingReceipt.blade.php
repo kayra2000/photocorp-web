@@ -105,6 +105,22 @@
                 <th scope="col" draggable="true">
                   <div class="filter-container">
                     <div class="filter-header">
+                      <span>Financial Year</span>
+                      <i class="fas fa-filter filter-icon" data-column="financialYear-id"></i>
+                    </div>
+                    <div class="filter-dropdown" id="filter-financialYear-id">
+                      <div class="filter-header">Filter Financial Year</div>
+                      <div class="filter-options" id="options-financialYear-id"></div>
+                      <div class="filter-actions">
+                        <button class="btn btn-primary btn-sm apply-filter" data-column="financialYear-id">Apply</button>
+                        <button class="btn btn-secondary btn-sm clear-filter" data-column="financialYear-id">Clear</button>
+                      </div>
+                    </div>
+                  </div>
+                </th>
+                <th scope="col" draggable="true">
+                  <div class="filter-container">
+                    <div class="filter-header">
                       <span>Event Name</span>
                       <i class="fas fa-filter filter-icon" data-column="eventname-id"></i>
                     </div>
@@ -248,6 +264,17 @@
                       </div> -->
                 </td>
                 <td>{{$row['event_id'] ?? '—'}}</td>
+                <td>
+                  @php
+                    $dateAt = strtotime($row['created_at']);
+                    $m = (int)date('m', $dateAt);
+                    $y = (int)date('Y', $dateAt);
+                    $fStart = ($m >= 4) ? $y : $y - 1;
+                    $fEnd = $fStart + 1;
+                    $fYear = $fStart . '-' . substr($fEnd, -2);
+                  @endphp
+                  {{ $fYear }}
+                </td>
                 <td>{{$row['eventName']['name'] ?? '—'}}</td>
                 <td>{{$row['customer']['customer_id'] ?? '—'}}</td>
                 <td>{{$row['customer']['customer_name'] ?? '—'}}</td>
@@ -282,6 +309,7 @@
         "eventFor-id": "search",
         "eventname-id": "checkbox",
         "event-id": "checkbox",
+        "financialYear-id": "checkbox",
 
 
       };

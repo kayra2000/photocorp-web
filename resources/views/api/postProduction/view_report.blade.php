@@ -350,22 +350,23 @@
 
                                             @php
                                             $editParams = [
-                                            'event_id' => $viewPostProduction['event_id'],
+                                            'event_id' => $viewPostProduction['event']['event_name'] ?? '',
                                             'ceremony_id' => $viewPostProduction['ceremony_id'],
-                                            'customer_id' => $viewPostProduction['customer_id'],
+                                            'customer_id' => $viewPostProduction['event']['customer']['id'],
                                             'crew_id' => $viewPostProduction['crew_id'],
                                             ];
-                                            @endphp
-                                            <!--<li>-->
-                                            <!--    <a href="#"-->
-                                            <!--        class="uploadimage-option"-->
-                                            <!--        data-id="{{ $viewPostProduction['service_id'] ?? '' }}"-->
-                                            <!--        data-url="{{ route('api.image.edit', ['id' => $viewPostProduction['service_id']]) . '?' . http_build_query($editParams) }}"-->
-                                            <!--        title="Upload Image">-->
-                                            <!--        <i class="fa fa-upload text-primary"></i> Upload Image-->
 
-                                            <!--    </a>-->
-                                            <!--</li>-->
+                                            @endphp
+                                            <li>
+                                               <a href="#"
+                                                 class="uploadimage-option"
+                                                 data-id="{{ $viewPostProduction['service_id'] ?? '' }}"
+                                                  data-url="{{ route('api.image.edit', ['id' => $viewPostProduction['service_id']]) . '?' . http_build_query($editParams) }}"
+                                                 title="Upload Image">
+                                                  <i class="fa fa-upload text-primary"></i> Upload Image
+
+                                              </a>
+                                            </li>
 
                                         </ul>
                                     </div>

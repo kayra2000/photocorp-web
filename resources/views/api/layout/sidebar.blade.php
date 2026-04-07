@@ -26,7 +26,7 @@ $companyId = session()->get('company_id');
                     </a>
                 </li>
                 @endif
-              
+
                 @if($isAdmin || in_array('2', $menuIds))
                 <li class="pc-item pc-hasmenu">
                     <a href="{{ route('api.enquiry.index') }}" class="pc-link">
@@ -227,7 +227,7 @@ $companyId = session()->get('company_id');
                     </ul>
                 </li>
                 @endif
-                
+
                 @php
                 $userExpenseMenuIds = ['16', '16.1' , '16.2', '16.3', '16.4', '16.5', '16.6', '16.7', '16.8', '16.9'];
                 @endphp
@@ -318,7 +318,7 @@ $companyId = session()->get('company_id');
                         @if($isAdmin || in_array('17', $menuIds))
                         <li class="pc-item">
                             <a class="pc-link" href="{{ route('api.attendance.index') }}">
-                                <i class="fas fa-user-cog" style="margin-right: 15px;"></i>Attendance 
+                                <i class="fas fa-user-cog" style="margin-right: 15px;"></i>Attendance
                             </a>
                         </li>
                         @endif
@@ -330,8 +330,8 @@ $companyId = session()->get('company_id');
                             </a>
                         </li>
                         @endif
-                        
-                        
+
+
                          @if($isAdmin || in_array('17.2', $menuIds))
                         <li class="pc-item"><a class="pc-link" href="{{ route('api.attendance.attendanceApproval') }}">
                                 <i class="fas fa-user-cog" style="margin-right: 15px;"></i>Attendance Approval</a>
@@ -348,13 +348,13 @@ $companyId = session()->get('company_id');
                                 <i class="fas fa-user-cog" style="margin-right: 15px;"></i>Add Leave</a>
                         </li>
                         @endif
-                        
+
                     </ul>
                 </li>
                 @endif
                 <!-- Counter Booking -->
-                
-                
+
+
                 @php
                 $userAccountMenuIds = ['10', '10.1'];
                 @endphp
@@ -413,7 +413,7 @@ $companyId = session()->get('company_id');
                             <a class="pc-link" href="{{ route('api.postProduction.postProductionData')}}">
                                 <i class="fas fa-file-alt" style="margin-right: 15px;"></i> Entry
                             </a>
-                        </li> 
+                        </li>
                          @endif
                           @if($isAdmin || in_array('11.1', $menuIds))
                         <li class="pc-item">
@@ -425,7 +425,7 @@ $companyId = session()->get('company_id');
                     </ul>
                 </li>
                 @endif
-                
+
                 @if($companyId == 1)
                 @if($isAdmin || in_array('12', $menuIds))
                 <li class="pc-item pc-hasmenu">
@@ -447,19 +447,19 @@ $companyId = session()->get('company_id');
                 <!--</li>-->
                 @endif
                 @endif
-                
+
                 @php
                 $userRegistrationMenuIds = ['13', '13.1', '13.2', '13.3', '13.4', '13.5'];
                 @endphp
                 @if($isAdmin || array_intersect($userRegistrationMenuIds, $menuIds))
                 <li onclick="setTheme('theme-yellow')" class="pc-item pc-hasmenu">
-                    <a href="#!" class="pc-link">
+                    <!-- <a href="#!" class="pc-link">
                         <span class="pc-micon">
                             <i class="fas fa-folder-open"></i>
                         </span>
                         <span class="pc-mtext">User Registration</span>
                         <span class="pc-arrow"><i data-feather="chevron-right"></i></span>
-                    </a>
+                    </a> -->
                     <ul class="pc-submenu">
                         <!-- @if($isAdmin || in_array('13', $menuIds))
                         <li class="pc-item"><a class="pc-link" href="{{route('api.register.index')}}">
@@ -481,7 +481,7 @@ $companyId = session()->get('company_id');
                                 <i class="fa fa-file-contract" style="margin-right: 15px;"></i> Studio Report</a>
                         </li>
                         @endif -->
-                        @if($isAdmin || in_array('13.4', $menuIds))
+                        <!-- @if($isAdmin || in_array('13.4', $menuIds))
                         <li class="pc-item"><a class="pc-link" href="{{route('api.employee.index')}}">
                                 <i class="fas fa-user-tie" style="margin-right: 15px;"></i> Employee </a>
                         </li>
@@ -492,7 +492,7 @@ $companyId = session()->get('company_id');
                                 <i class="fas fa-file-alt" style="margin-right: 15px;"></i> Employee Report
                             </a>
                         </li>
-                        @endif
+                        @endif -->
                     </ul>
                 </li>
                 @endif
@@ -531,7 +531,7 @@ $companyId = session()->get('company_id');
                                 <i class="fas fa-folder-open" style="margin-right: 15px;"></i>Customer Reports</a>
                         </li>
                         @endif
-                      
+
                         @if($isAdmin || in_array('14.2', $menuIds))
                         <li class="pc-item"><a class="pc-link" href="{{route('api.enquiry.show')}}">
                                 <i class="fa fa-file" style="margin-right: 15px;"></i>Enquiry Reports</a>
@@ -542,19 +542,43 @@ $companyId = session()->get('company_id');
                                 <i class="fa fa-file" style="margin-right: 15px;"></i>Event Reports</a>
                         </li>
                         @endif
-                        
+
                          @if($isAdmin || in_array('14.4', $menuIds))
                         <li class="pc-item"><a class="pc-link" href="{{route('api.eventprofitloss')}}">
                                 <i class="fa fa-file" style="margin-right: 15px;"></i>Profit Loss Reports</a>
                         </li>
                         @endif
-                        
-                        
+
+
                         @if($isAdmin || in_array('14.5', $menuIds))
                         <li class="pc-item"><a class="pc-link" href="{{route('api.quotation.show')}}">
                                 <i class="fa fa-file" style="margin-right: 15px;"></i>Quotation Reports</a>
                         </li>
                         @endif
+                    </ul>
+                </li>
+                @endif
+                 @if($isAdmin)
+                <li onclick="setTheme('theme-blue')" class="pc-item pc-hasmenu">
+                    <a href="#!" class="pc-link" data-bs-target="#assetSubmenu"
+                        aria-expanded="false" aria-controls="assetSubmenu">
+                        <span class="pc-micon">
+                            <i class="fas fa-laptop"></i>
+                        </span>
+                        <span class="pc-mtext">Asset Management</span>
+                        <span class="pc-arrow"><i data-feather="chevron-right"></i></span>
+                    </a>
+                    <ul class="pc-submenu" id="assetSubmenu">
+                        <li class="pc-item">
+                            <a class="pc-link" href="{{ route('api.assetManagement.report') }}">
+                                <i class="fas fa-list" style="margin-right: 15px;"></i> Create
+                            </a>
+                        </li>
+                        <li class="pc-item">
+                            <a class="pc-link" href="{{ route('api.assetManagement.returnReport') }}">
+                                <i class="fas fa-file-alt" style="margin-right: 15px;"></i> Return Detail Report
+                            </a>
+                        </li>
                     </ul>
                 </li>
                 @endif
@@ -570,6 +594,53 @@ $companyId = session()->get('company_id');
                 @endif
             </ul>
         </div>
+    </div>
+</nav>
+
+@elseif(session('user_role') == 'customer')
+<nav id="navbar" class="pc-sidebar no-print">
+    <div class="navbar-wrapper">
+        <div class="m-header">
+            <a href="#" class="b-brand text-primary">
+                <img src="{{ asset('assets/images/logo_photo.png') }}" class="img-fluid" alt="logo">
+            </a>
+        </div>
+    </div>
+    <div class="navbar-content">
+        <ul class="pc-navbar">
+            <li onclick="setTheme('theme-green')" class="pc-item pc-hasmenu">
+                <a href="{{ route('api.dashboard') }}" class="pc-link">
+                    <span class="pc-micon">
+                        <i class="fas fa-tachometer-alt"></i>
+                    </span>
+                    <span class="pc-mtext">Dashboard</span>
+                </a>
+            </li>
+            <li class="pc-item pc-hasmenu">
+                <a href="{{ route('api.customer.events') }}" class="pc-link">
+                    <span class="pc-micon">
+                        <i class="fas fa-calendar-check"></i>
+                    </span>
+                    <span class="pc-mtext">Event Report</span>
+                </a>
+            </li>
+            <li class="pc-item pc-hasmenu">
+                <a href="{{ route('api.customer.payments') }}" class="pc-link">
+                    <span class="pc-micon">
+                        <i class="fas fa-wallet"></i>
+                    </span>
+                    <span class="pc-mtext">My Payments</span>
+                </a>
+            </li>
+            <li class="pc-item pc-hasmenu no-wrap">
+                <a href="{{ route('api.customer.galleries') }}" class="pc-link">
+                    <span class="pc-micon">
+                        <i class="fas fa-images"></i>
+                    </span>
+                    <span class="pc-mtext">Image Management</span>
+                </a>
+            </li>
+        </ul>
     </div>
 </nav>
 

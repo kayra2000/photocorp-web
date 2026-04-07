@@ -60,7 +60,7 @@ class ImageUploadController extends BaseApiController
 
     public function edit(Request $request, $id)
     {
-      
+
         $this->initToken($request);
         $company_id = session('company_id');
         $breadcrumbTitle = 'Image Upload';
@@ -69,13 +69,14 @@ class ImageUploadController extends BaseApiController
         // dd($event_id);
         $ceremony_id = $request->query('ceremony_id');
         $customer_id = $request->query('customer_id');
+        // dd($event_id);
         $crew_id = $request->query('crew_id');
         $booking_for_name = $id;
 
         $multiple_image = $this->EventUploadImage($id,$event_id,$ceremony_id);
 
 
-        $event_upload_id = $multiple_image['id'] ?? [];
+        $event_upload_id = $multiple_image['id'] ?? null;
         $baseUrl = rtrim($this->apiBaseUrl, '/api');
 
         return view('api.imageUpload.index', compact(
@@ -91,16 +92,141 @@ class ImageUploadController extends BaseApiController
             'booking_for_name'
         ));
     }
+    public function customerGalleries(Request $request)
+    {
+        $this->initToken($request);
+        $breadcrumbTitle = 'My Galleries';
+        $customerId = session('user_role_master_id');
+        $company_id = session('company_id');
+
+        $customerImagesData = EventImageUpload::with(['eventName', 'ceremony', 'eventImages', 'customer', 'tblEvent', 'eventCeremonyDetails'])
+            ->where('customer_id', $customerId)
+            ->where('company_id', $company_id)
+            ->get();
+            // dd($customerImagesData);
+
+        return view('api.customer.galleries', compact('customerImagesData', 'breadcrumbTitle'));
+    }
+
+    public function customerGalleryDetail(Request $request, $id)
+    {
+        $this->initToken($request);
+        $company_id = session('company_id');
+        $customerId = session('user_role_master_id');
+        $breadcrumbTitle = 'Gallery Details';
+
+        $gallery = EventImageUpload::with(['eventName', 'ceremony', 'eventImages'])
+            ->where('id', $id)
+            ->where('customer_id', $customerId)
+            ->where('company_id', $company_id)
+            ->firstOrFail();
+
+        $baseUrl = rtrim($this->apiBaseUrl, '/api');
+
+        // Construct absolute image URLs in PHP for robustness
+        $gallery->eventImages->transform(function($img) use ($baseUrl) {
+            $filename = basename($img->image);
+            $img->absolute_url = $baseUrl . '/storage/event_multiple_images/' . rawurlencode($filename);
+            return $img;
+        });
+
+        $event_id = $gallery->event_id;
+        $ceremony_id = $gallery->ceremony_id;
+        $customer_id = $gallery->customer_id;
+        $crew_id = $gallery->crew_id;
+        $booking_for_name = $gallery->id;
+        $multiple_image = $gallery->toArray();
+        $multiple_image['eventImages'] = $gallery->eventImages; // Keep collection for transform logic
+
+        return view('api.customer.galleryDetail', compact(
+            'breadcrumbTitle', 
+            'multiple_image', 
+            'baseUrl', 
+            'event_id', 
+            'ceremony_id', 
+            'customer_id', 
+            'crew_id', 
+            'booking_for_name',
+            'company_id'
+        ));
+    }
+
+    public function customerFaceRecognition(Request $request, $id)
+    {
+        $this->initToken($request);
+        $company_id = session('company_id');
+        $customerId = session('user_role_master_id');
+        $breadcrumbTitle = 'Face Recognition';
+        $event_id = $id;
+
+        $gallery = EventImageUpload::with(['eventImages'])
+            ->where('event_id', $event_id)
+            ->where('customer_id', $customerId)
+            ->where('company_id', $company_id)
+            ->firstOrFail();
+
+        $baseUrl = rtrim($this->apiBaseUrl, '/api');
+        
+        // Ensure absolute URLs
+        $gallery->eventImages->transform(function($img) use ($baseUrl) {
+            $filename = basename($img->image);
+            $img->absolute_url = $baseUrl . '/storage/event_multiple_images/' . rawurlencode($filename);
+            return $img;
+        });
+
+        return view('api.customer.faceRecognition', compact('breadcrumbTitle', 'gallery', 'baseUrl', 'event_id', 'company_id'));
+    }
 
 
     public function show(Request $request)
     {
         $this->initToken($request);
+        $company_id = session('company_id');
+        $role = session('user_role');
+        $customerId = session('user_role_master_id');
         $breadcrumbTitle = 'Uploaded Image Reports';
-        $response = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . '/event-upload-image');
-        $multipleImagesData = $response->json();
-        
-        // dd($multipleImagesData);
+
+        Log::info('ImageUploadController@show called', [
+            'company_id' => $company_id,
+            'role' => $role,
+            'customerId' => $customerId
+        ]);
+
+        if ($role == 'customer' && $customerId) {
+            // Fetch directly for customer role security
+            $multipleImagesData = EventImageUpload::with(['eventName', 'tblEvent', 'ceremony', 'eventImages', 'customer', 'eventCeremonyDetails'])
+                ->where('customer_id', $customerId)
+                ->where('company_id', $company_id)
+                ->get()
+                ->toArray();
+
+            Log::info('Fetched customer data directly', [
+                'count' => count($multipleImagesData)
+            ]);
+        } else {
+            $apiUrl = $this->apiBaseUrl . '/event-upload-image';
+            Log::info('Fetching data from API', ['url' => $apiUrl]);
+            
+            $response = Http::withToken($this->jwtToken)->withHeaders($this->headers)->acceptJson()->get($apiUrl);
+            
+            if ($response->successful()) {
+                $multipleImagesData = $response->json();
+                Log::info('API call successful', ['count' => is_array($multipleImagesData) ? count($multipleImagesData) : 'not_array']);
+            } else {
+                Log::error('API call failed', [
+                    'status' => $response->status(),
+                    'body' => $response->body()
+                ]);
+                $multipleImagesData = [];
+            }
+
+            if (!is_array($multipleImagesData)) {
+                $multipleImagesData = [];
+            }
+        }
+                    // dd($multipleImagesData);
+
+
         return view('api.imageUpload.show', compact('breadcrumbTitle', 'multipleImagesData'));
     }
 
@@ -109,91 +235,91 @@ class ImageUploadController extends BaseApiController
         public function searchSimilar(Request $request, $eventId)
         {
             set_time_limit(300);
-        
+
             $baseUrl = rtrim($this->apiBaseUrl, '/api');
-        
+
             try {
                 // Validate uploaded image
                 $request->validate([
                     'image' => 'required|image|mimes:jpeg,png,jpg,gif|max:2048'
                 ]);
-        
+
                 if (!$request->hasFile('image')) {
                     return response()->json([
                         'success' => false,
                         'message' => 'No image uploaded.'
                     ], 400);
                 }
-        
+
                 // Create storage directory if it doesn't exist
                 $storageDir = storage_path('app/public/event_multiple_images');
                 if (!file_exists($storageDir)) {
                     mkdir($storageDir, 0755, true);
                 }
-        
+
                 if (!is_writable($storageDir)) {
                     return response()->json([
                         'success' => false,
                         'message' => 'Storage directory is not writable.'
                     ], 500);
                 }
-        
+
                 // Store uploaded image
                 $image = $request->file('image');
                 $imageName = time() . '_' . $image->getClientOriginalName();
                 $image->move($storageDir, $imageName);
-        
+
                 $uploadedPath = $storageDir . '/' . $imageName;
                 $uploadedUrl  = $baseUrl . '/storage/event_multiple_images/' . $imageName;
-        
+
                 // Debug: Log paths
-                \Log::info("Storage directory: " . $storageDir);
-                \Log::info("Uploaded image path: " . $uploadedPath);
-        
+                Log::info("Storage directory: " . $storageDir);
+                Log::info("Uploaded image path: " . $uploadedPath);
+
                 // Get all images for this event
                 $eventImages = $this->getUploadedImageByEventId($eventId);
                 $eventImageFilenames = [];
-        
+
                 if (!isset($eventImages['error']) && !empty($eventImages['eventImages'])) {
                     foreach ($eventImages['eventImages'] as $img) {
                         $filename = basename($img['image']);
                         $eventImageFilenames[] = $filename;
-                        
+
                         // Ensure event images exist in storage directory
                         $eventImagePath = $storageDir . '/' . $filename;
                         if (!file_exists($eventImagePath)) {
-                            \Log::warning("Event image not found in storage: " . $eventImagePath);
+                            Log::warning("Event image not found in storage: " . $eventImagePath);
                         }
                     }
                 }
-        
-                \Log::info("Event images count: " . count($eventImageFilenames));
-                \Log::info("Event images: " . implode(', ', $eventImageFilenames));
-        
+
+                Log::info("Event images count: " . count($eventImageFilenames));
+                Log::info("Event images: " . implode(', ', $eventImageFilenames));
+
                 // Call Python script
                 $pythonScript = base_path('python/image_recognition.py');
                 $pythonExecutable = $this->findPythonExecutable();
-                
+
                 if (!$pythonExecutable) {
                     return response()->json([
                         'success' => false,
                         'message' => 'Python executable not found.'
                     ], 500);
                 }
-                
+
                 // Redirect stderr to stdout to capture all output
                 $cmd = "\"{$pythonExecutable}\" \"{$pythonScript}\" \"{$uploadedPath}\" 2>&1";
-                
-                \Log::info("Executing command: " . $cmd);
-                
+
+                Log::info("Executing command: " . $cmd);
+
                 $output = '';
                 $return_var = 0;
                 exec($cmd, $output_lines, $return_var);
                 $output = implode("\n", $output_lines);
-                
-                \Log::info("Python exit code: " . $return_var);
-                \Log::info("Python raw output: " . $output);
-                
+
+                Log::info("Python exit code: " . $return_var);
+                Log::info("Python raw output: " . $output);
+
                 if ($return_var !== 0) {
                     return response()->json([
                         'success' => false,
@@ -201,18 +327,18 @@ class ImageUploadController extends BaseApiController
                         'debug'   => $output
                     ], 500);
                 }
-                
+
                 if (empty($output)) {
                     return response()->json([
                         'success' => false,
                         'message' => 'Python script returned empty output'
                     ], 500);
                 }
-                
+
                 // Extract JSON from output
                 $jsonStart = strpos($output, '{');
                 $jsonEnd = strrpos($output, '}');
-                
+
                 if ($jsonStart === false || $jsonEnd === false) {
                     return response()->json([
                         'success' => false,
@@ -220,10 +346,10 @@ class ImageUploadController extends BaseApiController
                         'debug'   => $output
                     ], 500);
                 }
-                
+
                 $jsonOutput = substr($output, $jsonStart, $jsonEnd - $jsonStart + 1);
                 $pythonResult = json_decode($jsonOutput, true);
-                
+
                 if ($pythonResult === null) {
                     return response()->json([
                         'success' => false,
@@ -231,7 +357,7 @@ class ImageUploadController extends BaseApiController
                         'debug'   => $output
                     ], 500);
                 }
-        
+
                 // Handle Python script errors
                 if (isset($pythonResult['success']) && $pythonResult['success'] === false) {
                     return response()->json([
@@ -241,21 +367,21 @@ class ImageUploadController extends BaseApiController
                         'debug_info' => $pythonResult // Pass through all debug info
                     ], 400);
                 }
-        
+
                 // Get matched files from Python result
                 $matchedFiles = $pythonResult['matched_files'] ?? [];
                 $debugInfo = $pythonResult['debug_info'] ?? [];
-        
-                \Log::info("Python matched files count: " . count($matchedFiles));
-                \Log::info("Python debug info: " . json_encode($debugInfo));
-        
+
+                Log::info("Python matched files count: " . count($matchedFiles));
+                Log::info("Python debug info: " . json_encode($debugInfo));
+
                 // Build results with similarity information
                 $results = [];
                 foreach ($matchedFiles as $match) {
                     if (is_array($match) && isset($match['filename'])) {
                         $filename = $match['filename'];
                         $similarity = $match['similarity'] ?? 0;
-                        
+
                         $results[] = [
                             'filename' => $filename,
                             'url' => $baseUrl . '/storage/event_multiple_images/' . $filename,
@@ -263,9 +389,9 @@ class ImageUploadController extends BaseApiController
                         ];
                     }
                 }
-        
-                \Log::info("Final results count: " . count($results));
-        
+
+                Log::info("Final results count: " . count($results));
+
                 return response()->json([
                     'success' => true,
                     'matched_files' => $results,
@@ -273,11 +399,11 @@ class ImageUploadController extends BaseApiController
                     'debug_info' => $debugInfo,
                     'uploaded_face_status' => $debugInfo['uploaded_face_status'] ?? 'Unknown'
                 ]);
-        
+
             } catch (\Exception $e) {
-                \Log::error("Search similar error: " . $e->getMessage());
-                \Log::error($e->getTraceAsString());
-                
+                Log::error("Search similar error: " . $e->getMessage());
+                Log::error($e->getTraceAsString());
+
                 return response()->json([
                     'success' => false,
                     'message' => 'Error: ' . $e->getMessage()
@@ -285,32 +411,32 @@ class ImageUploadController extends BaseApiController
             }
         }
 
-   
-           public function searchSimilarPage($id)
-         {
-            $event = Event::findOrFail($id);
-            
-            // Check if accessed via QR code on mobile
-            $isQrAccess = request()->has('qr');
-            $isMobile = request()->header('User-Agent') && 
-                        preg_match('/Mobile|Android|iPhone|iPad/i', request()->header('User-Agent'));
-            
-            // Show simplified mobile view for QR code access
-            if ($isQrAccess && $isMobile) {
-                return view('api.imageUpload.mobile-capture', [
-                    'event_id' => $id,
-                    'company_id' => $event->company_id,
-                    'event' => $event
-                ]);
+
+            public function searchSimilarPage(Request $request, $id)
+            {
+                $event = Event::findOrFail($id);
+
+                $isQrAccess = $request->has('qr') || $request->has('mobile');
+                $isMobile = $request->header('User-Agent') &&
+                            preg_match('/Mobile|Android|iPhone|iPad/i', $request->header('User-Agent'));
+
+                // Show simplified view for QR or Mobile access
+                if ($isQrAccess || $isMobile) {
+                    return view('api.imageUpload.mobile-capture', [
+                        'event_id' => $id,
+                        'company_id' => $event->company_id,
+                        'event' => $event
+                    ]);
+                }
+
+                // Fallback to regular desktop view
+                return redirect()->route('api.faceRecImageByEventId', ['id' => $id]);
             }
-            
-           
-         }
 
 
- 
-    
-    
+
+
+
     private function findPythonExecutable()
    {
     $possible_executables = [
@@ -319,16 +445,16 @@ class ImageUploadController extends BaseApiController
         'python3.11',
         'python3'
     ];
-    
+
     foreach ($possible_executables as $executable) {
         $test_cmd = "which $executable 2>/dev/null";
         $result = shell_exec($test_cmd);
-        
+
         if ($result && trim($result) !== '') {
             return trim($result);
         }
     }
-    
+
     return null;
   }
 
@@ -524,8 +650,8 @@ class ImageUploadController extends BaseApiController
                 'Content-Type' => 'application/zip',
                 'Content-Disposition' => 'attachment; filename="' . $zipFileName . '"'
             ])->deleteFileAfterSend(true);
-            
-            
+
+
         } catch (\Illuminate\Validation\ValidationException $e) {
             return response()->json([
                 'success' => false,
@@ -751,8 +877,12 @@ class ImageUploadController extends BaseApiController
     {
         $this->initToken($request);
         $breadcrumbTitle = 'Facial Recognition Reports';
-        $response = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . '/event-upload-image');
-        $multipleImagesData = $response->json();
+        $response = Http::withToken($this->jwtToken)->withHeaders($this->headers)->acceptJson()->get($this->apiBaseUrl . '/event-upload-image');
+        $multipleImagesData = $response->successful() ? $response->json() : [];
+        if (!is_array($multipleImagesData)) {
+            $multipleImagesData = [];
+        }
+
         // dd($multipleImagesData);
         return view('api.imageUpload.eventImageReport', compact('breadcrumbTitle', 'multipleImagesData'));
     }
@@ -779,19 +909,21 @@ class ImageUploadController extends BaseApiController
 {
     $company_id = session('company_id');
 
-    $imageUpload = EventImageUpload::with(['eventImages', 'event', 'ceremony'])
+    $imageUpload = EventImageUpload::with(['eventImages', 'eventName', 'ceremony'])
         ->where('company_id', $company_id)
         ->where('event_id', $event_id)
         ->where('ceremony_id', $ceremony_id)
         ->where('service_id', $id)
         ->first();
 
+    $eventName = optional(\App\Models\EventTable::with('eventName')->find($event_id))->eventName->name ?? optional(Event::find($event_id))->name;
+
     // If no record exists, still fetch event/ceremony/service details
     if (!$imageUpload) {
         return [
             'id'            => null,
             'service_id'    => $id,
-            'event_name'    => optional(Event::find($event_id))->name,
+            'event_name'    => $eventName,
             'ceremony_name' => optional(Ceremony::find($ceremony_id))->name,
             'eventImages'   => [], // empty array since no images
         ];
@@ -800,8 +932,8 @@ class ImageUploadController extends BaseApiController
     return [
         'id'            => $imageUpload->id,
         'service_id'    => $imageUpload->service_id,
-        'event_name'    => optional($imageUpload->event)->name,
-        'ceremony_name' => optional($imageUpload->ceremony)->name,
+        'event_name'    => $eventName,
+        'ceremony_name' => optional($imageUpload->ceremony)->name ?? optional(Ceremony::find($ceremony_id))->name,
         'eventImages'   => $imageUpload->eventImages,
     ];
 }

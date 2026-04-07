@@ -375,6 +375,26 @@ $menuIds = session('menuIds') ?? [];
                         </div>
                         @endif
 
+                         <!-- Asset Category Master -->
+                        <div class="col-12 col-sm-6 col-md-4 col-lg-2">
+                            <a href="{{ route('api.assetCategory.index') }}" class="text-decoration-none">
+                                <div class="master-box">
+                                    <i class="bi bi-tags-fill master-icon text-primary"></i>
+                                    Asset Category
+                                </div>
+                            </a>
+                        </div>
+
+                        <!-- Asset Type Master -->
+                        <div class="col-12 col-sm-6 col-md-4 col-lg-2">
+                            <a href="{{ route('api.assetType.index') }}" class="text-decoration-none">
+                                <div class="master-box">
+                                    <i class="bi bi-motherboard-fill master-icon text-warning"></i>
+                                    Asset Type
+                                </div>
+                            </a>
+                        </div>
+
                     </div>
 
                 </div>

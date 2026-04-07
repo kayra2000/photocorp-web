@@ -237,7 +237,7 @@
                                 <td>{{ $img['customer']['customer_name'] ?? '—' }}</td>
                                 <td>{{ $img['tbl_event']['event_id'] ?? '—' }}</td>
                                 <td>{{ $img['event_name']['name'] ?? '—' }}</td>
-                                <td>{{ $img['ceremony_id'] ?? '—' }}</td>
+                                <td>{{ $img['event_ceremony_details']['ceremony_no'] ?? '—' }}</td>
                                 <td>{{ $img['ceremony']['name'] ?? '—' }}</td>
                                 <td>{{ $img['service_id'] ?? '—' }}</td>
 

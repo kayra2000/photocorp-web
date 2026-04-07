@@ -445,7 +445,7 @@
         if (data.length === 0) {
             tbody.innerHTML = `
                 <tr>
-                    <td colspan="12" class="text-center">
+                    <td colspan="15" class="text-center">
                      No post production records found
                     </td>
             </tr>`;
