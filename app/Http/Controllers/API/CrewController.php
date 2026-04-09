@@ -258,7 +258,7 @@ class CrewController extends BaseApiController
         $response = Http::withToken($this->jwtToken)->withHeaders($this->headers)
             ->get($this->apiBaseUrl . "/crews/{$crew_id}");
         $crewAccount = $response->json();
-        //dd($crewAccountData);
+        // dd($crewAccountData);
         return view('api.crew.crewAccountCreateById', compact('crewAccountData', 'crewAccount', 'breadcrumbTitle'));
     }
 
@@ -288,20 +288,37 @@ class CrewController extends BaseApiController
             return null;
         }
 
+        // Fetch additional names for edit view
+        $eventDetails = DB::table('tbl_events')
+            ->leftJoin('master_events', 'tbl_events.event_name', '=', 'master_events.id')
+            ->where('tbl_events.id', $crewEditData->event_id)
+            ->select('master_events.name as event_name_text')
+            ->first();
+        $crewEditData->event_name_text = $eventDetails ? $eventDetails->event_name_text : '';
+
+        $ceremonyDetails = DB::table('master_ceremonies')
+            ->where('id', $crewEditData->ceremony_id)
+            ->first();
+        $crewEditData->ceremony_name_text = $ceremonyDetails ? $ceremonyDetails->name : '';
+
+        $serviceDetails = DB::table('master_services')
+            ->where('id', $crewEditData->service_id)
+            ->first();
+        $crewEditData->service_name_text = $serviceDetails ? $serviceDetails->name : '';
+
         $crew_id = $crewEditData->crew_id;
 
         $crew = Crew::where('id', $crew_id)
             ->where('company_id', $company_id)
             ->first();
 
-        $eventData = DB::table('tbl_service_booking_for')
-            ->leftJoin('tbl_events', 'tbl_service_booking_for.event_id', '=', 'tbl_events.id')
+        // Only fetch the event associated with this edit record
+        $eventData = DB::table('tbl_events')
             ->leftJoin('master_customers', 'tbl_events.customer_id', '=', 'master_customers.id')
             ->leftJoin('master_events', 'tbl_events.event_name', '=', 'master_events.id')
-            ->where('tbl_service_booking_for.crew_id', $crew_id)
+            ->where('tbl_events.id', $crewEditData->event_id)
             ->select(
-                'tbl_service_booking_for.crew_id as booking_crew_id',
-                'tbl_service_booking_for.event_id as booking_event_id',
+                'tbl_events.id as booking_event_id',
                 'tbl_events.event_id as event_event_id',
                 'master_customers.customer_name',
                 'master_events.name',
@@ -309,8 +326,6 @@ class CrewController extends BaseApiController
                 'tbl_events.id'
             )
             ->get();
-
-
 
         $result = [];
         $seenEventNames = [];
@@ -323,7 +338,7 @@ class CrewController extends BaseApiController
 
             $result[] = [
                 'service_booking_for' => [
-                    'crew_id' => $row->booking_crew_id,
+                    'crew_id' => $crew_id,
                     'event_id' => $row->booking_event_id,
                     'id' => $row->id,
                 ],
@@ -439,51 +454,6 @@ class CrewController extends BaseApiController
     }
 
 
-    public function crewCeremonyServicesMaster(Request $request, $id = null)
-    {
-        $this->initToken($request);
-        $crewAccount = $this->getCrewsById($id);
-        $company_id = session('company_id');
-
-        $ceremoniesData = MasterHelper::ceremony_master($company_id);
-        $services = MasterHelper::service_master($company_id);
-
-        // Initialize the variable with a default value
-        $crewCeremonyCharges = [];
-
-        $response = Http::withToken($this->jwtToken)
-            ->withHeaders($this->headers)
-            ->get($this->apiBaseUrl . "/crewCeremonyServicesData/{$id}");
-
-        if ($response->successful()) {
-            $data = $response->json();
-
-            // Check if data exists and is not empty
-            if (!empty($data)) {
-                $grouped = collect($data)->groupBy('ceremony.name');
-                $crewCeremonyCharges = $grouped->map(function ($items, $ceremonyName) {
-                    return [
-                        'ceremony_name' => $ceremonyName,
-                        'services' => $items->map(function ($item) {
-                            return [
-                                'service_name' => $item['service']['name'] ?? '—',
-                                'payment' => $item['payment'] ?? 0,
-                                'id' => $item['id']
-                            ];
-                        })->toArray()
-                    ];
-                })->values()->toArray();
-            }
-        }
-
-        return view('api.crew.crewCeremonyServicesMaster', compact(
-            'ceremoniesData',
-            'company_id',
-            'services',
-            'crewAccount',
-            'crewCeremonyCharges'
-        ));
-    }
     
     public function reportEvent(Request $request, $id = null)
     {

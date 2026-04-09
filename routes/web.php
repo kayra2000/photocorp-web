@@ -182,7 +182,6 @@ Route::middleware(['check.jwt'])->group(function () {
 
 
         // Crew Section
-        Route::get('/crew-ceremony-service-charges/{id}', [CrewController::class, 'crewCeremonyServicesMaster'])->name('api.crew.addCeremonyServices');
         Route::get('/service-master/crew-editor', [CrewController::class, 'index'])->name('api.crew.index')->middleware('check.menu:15.4');
         Route::get('/crew-editor/show', [CrewController::class, 'show'])->name('api.crew.show')->middleware('check.menu:14');
         Route::get('/service-master/crew-editor/{id}', [CrewController::class, 'index'])->name('api.crew-editor.edit');

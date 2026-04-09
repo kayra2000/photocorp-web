@@ -106,15 +106,15 @@
                                 <div class="container-design">
                                     <div class="row">
                                         <input type="hidden" name="crew_id" class="form-control input-design" id=""
-                                            placeholder="Enter Crew ID" value="{{ $crewAccount['id'] ?? $crewAccountData['edit_data']['crew_id'] ?? '' }}">
+                                            placeholder="Enter Crew ID" value="{{ $crewId }}">
                                         <input type="hidden" name="company_id"
-                                            value="{{ $crewAccount['company_id'] ?? $crewAccountData['edit_data']['company_id'] ?? '' }}">
+                                            value="{{ $crewAccount['company_id'] ?? $crewAccountData['edit_data']['company_id'] ?? $crewAccountData['crew_list']['company_id'] ?? '' }}">
 
 
 
                                         <!-- Add this hidden input to access in JS -->
                                         <input type="hidden" id="creweditor_type"
-                                            value="{{ $crewAccount['creweditor_type'] ?? '' }}">
+                                            value="{{ $crewEditorType }}">
 
                                         <!-- Crew Type Selection (Visible only if creweditor_type == both) -->
                                         <label for="crew_type"
@@ -139,19 +139,25 @@
                                         <label for="event_id" class="col-md-2 col-sm-3 col-lg-2 col-form-label fontweight">Event Id</label>
                                         <div class="col-md-2 col-sm-3 col-lg-2 mb-3">
                                             <select name="event_id" id="event_id" class="form-control form-select input-design">
-                                                <option value="">
-                                                    Select Event ID
-                                                </option>
+                                                <option value="">Select Event ID</option>
+
                                                 @foreach ($crewAccountEventId ?? $crewAccountData['event_list'] as $crewAccountEventIds)
                                                 @php
+                                                $eventId = $crewAccountEventIds['event']['id'] ?? $crewAccountEventIds['service_booking_for']['id'] ?? ''; // main event table id
+                                                $tblEventId = $crewAccountEventIds['service_booking_for']['id'] ?? ''; // tbl_event_id
+                                                $bookingId = $crewAccountEventIds['service_booking_for']['id'] ?? '';
 
-                                                $value = $crewAccountEventIds['service_booking_for']['id'] ?? '';
                                                 $label =
                                                 ($crewAccountEventIds['event']['event_id'] ?? '') . ' - ' .
                                                 ($crewAccountEventIds['event']['name'] ?? '') . ' - ' .
                                                 ($crewAccountEventIds['event']['customer_name'] ?? '');
                                                 @endphp
-                                                <option value="{{ $value }}" {{ old('event_id', $crewAccountData['edit_data']['event_id'] ?? '') == $value ? 'selected' : '' }}>
+
+                                                <option
+                                                    value="{{ $eventId }}"
+                                                    data-tbl-event-id="{{ $tblEventId }}"
+                                                    data-booking-id="{{ $bookingId }}"
+                                                    {{ ($crewAccountData['edit_data']['event_id'] ?? '') == $eventId ? 'selected' : '' }}>
                                                     {{ $label }}
                                                 </option>
                                                 @endforeach
@@ -162,8 +168,13 @@
                                         <!-- Ceremony Dropdown -->
                                         <label for="ceremony_id" class="col-md-2 col-sm-3 col-lg-2 col-form-label fontweight">Ceremony</label>
                                         <div class="col-md-2 col-sm-3 col-lg-2 mb-3">
-                                            <select name="ceremony_id" id="ceremony_id" class="form-control form-select input-design" disabled>
+                                            <select name="ceremony_id" id="ceremony_id" class="form-control form-select input-design" @if(!isset($crewAccountData['edit_data']['ceremony_id'])) disabled @endif>
                                                 <option value="">Select Ceremony</option>
+                                                @if(isset($crewAccountData['edit_data']['ceremony_id']) && $crewAccountData['edit_data']['ceremony_id'] != "")
+                                                    <option value="{{ $crewAccountData['edit_data']['ceremony_id'] }}" selected>
+                                                        {{ $crewAccountData['edit_data']['ceremony_name_text'] ?? '' }}
+                                                    </option>
+                                                @endif
                                                 <!-- Will be populated dynamically via JavaScript -->
                                             </select>
                                         </div>
@@ -171,8 +182,13 @@
                                         <!-- Service Dropdown -->
                                         <label for="service_id" class="col-md-2 col-sm-3 col-lg-2 col-form-label fontweight">Service</label>
                                         <div class="col-md-2 col-sm-3 col-lg-2 mb-3">
-                                            <select name="service_id" id="service_id" class="form-control form-select input-design" disabled>
+                                            <select name="service_id" id="service_id" class="form-control form-select input-design" @if(!isset($crewAccountData['edit_data']['service_id'])) disabled @endif>
                                                 <option value="">Select Service</option>
+                                                @if(isset($crewAccountData['edit_data']['service_id']) && $crewAccountData['edit_data']['service_id'] != "")
+                                                    <option value="{{ $crewAccountData['edit_data']['service_id'] }}" selected>
+                                                        {{ $crewAccountData['edit_data']['service_name_text'] ?? '' }}
+                                                    </option>
+                                                @endif
                                                 <!-- Will be populated dynamically via JavaScript -->
                                             </select>
                                         </div>
@@ -340,7 +356,7 @@
                 headers: {
                     'Authorization': 'Bearer ' + jwtToken,
                     'Accept': 'application/json',
-                    'X-Company-Id': sessionStorage.getItem("company_id") ?? ""
+                    'X-Company-ID': sessionStorage.getItem("company_id") ?? ""
 
                 },
                 body: formData
@@ -416,244 +432,260 @@
 
 <script>
     document.addEventListener('DOMContentLoaded', function() {
+
         const eventIdSelect = document.getElementById('event_id');
         const ceremonySelect = document.getElementById('ceremony_id');
         const serviceSelect = document.getElementById('service_id');
         const chargesInput = document.getElementById('charges');
-        const crewId = "{{ $crewAccount['id'] ?? $crewAccountData['edit_data']['crew_id'] ?? '' }}";
+        const advanceInput = document.getElementById('advance');
+        const balanceInput = document.getElementById('balance');
 
-        // Event ID change handler
+        const localCrewId = "{{ $crewId }}";
+
+        // =========================
+        // EVENT CHANGE
+        // =========================
         eventIdSelect.addEventListener('change', async function() {
-            const selectedEventId = this.value;
 
-            // Reset dependent fields
+            // const eventId = this.value;
+            const selectedOption = this.options[this.selectedIndex];
+            const eventId = selectedOption.getAttribute('data-tbl-event-id');
+
             resetCeremonyAndService();
 
-            if (!selectedEventId || !crewId) {
-                return;
-            }
+            if (!eventId || !localCrewId) return;
 
             try {
                 const jwtToken = await fetchJwtToken();
-                if (!jwtToken) {
-                    showError('Authentication token missing. Please log in again.');
-                    return;
-                }
+                if (!jwtToken) return;
 
-                // Fetch ceremony details based on event_id and crew_id
-                const response = await fetch(`${API_BASE_URL}/crew-event-ceremony-details/${selectedEventId}?crew_id=${crewId}`, {
-                    headers: {
-                        'Authorization': 'Bearer ' + jwtToken,
-                        'Accept': 'application/json',
-                        'X-Company-Id': sessionStorage.getItem("company_id") ?? ""
+                const response = await fetch(
+                    `${API_BASE_URL}/crew-event-ceremony-details/${eventId}/${localCrewId}`, {
+                        headers: {
+                            'Authorization': 'Bearer ' + jwtToken,
+                            'Accept': 'application/json',
+                            'X-Company-ID': sessionStorage.getItem("company_id") ?? ""
+                        }
                     }
-                });
+                );
 
                 const data = await response.json();
-                console.log('Ceremony API Response:', data);
+                console.log("API DATA:", data);
 
-                if (data.success && data.event && data.event.length > 0) {
+                if (data.success && data.event.length > 0) {
                     populateCeremonyDropdown(data.event);
                 } else {
-                    ceremonySelect.innerHTML = '<option value="">No ceremonies found</option>';
+                    ceremonySelect.innerHTML = '<option>No ceremonies found</option>';
                     ceremonySelect.disabled = true;
                 }
-            } catch (error) {
-                console.error('Error fetching ceremonies:', error);
-                showError('Failed to load ceremonies. Please try again.');
+
+            } catch (err) {
+                console.error(err);
+                alert("Error loading ceremonies");
             }
         });
 
-        // Ceremony change handler
-        ceremonySelect.addEventListener('change', async function() {
-            const selectedCeremonyId = this.value;
-            const selectedCeremonyNo = this.options[this.selectedIndex].getAttribute('data-ceremony-no');
+        // =========================
+        // CEREMONY CHANGE
+        // =========================
+        ceremonySelect.addEventListener('change', function() {
 
-            // Reset service and charges
-            resetServiceAndCharges();
+            const selectedOption = this.options[this.selectedIndex];
 
-            if (!selectedCeremonyId || !crewId) {
-                return;
-            }
+            let servicesData = [];
 
             try {
-                const jwtToken = await fetchJwtToken();
-                if (!jwtToken) {
-                    showError('Authentication token missing. Please log in again.');
-                    return;
-                }
+                servicesData = JSON.parse(selectedOption.getAttribute('data-services') || '[]');
+            } catch (e) {
+                console.error("Service parse error:", e);
+            }
 
-                // Fetch service charges based on ceremony_id and crew_id
-                const response = await fetch(`${API_BASE_URL}/crew-ceremony-service-charges/${selectedCeremonyId}/${crewId}`, {
-                    headers: {
-                        'Authorization': 'Bearer ' + jwtToken,
-                        'Accept': 'application/json',
-                        'X-Company-Id': sessionStorage.getItem("company_id") ?? ""
-                    }
-                });
+            resetService();
 
-                const data = await response.json();
-                console.log('Service API Response:', data);
-                if (data.success && data.services && data.services.length > 0) {
-                    populateServiceDropdown(data);
-                } else {
-                    // Show message when no services found
-                    serviceSelect.innerHTML = '<option value="">No services available</option>';
-                    serviceSelect.disabled = false;
-
-                    // Optional: Show info message to user
-                    if (data.message) {
-                        showInfo(data.message);
-                    }
-                }
-
-            } catch (error) {
-                console.error('Error fetching services:', error);
-                showError('Failed to load services. Please try again.');
+            if (Array.isArray(servicesData) && servicesData.length > 0) {
+                populateServiceDropdown(servicesData);
+            } else {
+                serviceSelect.innerHTML = '<option>No services available</option>';
+                serviceSelect.disabled = false;
             }
         });
 
-        // Service change handler - populate charges
+        // =========================
+        // SERVICE CHANGE
+        // =========================
         serviceSelect.addEventListener('change', function() {
+
             const selectedOption = this.options[this.selectedIndex];
-            const charges = selectedOption.getAttribute('data-charges') || '0';
+            const charges = selectedOption.getAttribute('data-charges') || 0;
+
             chargesInput.value = charges;
             calculateBalance();
         });
 
-        // Helper functions
-        function resetCeremonyAndService() {
+        // =========================
+        // POPULATE CEREMONY
+        // =========================
+        function populateCeremonyDropdown(eventData) {
+
             ceremonySelect.innerHTML = '<option value="">Select Ceremony</option>';
+
+            const ceremonyMap = new Map();
+
+            eventData.forEach(item => {
+
+                const ceremonyId = item.service_booking?.ceremony_no;
+
+                if (!ceremonyId) return;
+
+                // ✅ If already exists → merge services
+                if (ceremonyMap.has(ceremonyId)) {
+
+                    const existing = ceremonyMap.get(ceremonyId);
+
+                    // merge old + new services
+                    const mergedServices = [
+                        ...existing.services,
+                        ...(item.services_data || [])
+                    ];
+
+                    // remove duplicates
+                    const uniqueServices = Array.from(
+                        new Map(mergedServices.map(s => [s.id, s])).values()
+                    );
+
+                    existing.services = uniqueServices;
+
+                    ceremonyMap.set(ceremonyId, existing);
+
+                } else {
+                    ceremonyMap.set(ceremonyId, {
+                        name: item.ceremony_name,
+                        services: item.services_data || []
+                    });
+                }
+            });
+
+            ceremonyMap.forEach((data, id) => {
+
+                const option = document.createElement('option');
+
+                option.value = id;
+                option.textContent = data.name;
+
+                // ✅ store ALL services
+                option.setAttribute('data-services', JSON.stringify(data.services));
+
+                ceremonySelect.appendChild(option);
+            });
+
+            ceremonySelect.disabled = false;
+        }
+
+        // =========================
+        // POPULATE SERVICES
+        // =========================
+        // function populateServiceDropdown(services) {
+
+        //     serviceSelect.innerHTML = '<option value="">Select Service</option>';
+
+        //     services.forEach(service => {
+
+        //         const option = document.createElement('option');
+
+        //         option.value = service.id;
+        //         option.textContent = service.service_name;
+        //         option.setAttribute('data-charges', service.charges);
+
+        //         serviceSelect.appendChild(option);
+        //     });
+
+        //     serviceSelect.disabled = false;
+
+        //     // Auto select if only one service
+        //     if (services.length === 1) {
+        //         serviceSelect.value = services[0].id;
+        //         chargesInput.value = services[0].charges;
+        //         calculateBalance();
+        //     }
+        // }
+
+        function populateServiceDropdown(services) {
+
             serviceSelect.innerHTML = '<option value="">Select Service</option>';
+
+            services.forEach(service => {
+
+                const option = document.createElement('option');
+
+                // ✅ MUST BE master_service_id
+                option.value = service.id;
+                option.textContent = service.service_name;
+                option.setAttribute('data-charges', service.charges);
+
+                serviceSelect.appendChild(option);
+            });
+
+            serviceSelect.disabled = false;
+        }
+
+        // =========================
+        // RESET FUNCTIONS
+        // =========================
+        function resetCeremonyAndService() {
+            ceremonySelect.innerHTML = '<option>Select Ceremony</option>';
+            serviceSelect.innerHTML = '<option>Select Service</option>';
             chargesInput.value = '';
             ceremonySelect.disabled = true;
             serviceSelect.disabled = true;
         }
 
-        function resetServiceAndCharges() {
-            serviceSelect.innerHTML = '<option value="">Select Service</option>';
+        function resetService() {
+            serviceSelect.innerHTML = '<option>Select Service</option>';
             chargesInput.value = '';
             serviceSelect.disabled = true;
         }
 
-        function populateCeremonyDropdown(eventData) {
-            ceremonySelect.innerHTML = '<option value="">Select Ceremony</option>';
-            let hasCeremonies = false;
-
-            // Create a map to store unique ceremonies
-            const ceremonyMap = new Map();
-
-            eventData.forEach(item => {
-                if (item.service_booking && item.service_booking.ceremony_no) {
-                    const ceremonyNo = item.service_booking.ceremony_no;
-                    const ceremonyName = item.ceremony_name || `Ceremony ${ceremonyNo}`;
-                    const ceremonyId = item.ceremonyDetails[0]?.id || ceremonyNo;
-
-                    if (!ceremonyMap.has(ceremonyId)) {
-                        // Get service names for this ceremony
-                        let serviceNames = [];
-                        if (item.services_data && item.services_data.length > 0) {
-                            serviceNames = item.services_data.map(service => service.service_name);
-                        }
-
-                        ceremonyMap.set(ceremonyId, {
-                            ceremony_no: ceremonyNo,
-                            ceremony_name: ceremonyName,
-                            ceremony_id: ceremonyId,
-                            service_names: serviceNames,
-                            payment_count: item.payment_count || 0,
-                            total_payments: item.total_payments || 0
-                        });
-                    }
-                }
-            });
-
-            // Populate dropdown with unique ceremonies
-            ceremonyMap.forEach((data, ceremonyId) => {
-                const option = document.createElement('option');
-                option.value = data.ceremony_id;
-
-                // Add service names to display if available
-                let serviceInfo = '';
-                if (data.service_names.length > 0) {
-                    serviceInfo = ` - Services: ${data.service_names.join(', ')}`;
-                }
-
-                // Add payment information to display if available
-                const paymentInfo = data.payment_count > 0 ?
-                    ` (${data.payment_count} payments - Total: ${data.total_payments || 0})` :
-                    '';
-
-                option.textContent = `${data.ceremony_name}${serviceInfo}${paymentInfo}`;
-                option.setAttribute('data-ceremony-no', data.ceremony_no);
-                ceremonySelect.appendChild(option);
-                hasCeremonies = true;
-            });
-
-            if (hasCeremonies) {
-                ceremonySelect.disabled = false;
-            } else {
-                ceremonySelect.innerHTML = '<option value="">No ceremonies found</option>';
-                ceremonySelect.disabled = true;
-            }
-        }
-
-        function populateServiceDropdown(data) {
-            serviceSelect.innerHTML = '<option value="">Select Service</option>';
-
-            if (data.success && data.services && data.services.length > 0) {
-                data.services.forEach(service => {
-                    const option = document.createElement('option');
-                    option.value = service.id || service.service_id;
-                    option.textContent = service.service_name; // Use actual service name from Service model
-                    option.setAttribute('data-charges', service.charges || service.payment_amount || '0');
-                    serviceSelect.appendChild(option);
-                });
-                serviceSelect.disabled = false;
-
-                // Auto-populate charges if only one service
-                if (data.services.length === 1) {
-                    serviceSelect.value = data.services[0].id || data.services[0].service_id;
-                    const charges = data.services[0].charges || data.services[0].payment_amount || '0';
-                    chargesInput.value = charges;
-                    calculateBalance();
-                }
-            }
-        }
-
-        // Add this helper function for info messages
-        function showInfo(message) {
-            Swal.fire({
-                icon: 'info',
-                title: 'Information',
-                text: message,
-                timer: 3000,
-                showConfirmButton: false
-            });
-        }
-
-        function showError(message) {
-            Swal.fire({
-                icon: 'error',
-                title: 'Error',
-                text: message,
-            });
-        }
-
-        // Balance calculation function
+        // =========================
+        // BALANCE CALCULATION
+        // =========================
         function calculateBalance() {
             const charges = parseFloat(chargesInput.value) || 0;
-            const advance = parseFloat(document.getElementById('advance').value) || 0;
+            const advance = parseFloat(advanceInput.value) || 0;
             const balance = charges - advance;
-            document.getElementById('balance').value = isNaN(balance) ? '' : balance.toFixed(2);
+
+            balanceInput.value = balance.toFixed(2);
         }
 
-        // Initialize balance calculation listeners
-        document.getElementById('advance').addEventListener('input', calculateBalance);
-        document.getElementById('charges').addEventListener('input', calculateBalance);
+        advanceInput.addEventListener('input', calculateBalance);
+        chargesInput.addEventListener('input', calculateBalance);
+
     });
 </script>
 
+<script>
+    document.addEventListener('DOMContentLoaded', async function() {
+
+        const editData = @json($crewAccountData['edit_data'] ?? null);
+
+        if (!editData) return;
+
+        const eventSelect = document.getElementById('event_id');
+        const ceremonySelect = document.getElementById('ceremony_id');
+        const serviceSelect = document.getElementById('service_id');
+
+        // ✅ 1. Set EVENT
+        if (editData.event_id) {
+            // Already set by backend selection. No need to trigger automatic fetch
+            // on load which blanks out the selected options. The dropdowns have been
+            // populated directly via the controller.
+            
+            // If we needed to fetch all other options dynamically on load without erasing
+            // the user's view, we could run the fetch manually here without dispatching 'change'
+            // and overwriting innerHTML, but user mostly will just re-select event if they need to change it.
+        }
+
+    });
+</script>
 
 <!-- Footer Start -->
 @endsection
