@@ -29,6 +29,7 @@ class Enquiry extends Model
         'followup_date',
         'ivr_no',
         'move_to_opportunity',
+        'task_assigned',
         'function_end_date',
         'remarks',
         'status',
@@ -47,7 +48,7 @@ class Enquiry extends Model
     
     public function employee()
     {
-        return $this->belongsTo(EmployeeDetails::class, 'task_assigned');
+        return $this->belongsTo(EmployeeDetails::class, 'task_assigned', 'id')->withTrashed();
     }
 
 

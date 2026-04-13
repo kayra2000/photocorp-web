@@ -14,14 +14,20 @@
 
 
     .drop-zone input[type="file"] {
+        position: absolute;
         top: 0;
         left: 0;
         height: 100%;
         width: 100%;
         opacity: 0;
         cursor: pointer;
-        z-index: 2;
+        z-index: 10;
         pointer-events: auto;
+    }
+
+    .drop-zone i,
+    .drop-zone span {
+        pointer-events: none;
     }
 
     .drop-zone.dragover {
@@ -480,7 +486,7 @@
                                                 </div>
                                             </div>
 
- <div class="row align-items-center mb-3">
+                                            <div class="row align-items-center mb-3">
                                                 <!-- Quotation Format Label + Dropdown -->
                                                 <!-- Pre Quotation Image -->
                                                 <div class="col-md-6">
@@ -488,34 +494,16 @@
                                                         <label for="pre_pro_image" class="col-sm-6 col-form-label fontweight">Pre Quotation Image/File</label>
                                                         <div class="col-sm-6">
                                                             <div class="drop-zone d-flex align-items-center gap-2 position-relative" id="dropZonePreProduction">
+                                                                <input type="file" id="pre_pro_image_file" name="pre_pro_image" accept="image/*,application/pdf">
                                                                 <i class="fa fa-upload"></i>
                                                                 <span>Upload</span>
-                                                                <input type="file" id="pre_pro_image" name="pre_pro_image" accept="image/*,application/pdf">
-                                                                <input type="hidden" id="pre_pro_image_hidden" name="pre_pro_image">
-                                                                <input type="hidden" id="post_pro_images_hidden" name="post_pro_images">
+                                                                <input type="hidden" id="pre_pro_image_hidden" name="pre_pro_image" value="{{ $enquiry['pre_pro_image'] ?? '' }}">
                                                             </div>
-
                                                             <div class="mt-2">
-                                                                @if (!empty($crew['pre_pro_image']))
-                                                                @php
-                                                                $ext = pathinfo($crew['pre_pro_image'], PATHINFO_EXTENSION);
-                                                                $isImage = in_array(strtolower($ext), ['jpg', 'jpeg', 'png', 'gif', 'webp']);
-                                                                @endphp
-                                                                @if ($isImage)
-                                                                <a id="preProductionPreviewLink" href="{{ $baseUrl . '/storage/' . $crew['pre_pro_image'] }}" target="_blank">
-                                                                    <img id="preProductionPreview" src="{{ $baseUrl . '/storage/' . $crew['pre_pro_image'] }}" class="img-thumbnail doc-preview" style="max-height: 40px;">
-                                                                </a>
-                                                                @else
-                                                                <a id="preProductionPreviewLink" href="{{ $baseUrl . '/storage/' . $crew['pre_pro_image'] }}" target="_blank" class="btn btn-sm btn-outline-primary">
-                                                                    <i class="fa fa-file-alt"></i> View Document
-                                                                </a>
-                                                                <img id="preProductionPreview" class="d-none" />
-                                                                @endif
-                                                                @else
-                                                                <a id="preProductionPreviewLink" href="#" class="d-none" target="_blank">
-                                                                    <img id="preProductionPreview" src="#" class="img-thumbnail d-none" width="40">
-                                                                </a>
-                                                                @endif
+                                                                <img id="preProductionPreview"
+                                                                    data-initial-src="{{ !empty($enquiry['pre_pro_image']) ? $baseUrl.'/storage/'.$enquiry['pre_pro_image'] : '#' }}"
+                                                                    class="img-thumbnail" style="max-height: 50px; display:none;">
+                                                                <a id="preProductionPreviewLink" href="#" target="_blank" class="d-none"></a>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -526,732 +514,704 @@
                                                     <div class="row">
                                                         <label for="post_pro_images" class="col-sm-6 col-form-label fontweight">Post Quotation Image/File</label>
                                                         <div class="col-sm-6">
-                                                            <div class="drop-zone d-flex align-items-center gap-2" id="dropZonePostProduction">
+                                                            <div class="drop-zone d-flex align-items-center gap-2 position-relative" id="dropZonePostProduction">
+                                                                <input type="file" id="post_pro_images_file" name="post_pro_images" accept="image/*,application/pdf">
                                                                 <i class="fa fa-upload"></i>
                                                                 <span>Upload</span>
-                                                                <input type="file" id="post_pro_images" name="post_pro_images" accept="image/*,application/pdf">
+                                                                <input type="hidden" id="post_pro_images_hidden" name="post_pro_images" value="{{ $enquiry['post_pro_images'] ?? '' }}">
                                                             </div>
                                                             <div class="mt-2">
-                                                                @if (!empty($crew['post_pro_images']))
-                                                                @php
-                                                                $ext = pathinfo($crew['post_pro_images'], PATHINFO_EXTENSION);
-                                                                $isImage = in_array(strtolower($ext), ['jpg', 'jpeg', 'png', 'gif', 'webp']);
-                                                                @endphp
-                                                                @if ($isImage)
-                                                                <a id="postProductionPreviewLink" href="{{ $baseUrl . '/storage/' . $crew['post_pro_images'] }}" target="_blank">
-                                                                    <img id="postProductionPreview" src="{{ $baseUrl . '/storage/' . $crew['post_pro_images'] }}" class="img-thumbnail doc-preview" style="max-height: 40px;">
-                                                                </a>
-                                                                @else
-                                                                <a id="postProductionPreviewLink" href="{{ $baseUrl . '/storage/' . $crew['post_pro_images'] }}" target="_blank" class="btn btn-sm btn-outline-primary">
-                                                                    <i class="fa fa-file-alt"></i> View Document
-                                                                </a>
-                                                                <img id="postProductionPreview" class="d-none" />
-                                                                @endif
-                                                                @else
-                                                                <a id="postProductionPreviewLink" href="#" class="d-none" target="_blank">
-                                                                    <img id="postProductionPreview" src="#" class="img-thumbnail d-none" width="40">
-                                                                </a>
-                                                                @endif
+                                                                <img id="postProductionPreview"
+                                                                    data-initial-src="{{ !empty($enquiry['post_pro_images']) ? $baseUrl.'/storage/'.$enquiry['post_pro_images'] : '#' }}"
+                                                                    class="img-thumbnail" style="max-height: 50px; display:none;">
+                                                                <a id="postProductionPreviewLink" href="#" target="_blank" class="d-none"></a>
                                                             </div>
                                                         </div>
                                                     </div>
                                                 </div>
-
-                                                <!-- Studio Billing Address + Radios -->
-
                                             </div>
 
 
 
-                                            <script>
-                                                document.addEventListener("DOMContentLoaded", function() {
-                                                    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
-                                                    tooltipTriggerList.map(function(tooltipTriggerEl) {
-                                                        return new bootstrap.Tooltip(tooltipTriggerEl);
-                                                    });
-                                                });
-                                            </script>
+                                                    <div class="row">
 
+                                                        <!-- Header Editor -->
+                                                        <div class="col-md-6 form-section">
+                                                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                                                <label class="col-form-label fontweight mb-0 d-flex align-items-center">
+                                                                    <i class="fas fa-align-left me-2"></i> Body
+                                                                </label>
+                                                                <label class="col-form-label fontweight reference-label mb-0 d-flex align-items-center"
+                                                                    data-bs-toggle="modal" data-bs-target="#referenceModal"
+                                                                    style="cursor: pointer; white-space: nowrap;margin-left:3px;">
+                                                                    <i class="fas fa-link me-1 text-dark"></i> Reference Code
+                                                                </label>
+                                                            </div>
+                                                            <div class="editor-container">
+                                                                <div class="editor-toolbar">
+                                                                    <button type="button" class="toolbar-btn" data-command="bold"
+                                                                        data-editor="header">
+                                                                        <i class="fas fa-bold"></i>
+                                                                    </button>
+                                                                    <button type="button" class="toolbar-btn" data-command="italic"
+                                                                        data-editor="header">
+                                                                        <i class="fas fa-italic"></i>
+                                                                    </button>
+                                                                    <button type="button" class="toolbar-btn" data-command="underline"
+                                                                        data-editor="header">
+                                                                        <i class="fas fa-underline"></i>
+                                                                    </button>
+                                                                    <div class="toolbar-divider"></div>
+                                                                    <button type="button" class="toolbar-btn" data-command="justifyLeft"
+                                                                        data-editor="header">
+                                                                        <i class="fas fa-align-left"></i>
+                                                                    </button>
+                                                                    <button type="button" class="toolbar-btn"
+                                                                        data-command="justifyCenter" data-editor="header">
+                                                                        <i class="fas fa-align-center"></i>
+                                                                    </button>
+                                                                    <button type="button" class="toolbar-btn"
+                                                                        data-command="justifyRight" data-editor="header">
+                                                                        <i class="fas fa-align-right"></i>
+                                                                    </button>
+                                                                    <div class="toolbar-divider"></div>
+                                                                    <!-- Font Family Dropdown -->
+                                                                    <select class="font-family-select" data-editor="header" data-command="fontName" id="fontFamilySelect">
+                                                                        <optgroup label="System Fonts">
+                                                                            <option value="Arial" selected style="font-family: Arial;">Arial</option>
+                                                                            <option value="Times New Roman" style="font-family: 'Times New Roman';">Times New Roman</option>
+                                                                            <option value="Verdana" style="font-family: Verdana;">Verdana</option>
+                                                                            <option value="Tahoma" style="font-family: Tahoma;">Tahoma</option>
+                                                                            <option value="Courier New" style="font-family: 'Courier New';">Courier New</option>
+                                                                            <option value="Georgia" style="font-family: Georgia;">Georgia</option>
+                                                                        </optgroup>
 
-                                            <div class="row">
+                                                                        <optgroup label="Google Fonts - Professional">
+                                                                            <option value="Roboto" style="font-family: Roboto;">Roboto</option>
+                                                                            <option value="Open Sans" style="font-family: 'Open Sans';">Open Sans</option>
+                                                                            <option value="Lato" style="font-family: Lato;">Lato</option>
+                                                                            <option value="Poppins" style="font-family: Poppins;">Poppins</option>
+                                                                            <option value="Montserrat" style="font-family: Montserrat;">Montserrat</option>
+                                                                            <option value="Nunito" style="font-family: Nunito;">Nunito</option>
+                                                                            <option value="Raleway" style="font-family: Raleway;">Raleway</option>
+                                                                            <option value="Ubuntu" style="font-family: Ubuntu;">Ubuntu</option>
+                                                                            <option value="Inter" style="font-family: Inter;">Inter</option>
+                                                                            <option value="Work Sans" style="font-family: 'Work Sans';">Work Sans</option>
+                                                                            <option value="Source Sans Pro" style="font-family: 'Source Sans Pro';">Source Sans Pro</option>
+                                                                            <option value="IBM Plex Sans" style="font-family: 'IBM Plex Sans';">IBM Plex Sans</option>
+                                                                            <option value="Fira Sans" style="font-family: 'Fira Sans';">Fira Sans</option>
+                                                                            <option value="Rubik" style="font-family: Rubik;">Rubik</option>
+                                                                            <option value="DM Sans" style="font-family: 'DM Sans';">DM Sans</option>
+                                                                        </optgroup>
 
-                                                <!-- Header Editor -->
-                                                <div class="col-md-6 form-section">
-                                                    <div class="d-flex justify-content-between align-items-center mb-2">
-                                                        <label class="col-form-label fontweight mb-0 d-flex align-items-center">
-                                                            <i class="fas fa-align-left me-2"></i> Body
-                                                        </label>
-                                                        <label class="col-form-label fontweight reference-label mb-0 d-flex align-items-center"
-                                                            data-bs-toggle="modal" data-bs-target="#referenceModal"
-                                                            style="cursor: pointer; white-space: nowrap;margin-left:3px;">
-                                                            <i class="fas fa-link me-1 text-dark"></i> Reference Code
-                                                        </label>
-                                                    </div>
-                                                    <div class="editor-container">
-                                                        <div class="editor-toolbar">
-                                                            <button type="button" class="toolbar-btn" data-command="bold"
-                                                                data-editor="header">
-                                                                <i class="fas fa-bold"></i>
-                                                            </button>
-                                                            <button type="button" class="toolbar-btn" data-command="italic"
-                                                                data-editor="header">
-                                                                <i class="fas fa-italic"></i>
-                                                            </button>
-                                                            <button type="button" class="toolbar-btn" data-command="underline"
-                                                                data-editor="header">
-                                                                <i class="fas fa-underline"></i>
-                                                            </button>
-                                                            <div class="toolbar-divider"></div>
-                                                            <button type="button" class="toolbar-btn" data-command="justifyLeft"
-                                                                data-editor="header">
-                                                                <i class="fas fa-align-left"></i>
-                                                            </button>
-                                                            <button type="button" class="toolbar-btn"
-                                                                data-command="justifyCenter" data-editor="header">
-                                                                <i class="fas fa-align-center"></i>
-                                                            </button>
-                                                            <button type="button" class="toolbar-btn"
-                                                                data-command="justifyRight" data-editor="header">
-                                                                <i class="fas fa-align-right"></i>
-                                                            </button>
-                                                            <div class="toolbar-divider"></div>
-                                                            <!-- Font Family Dropdown -->
-                                                            <select class="font-family-select" data-editor="header" data-command="fontName" id="fontFamilySelect">
-                                                                <optgroup label="System Fonts">
-                                                                    <option value="Arial" selected style="font-family: Arial;">Arial</option>
-                                                                    <option value="Times New Roman" style="font-family: 'Times New Roman';">Times New Roman</option>
-                                                                    <option value="Verdana" style="font-family: Verdana;">Verdana</option>
-                                                                    <option value="Tahoma" style="font-family: Tahoma;">Tahoma</option>
-                                                                    <option value="Courier New" style="font-family: 'Courier New';">Courier New</option>
-                                                                    <option value="Georgia" style="font-family: Georgia;">Georgia</option>
-                                                                </optgroup>
+                                                                        <optgroup label="Google Fonts - Elegant">
+                                                                            <option value="Merriweather" style="font-family: Merriweather;">Merriweather</option>
+                                                                            <option value="Playfair Display" style="font-family: 'Playfair Display';">Playfair Display</option>
+                                                                            <option value="Roboto Slab" style="font-family: 'Roboto Slab';">Roboto Slab</option>
+                                                                            <option value="Cormorant Garamond" style="font-family: 'Cormorant Garamond';">Cormorant Garamond</option>
+                                                                            <option value="Bitter" style="font-family: Bitter;">Bitter</option>
+                                                                            <option value="Spectral" style="font-family: Spectral;">Spectral</option>
+                                                                            <option value="Crimson Text" style="font-family: 'Crimson Text';">Crimson Text</option>
+                                                                            <option value="Libre Baskerville" style="font-family: 'Libre Baskerville';">Libre Baskerville</option>
+                                                                            <option value="PT Serif" style="font-family: 'PT Serif';">PT Serif</option>
+                                                                        </optgroup>
 
-                                                                <optgroup label="Google Fonts - Professional">
-                                                                    <option value="Roboto" style="font-family: Roboto;">Roboto</option>
-                                                                    <option value="Open Sans" style="font-family: 'Open Sans';">Open Sans</option>
-                                                                    <option value="Lato" style="font-family: Lato;">Lato</option>
-                                                                    <option value="Poppins" style="font-family: Poppins;">Poppins</option>
-                                                                    <option value="Montserrat" style="font-family: Montserrat;">Montserrat</option>
-                                                                    <option value="Nunito" style="font-family: Nunito;">Nunito</option>
-                                                                    <option value="Raleway" style="font-family: Raleway;">Raleway</option>
-                                                                    <option value="Ubuntu" style="font-family: Ubuntu;">Ubuntu</option>
-                                                                    <option value="Inter" style="font-family: Inter;">Inter</option>
-                                                                    <option value="Work Sans" style="font-family: 'Work Sans';">Work Sans</option>
-                                                                    <option value="Source Sans Pro" style="font-family: 'Source Sans Pro';">Source Sans Pro</option>
-                                                                    <option value="IBM Plex Sans" style="font-family: 'IBM Plex Sans';">IBM Plex Sans</option>
-                                                                    <option value="Fira Sans" style="font-family: 'Fira Sans';">Fira Sans</option>
-                                                                    <option value="Rubik" style="font-family: Rubik;">Rubik</option>
-                                                                    <option value="DM Sans" style="font-family: 'DM Sans';">DM Sans</option>
-                                                                </optgroup>
+                                                                        <optgroup label="Google Fonts - Creative / Handwriting">
+                                                                            <option value="Pacifico" style="font-family: Pacifico;">Pacifico</option>
+                                                                            <option value="Dancing Script" style="font-family: 'Dancing Script';">Dancing Script</option>
+                                                                            <option value="Great Vibes" style="font-family: 'Great Vibes';">Great Vibes</option>
+                                                                            <option value="Satisfy" style="font-family: Satisfy;">Satisfy</option>
+                                                                            <option value="Shadows Into Light" style="font-family: 'Shadows Into Light';">Shadows Into Light</option>
+                                                                            <option value="Amatic SC" style="font-family: 'Amatic SC';">Amatic SC</option>
+                                                                            <option value="Kaushan Script" style="font-family: 'Kaushan Script';">Kaushan Script</option>
+                                                                            <option value="Caveat" style="font-family: Caveat;">Caveat</option>
+                                                                            <option value="Patrick Hand" style="font-family: 'Patrick Hand';">Patrick Hand</option>
+                                                                            <option value="Indie Flower" style="font-family: 'Indie Flower';">Indie Flower</option>
+                                                                        </optgroup>
 
-                                                                <optgroup label="Google Fonts - Elegant">
-                                                                    <option value="Merriweather" style="font-family: Merriweather;">Merriweather</option>
-                                                                    <option value="Playfair Display" style="font-family: 'Playfair Display';">Playfair Display</option>
-                                                                    <option value="Roboto Slab" style="font-family: 'Roboto Slab';">Roboto Slab</option>
-                                                                    <option value="Cormorant Garamond" style="font-family: 'Cormorant Garamond';">Cormorant Garamond</option>
-                                                                    <option value="Bitter" style="font-family: Bitter;">Bitter</option>
-                                                                    <option value="Spectral" style="font-family: Spectral;">Spectral</option>
-                                                                    <option value="Crimson Text" style="font-family: 'Crimson Text';">Crimson Text</option>
-                                                                    <option value="Libre Baskerville" style="font-family: 'Libre Baskerville';">Libre Baskerville</option>
-                                                                    <option value="PT Serif" style="font-family: 'PT Serif';">PT Serif</option>
-                                                                </optgroup>
+                                                                        <optgroup label="Google Fonts - Fun / Display">
+                                                                            <option value="Oswald" style="font-family: Oswald;">Oswald</option>
+                                                                            <option value="Anton" style="font-family: Anton;">Anton</option>
+                                                                            <option value="Bebas Neue" style="font-family: 'Bebas Neue';">Bebas Neue</option>
+                                                                            <option value="Lobster" style="font-family: Lobster;">Lobster</option>
+                                                                            <option value="Fredoka" style="font-family: Fredoka;">Fredoka</option>
+                                                                            <option value="Baloo 2" style="font-family: 'Baloo 2';">Baloo 2</option>
+                                                                            <option value="Chewy" style="font-family: Chewy;">Chewy</option>
+                                                                            <option value="Luckiest Guy" style="font-family: 'Luckiest Guy';">Luckiest Guy</option>
 
-                                                                <optgroup label="Google Fonts - Creative / Handwriting">
-                                                                    <option value="Pacifico" style="font-family: Pacifico;">Pacifico</option>
-                                                                    <option value="Dancing Script" style="font-family: 'Dancing Script';">Dancing Script</option>
-                                                                    <option value="Great Vibes" style="font-family: 'Great Vibes';">Great Vibes</option>
-                                                                    <option value="Satisfy" style="font-family: Satisfy;">Satisfy</option>
-                                                                    <option value="Shadows Into Light" style="font-family: 'Shadows Into Light';">Shadows Into Light</option>
-                                                                    <option value="Amatic SC" style="font-family: 'Amatic SC';">Amatic SC</option>
-                                                                    <option value="Kaushan Script" style="font-family: 'Kaushan Script';">Kaushan Script</option>
-                                                                    <option value="Caveat" style="font-family: Caveat;">Caveat</option>
-                                                                    <option value="Patrick Hand" style="font-family: 'Patrick Hand';">Patrick Hand</option>
-                                                                    <option value="Indie Flower" style="font-family: 'Indie Flower';">Indie Flower</option>
-                                                                </optgroup>
+                                                                        </optgroup>
+                                                                    </select>
 
-                                                                <optgroup label="Google Fonts - Fun / Display">
-                                                                    <option value="Oswald" style="font-family: Oswald;">Oswald</option>
-                                                                    <option value="Anton" style="font-family: Anton;">Anton</option>
-                                                                    <option value="Bebas Neue" style="font-family: 'Bebas Neue';">Bebas Neue</option>
-                                                                    <option value="Lobster" style="font-family: Lobster;">Lobster</option>
-                                                                    <option value="Fredoka" style="font-family: Fredoka;">Fredoka</option>
-                                                                    <option value="Baloo 2" style="font-family: 'Baloo 2';">Baloo 2</option>
-                                                                    <option value="Chewy" style="font-family: Chewy;">Chewy</option>
-                                                                    <option value="Luckiest Guy" style="font-family: 'Luckiest Guy';">Luckiest Guy</option>
-
-                                                                </optgroup>
-                                                            </select>
-
-                                                            <!-- Font Size -->
-                                                            <select class="font-size-select" data-editor="header"
-                                                                data-command="fontSize">
-                                                                <option value="1">10px</option>
-                                                                <option value="2">13px</option>
-                                                                <option value="3" selected>16px</option>
-                                                                <option value="4">18px</option>
-                                                                <option value="5">24px</option>
-                                                                <option value="6">32px</option>
-                                                                <option value="7">48px</option>
-                                                            </select>
+                                                                    <!-- Font Size -->
+                                                                    <select class="font-size-select" data-editor="header"
+                                                                        data-command="fontSize">
+                                                                        <option value="1">10px</option>
+                                                                        <option value="2">13px</option>
+                                                                        <option value="3" selected>16px</option>
+                                                                        <option value="4">18px</option>
+                                                                        <option value="5">24px</option>
+                                                                        <option value="6">32px</option>
+                                                                        <option value="7">48px</option>
+                                                                    </select>
 
 
 
-                                                            <div class="color-picker-container">
-                                                                <div class="color-picker-btn" id="headerColorBtn"></div>
-                                                                <div class="color-palette" id="headerColorPalette">
-                                                                    <div class="color-palette-header">Theme Colors</div>
-                                                                    <div class="color-grid" id="headerThemeColors"></div>
+                                                                    <div class="color-picker-container">
+                                                                        <div class="color-picker-btn" id="headerColorBtn"></div>
+                                                                        <div class="color-palette" id="headerColorPalette">
+                                                                            <div class="color-palette-header">Theme Colors</div>
+                                                                            <div class="color-grid" id="headerThemeColors"></div>
 
-                                                                    <div class="color-palette-header">Standard Colors</div>
-                                                                    <div class="color-grid" id="headerStandardColors"></div>
+                                                                            <div class="color-palette-header">Standard Colors</div>
+                                                                            <div class="color-grid" id="headerStandardColors"></div>
 
-                                                                    <div class="custom-color-section">
-                                                                        <div class="color-palette-header">Custom Color</div>
-                                                                        <input type="color" class="custom-color-input" id="headerCustomColor" value="#000000">
-                                                                        <div class="color-preview">
-                                                                            <div class="color-preview-box" id="headerColorPreview"></div>
-                                                                            <span id="headerColorValue">#000000</span>
+                                                                            <div class="custom-color-section">
+                                                                                <div class="color-palette-header">Custom Color</div>
+                                                                                <input type="color" class="custom-color-input" id="headerCustomColor" value="#000000">
+                                                                                <div class="color-preview">
+                                                                                    <div class="color-preview-box" id="headerColorPreview"></div>
+                                                                                    <span id="headerColorValue">#000000</span>
+                                                                                </div>
+                                                                            </div>
                                                                         </div>
                                                                     </div>
+
+
                                                                 </div>
+                                                                <div class="editor-content" contenteditable="true"
+                                                                    data-placeholder="Enter Body content..." id="headerEditor"></div>
                                                             </div>
-
-
                                                         </div>
-                                                        <div class="editor-content" contenteditable="true"
-                                                            data-placeholder="Enter Body content..." id="headerEditor"></div>
-                                                    </div>
-                                                </div>
 
-                                                <!-- Footer Editor -->
-                                                <div class="col-md-6 form-section">
-                                                    <label class="col-form-label fontweight">
-                                                        <i class="fas fa-file-contract me-2"></i> Terms & Conditions
-                                                    </label>
-                                                    <div class="editor-container">
-                                                        <div class="editor-toolbar">
-                                                            <button type="button" class="toolbar-btn" data-command="bold"
-                                                                data-editor="footer">
-                                                                <i class="fas fa-bold"></i>
-                                                            </button>
-                                                            <button type="button" class="toolbar-btn" data-command="italic"
-                                                                data-editor="footer">
-                                                                <i class="fas fa-italic"></i>
-                                                            </button>
-                                                            <button type="button" class="toolbar-btn" data-command="underline"
-                                                                data-editor="footer">
-                                                                <i class="fas fa-underline"></i>
-                                                            </button>
-                                                            <div class="toolbar-divider"></div>
-                                                            <button type="button" class="toolbar-btn" data-command="justifyLeft"
-                                                                data-editor="footer">
-                                                                <i class="fas fa-align-left"></i>
-                                                            </button>
-                                                            <button type="button" class="toolbar-btn"
-                                                                data-command="justifyCenter" data-editor="footer">
-                                                                <i class="fas fa-align-center"></i>
-                                                            </button>
-                                                            <button type="button" class="toolbar-btn"
-                                                                data-command="justifyRight" data-editor="footer">
-                                                                <i class="fas fa-align-right"></i>
-                                                            </button>
-                                                            <div class="toolbar-divider"></div>
+                                                        <!-- Footer Editor -->
+                                                        <div class="col-md-6 form-section">
+                                                            <label class="col-form-label fontweight">
+                                                                <i class="fas fa-file-contract me-2"></i> Terms & Conditions
+                                                            </label>
+                                                            <div class="editor-container">
+                                                                <div class="editor-toolbar">
+                                                                    <button type="button" class="toolbar-btn" data-command="bold"
+                                                                        data-editor="footer">
+                                                                        <i class="fas fa-bold"></i>
+                                                                    </button>
+                                                                    <button type="button" class="toolbar-btn" data-command="italic"
+                                                                        data-editor="footer">
+                                                                        <i class="fas fa-italic"></i>
+                                                                    </button>
+                                                                    <button type="button" class="toolbar-btn" data-command="underline"
+                                                                        data-editor="footer">
+                                                                        <i class="fas fa-underline"></i>
+                                                                    </button>
+                                                                    <div class="toolbar-divider"></div>
+                                                                    <button type="button" class="toolbar-btn" data-command="justifyLeft"
+                                                                        data-editor="footer">
+                                                                        <i class="fas fa-align-left"></i>
+                                                                    </button>
+                                                                    <button type="button" class="toolbar-btn"
+                                                                        data-command="justifyCenter" data-editor="footer">
+                                                                        <i class="fas fa-align-center"></i>
+                                                                    </button>
+                                                                    <button type="button" class="toolbar-btn"
+                                                                        data-command="justifyRight" data-editor="footer">
+                                                                        <i class="fas fa-align-right"></i>
+                                                                    </button>
+                                                                    <div class="toolbar-divider"></div>
 
-                                                            <!-- Font Family Dropdown -->
-                                                            <select class="font-family-select" data-editor="header" data-command="fontName" id="fontFamilySelect">
-                                                                <optgroup label="System Fonts">
-                                                                    <option value="Arial" selected style="font-family: Arial;">Arial</option>
-                                                                    <option value="Times New Roman" style="font-family: 'Times New Roman';">Times New Roman</option>
-                                                                    <option value="Verdana" style="font-family: Verdana;">Verdana</option>
-                                                                    <option value="Tahoma" style="font-family: Tahoma;">Tahoma</option>
-                                                                    <option value="Courier New" style="font-family: 'Courier New';">Courier New</option>
-                                                                    <option value="Georgia" style="font-family: Georgia;">Georgia</option>
-                                                                </optgroup>
+                                                                    <!-- Font Family Dropdown -->
+                                                                    <select class="font-family-select" data-editor="header" data-command="fontName" id="fontFamilySelect">
+                                                                        <optgroup label="System Fonts">
+                                                                            <option value="Arial" selected style="font-family: Arial;">Arial</option>
+                                                                            <option value="Times New Roman" style="font-family: 'Times New Roman';">Times New Roman</option>
+                                                                            <option value="Verdana" style="font-family: Verdana;">Verdana</option>
+                                                                            <option value="Tahoma" style="font-family: Tahoma;">Tahoma</option>
+                                                                            <option value="Courier New" style="font-family: 'Courier New';">Courier New</option>
+                                                                            <option value="Georgia" style="font-family: Georgia;">Georgia</option>
+                                                                        </optgroup>
 
-                                                                <optgroup label="Google Fonts - Professional">
-                                                                    <option value="Roboto" style="font-family: Roboto;">Roboto</option>
-                                                                    <option value="Open Sans" style="font-family: 'Open Sans';">Open Sans</option>
-                                                                    <option value="Lato" style="font-family: Lato;">Lato</option>
-                                                                    <option value="Poppins" style="font-family: Poppins;">Poppins</option>
-                                                                    <option value="Montserrat" style="font-family: Montserrat;">Montserrat</option>
-                                                                    <option value="Nunito" style="font-family: Nunito;">Nunito</option>
-                                                                    <option value="Raleway" style="font-family: Raleway;">Raleway</option>
-                                                                    <option value="Ubuntu" style="font-family: Ubuntu;">Ubuntu</option>
-                                                                    <option value="Inter" style="font-family: Inter;">Inter</option>
-                                                                    <option value="Work Sans" style="font-family: 'Work Sans';">Work Sans</option>
-                                                                    <option value="Source Sans Pro" style="font-family: 'Source Sans Pro';">Source Sans Pro</option>
-                                                                    <option value="IBM Plex Sans" style="font-family: 'IBM Plex Sans';">IBM Plex Sans</option>
-                                                                    <option value="Fira Sans" style="font-family: 'Fira Sans';">Fira Sans</option>
-                                                                    <option value="Rubik" style="font-family: Rubik;">Rubik</option>
-                                                                    <option value="DM Sans" style="font-family: 'DM Sans';">DM Sans</option>
-                                                                </optgroup>
+                                                                        <optgroup label="Google Fonts - Professional">
+                                                                            <option value="Roboto" style="font-family: Roboto;">Roboto</option>
+                                                                            <option value="Open Sans" style="font-family: 'Open Sans';">Open Sans</option>
+                                                                            <option value="Lato" style="font-family: Lato;">Lato</option>
+                                                                            <option value="Poppins" style="font-family: Poppins;">Poppins</option>
+                                                                            <option value="Montserrat" style="font-family: Montserrat;">Montserrat</option>
+                                                                            <option value="Nunito" style="font-family: Nunito;">Nunito</option>
+                                                                            <option value="Raleway" style="font-family: Raleway;">Raleway</option>
+                                                                            <option value="Ubuntu" style="font-family: Ubuntu;">Ubuntu</option>
+                                                                            <option value="Inter" style="font-family: Inter;">Inter</option>
+                                                                            <option value="Work Sans" style="font-family: 'Work Sans';">Work Sans</option>
+                                                                            <option value="Source Sans Pro" style="font-family: 'Source Sans Pro';">Source Sans Pro</option>
+                                                                            <option value="IBM Plex Sans" style="font-family: 'IBM Plex Sans';">IBM Plex Sans</option>
+                                                                            <option value="Fira Sans" style="font-family: 'Fira Sans';">Fira Sans</option>
+                                                                            <option value="Rubik" style="font-family: Rubik;">Rubik</option>
+                                                                            <option value="DM Sans" style="font-family: 'DM Sans';">DM Sans</option>
+                                                                        </optgroup>
 
-                                                                <optgroup label="Google Fonts - Elegant">
-                                                                    <option value="Merriweather" style="font-family: Merriweather;">Merriweather</option>
-                                                                    <option value="Playfair Display" style="font-family: 'Playfair Display';">Playfair Display</option>
-                                                                    <option value="Roboto Slab" style="font-family: 'Roboto Slab';">Roboto Slab</option>
-                                                                    <option value="Cormorant Garamond" style="font-family: 'Cormorant Garamond';">Cormorant Garamond</option>
-                                                                    <option value="Bitter" style="font-family: Bitter;">Bitter</option>
-                                                                    <option value="Spectral" style="font-family: Spectral;">Spectral</option>
-                                                                    <option value="Crimson Text" style="font-family: 'Crimson Text';">Crimson Text</option>
-                                                                    <option value="Libre Baskerville" style="font-family: 'Libre Baskerville';">Libre Baskerville</option>
-                                                                    <option value="PT Serif" style="font-family: 'PT Serif';">PT Serif</option>
-                                                                </optgroup>
+                                                                        <optgroup label="Google Fonts - Elegant">
+                                                                            <option value="Merriweather" style="font-family: Merriweather;">Merriweather</option>
+                                                                            <option value="Playfair Display" style="font-family: 'Playfair Display';">Playfair Display</option>
+                                                                            <option value="Roboto Slab" style="font-family: 'Roboto Slab';">Roboto Slab</option>
+                                                                            <option value="Cormorant Garamond" style="font-family: 'Cormorant Garamond';">Cormorant Garamond</option>
+                                                                            <option value="Bitter" style="font-family: Bitter;">Bitter</option>
+                                                                            <option value="Spectral" style="font-family: Spectral;">Spectral</option>
+                                                                            <option value="Crimson Text" style="font-family: 'Crimson Text';">Crimson Text</option>
+                                                                            <option value="Libre Baskerville" style="font-family: 'Libre Baskerville';">Libre Baskerville</option>
+                                                                            <option value="PT Serif" style="font-family: 'PT Serif';">PT Serif</option>
+                                                                        </optgroup>
 
-                                                                <optgroup label="Google Fonts - Creative / Handwriting">
-                                                                    <option value="Pacifico" style="font-family: Pacifico;">Pacifico</option>
-                                                                    <option value="Dancing Script" style="font-family: 'Dancing Script';">Dancing Script</option>
-                                                                    <option value="Great Vibes" style="font-family: 'Great Vibes';">Great Vibes</option>
-                                                                    <option value="Satisfy" style="font-family: Satisfy;">Satisfy</option>
-                                                                    <option value="Shadows Into Light" style="font-family: 'Shadows Into Light';">Shadows Into Light</option>
-                                                                    <option value="Amatic SC" style="font-family: 'Amatic SC';">Amatic SC</option>
-                                                                    <option value="Kaushan Script" style="font-family: 'Kaushan Script';">Kaushan Script</option>
-                                                                    <option value="Caveat" style="font-family: Caveat;">Caveat</option>
-                                                                    <option value="Patrick Hand" style="font-family: 'Patrick Hand';">Patrick Hand</option>
-                                                                    <option value="Indie Flower" style="font-family: 'Indie Flower';">Indie Flower</option>
-                                                                </optgroup>
+                                                                        <optgroup label="Google Fonts - Creative / Handwriting">
+                                                                            <option value="Pacifico" style="font-family: Pacifico;">Pacifico</option>
+                                                                            <option value="Dancing Script" style="font-family: 'Dancing Script';">Dancing Script</option>
+                                                                            <option value="Great Vibes" style="font-family: 'Great Vibes';">Great Vibes</option>
+                                                                            <option value="Satisfy" style="font-family: Satisfy;">Satisfy</option>
+                                                                            <option value="Shadows Into Light" style="font-family: 'Shadows Into Light';">Shadows Into Light</option>
+                                                                            <option value="Amatic SC" style="font-family: 'Amatic SC';">Amatic SC</option>
+                                                                            <option value="Kaushan Script" style="font-family: 'Kaushan Script';">Kaushan Script</option>
+                                                                            <option value="Caveat" style="font-family: Caveat;">Caveat</option>
+                                                                            <option value="Patrick Hand" style="font-family: 'Patrick Hand';">Patrick Hand</option>
+                                                                            <option value="Indie Flower" style="font-family: 'Indie Flower';">Indie Flower</option>
+                                                                        </optgroup>
 
-                                                                <optgroup label="Google Fonts - Fun / Display">
-                                                                    <option value="Oswald" style="font-family: Oswald;">Oswald</option>
-                                                                    <option value="Anton" style="font-family: Anton;">Anton</option>
-                                                                    <option value="Bebas Neue" style="font-family: 'Bebas Neue';">Bebas Neue</option>
-                                                                    <option value="Lobster" style="font-family: Lobster;">Lobster</option>
-                                                                    <option value="Fredoka" style="font-family: Fredoka;">Fredoka</option>
-                                                                    <option value="Baloo 2" style="font-family: 'Baloo 2';">Baloo 2</option>
-                                                                    <option value="Chewy" style="font-family: Chewy;">Chewy</option>
-                                                                    <option value="Luckiest Guy" style="font-family: 'Luckiest Guy';">Luckiest Guy</option>
+                                                                        <optgroup label="Google Fonts - Fun / Display">
+                                                                            <option value="Oswald" style="font-family: Oswald;">Oswald</option>
+                                                                            <option value="Anton" style="font-family: Anton;">Anton</option>
+                                                                            <option value="Bebas Neue" style="font-family: 'Bebas Neue';">Bebas Neue</option>
+                                                                            <option value="Lobster" style="font-family: Lobster;">Lobster</option>
+                                                                            <option value="Fredoka" style="font-family: Fredoka;">Fredoka</option>
+                                                                            <option value="Baloo 2" style="font-family: 'Baloo 2';">Baloo 2</option>
+                                                                            <option value="Chewy" style="font-family: Chewy;">Chewy</option>
+                                                                            <option value="Luckiest Guy" style="font-family: 'Luckiest Guy';">Luckiest Guy</option>
 
-                                                                </optgroup>
-                                                            </select>
+                                                                        </optgroup>
+                                                                    </select>
 
-                                                            <!-- Font Size -->
-                                                            <select class="font-size-select" data-editor="footer"
-                                                                data-command="fontSize">
-                                                                <option value="1">10px</option>
-                                                                <option value="2">13px</option>
-                                                                <option value="3" selected>16px</option>
-                                                                <option value="4">18px</option>
-                                                                <option value="5">24px</option>
-                                                                <option value="6">32px</option>
-                                                                <option value="7">48px</option>
-                                                            </select>
+                                                                    <!-- Font Size -->
+                                                                    <select class="font-size-select" data-editor="footer"
+                                                                        data-command="fontSize">
+                                                                        <option value="1">10px</option>
+                                                                        <option value="2">13px</option>
+                                                                        <option value="3" selected>16px</option>
+                                                                        <option value="4">18px</option>
+                                                                        <option value="5">24px</option>
+                                                                        <option value="6">32px</option>
+                                                                        <option value="7">48px</option>
+                                                                    </select>
 
 
 
 
-                                                            <div class="color-picker-container">
-                                                                <div class="color-picker-btn" id="footerColorBtn"></div>
-                                                                <div class="color-palette" id="footerColorPalette">
-                                                                    <div class="color-palette-header">Theme Colors</div>
-                                                                    <div class="color-grid" id="footerThemeColors"></div>
+                                                                    <div class="color-picker-container">
+                                                                        <div class="color-picker-btn" id="footerColorBtn"></div>
+                                                                        <div class="color-palette" id="footerColorPalette">
+                                                                            <div class="color-palette-header">Theme Colors</div>
+                                                                            <div class="color-grid" id="footerThemeColors"></div>
 
-                                                                    <div class="color-palette-header">Standard Colors</div>
-                                                                    <div class="color-grid" id="footerStandardColors"></div>
+                                                                            <div class="color-palette-header">Standard Colors</div>
+                                                                            <div class="color-grid" id="footerStandardColors"></div>
 
-                                                                    <div class="custom-color-section">
-                                                                        <div class="color-palette-header">Custom Color</div>
-                                                                        <input type="color" class="custom-color-input" id="footerCustomColor" value="#000000">
-                                                                        <div class="color-preview">
-                                                                            <div class="color-preview-box" id="footerColorPreview"></div>
-                                                                            <span id="footerColorValue">#000000</span>
+                                                                            <div class="custom-color-section">
+                                                                                <div class="color-palette-header">Custom Color</div>
+                                                                                <input type="color" class="custom-color-input" id="footerCustomColor" value="#000000">
+                                                                                <div class="color-preview">
+                                                                                    <div class="color-preview-box" id="footerColorPreview"></div>
+                                                                                    <span id="footerColorValue">#000000</span>
+                                                                                </div>
+                                                                            </div>
                                                                         </div>
                                                                     </div>
-                                                                </div>
-                                                            </div>
 
+                                                                </div>
+                                                                <div class="editor-content" contenteditable="true"
+                                                                    data-placeholder="Enter Terms & Conditions content..." id="footerEditor"></div>
+                                                            </div>
                                                         </div>
-                                                        <div class="editor-content" contenteditable="true"
-                                                            data-placeholder="Enter Terms & Conditions content..." id="footerEditor"></div>
                                                     </div>
                                                 </div>
                                             </div>
+
+
                                         </div>
-                                    </div>
 
-
-                                </div>
-
-                                <div class="row">
-                                    <div class="col-md-12 mb-3 col-sm-12 col-lg-12">
-                                        <div class="container-design ">
-                                            <div class="row d-flex align-items-center m-2">
-                                                <div class="col-md-4 col-sm-4 col-lg-2">
-                                                    <div class="form-check">
-                                                        <input class="form-check-input event_type" type="radio"
-                                                            name="quotation_type" id="event" value="Event" checked>
-                                                        <label class="fontweight" for="event">Event</label>
+                                        <div class="row">
+                                            <div class="col-md-12 mb-3 col-sm-12 col-lg-12">
+                                                <div class="container-design ">
+                                                    <div class="row d-flex align-items-center m-2">
+                                                        <div class="col-md-4 col-sm-4 col-lg-2">
+                                                            <div class="form-check">
+                                                                <input class="form-check-input event_type" type="radio"
+                                                                    name="quotation_type" id="event" value="Event" checked>
+                                                                <label class="fontweight" for="event">Event</label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4 col-sm-4 col-lg-2">
+                                                            <div class="form-check">
+                                                                <input class="form-check-input event_type" type="radio"
+                                                                    name="quotation_type" id="ceremony" value="Ceremony">
+                                                                <label class="fontweight"
+                                                                    for="ceremony">Ceremony</label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4 col-sm-4 col-lg-2">
+                                                            <div class="form-check">
+                                                                <input class="form-check-input event_type" type="radio"
+                                                                    name="quotation_type" id="package" value="Package">
+                                                                <label class="fontweight"
+                                                                    for="package">Package</label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4 col-sm-4 col-lg-4" id="packageRadio">
+                                                            <!-- Package Name -->
+                                                            <select class="form-control input-design" name="packageName" id="packageNameDropdown">
+                                                                <option value="" disabled selected>Select Package</option>
+                                                                @foreach($allPackages as $pkg)
+                                                                <option value="{{ $pkg['package_name'] }}" data-type="{{ $pkg['package_type'] }}">
+                                                                    {{ $pkg['package_name'] }} - {{ ucfirst($pkg['package_type']) }}
+                                                                </option>
+                                                                @endforeach
+                                                            </select>
+                                                        </div>
                                                     </div>
-                                                </div>
-                                                <div class="col-md-4 col-sm-4 col-lg-2">
-                                                    <div class="form-check">
-                                                        <input class="form-check-input event_type" type="radio"
-                                                            name="quotation_type" id="ceremony" value="Ceremony">
-                                                        <label class="fontweight"
-                                                            for="ceremony">Ceremony</label>
-                                                    </div>
-                                                </div>
-                                                <div class="col-md-4 col-sm-4 col-lg-2">
-                                                    <div class="form-check">
-                                                        <input class="form-check-input event_type" type="radio"
-                                                            name="quotation_type" id="package" value="Package">
-                                                        <label class="fontweight"
-                                                            for="package">Package</label>
-                                                    </div>
-                                                </div>
-                                                <div class="col-md-4 col-sm-4 col-lg-4" id="packageRadio">
-                                                    <!-- Package Name -->
-                                                    <select class="form-control input-design" name="packageName" id="packageNameDropdown">
-                                                        <option value="" disabled selected>Select Package</option>
-                                                        @foreach($allPackages as $pkg)
-                                                        <option value="{{ $pkg['package_name'] }}" data-type="{{ $pkg['package_type'] }}">
-                                                            {{ $pkg['package_name'] }} - {{ ucfirst($pkg['package_type']) }}
-                                                        </option>
-                                                        @endforeach
-                                                    </select>
-                                                </div>
-                                            </div>
 
-                                            <!-- Package Radio Section Start-->
-                                            <!-- <div class="row align-items-center px-3 mt-4" id="packageRadio"> -->
-                                            <input type="hidden" name="company_id" value="{{ $company_id }}">
-                                            <input type="hidden" name="q_id" id="q_id" value="{{$max_quotation_id}}">
+                                                    <!-- Package Radio Section Start-->
+                                                    <!-- <div class="row align-items-center px-3 mt-4" id="packageRadio"> -->
+                                                    <input type="hidden" name="company_id" value="{{ $company_id }}">
+                                                    <input type="hidden" name="q_id" id="q_id" value="{{$max_quotation_id}}">
 
-                                            <div class="row mt-4" id="packageDetails"
-                                                style="display:none;">
-                                                <div class="col-12">
-                                                    <!-- <h5>Package Details</h5> -->
-                                                    <div id="packageContent" class="mt-4">
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <!-- </div> -->
-                                            <!-- Event and Charges Section -->
-                                            <div class="row" id="eventRadio">
-                                                <!-- Headings Section -->
-                                                <div class="col-12">
-                                                    <div class="table-responsive">
-                                                        <!-- Event and Charges Section -->
+                                                    <div class="row mt-4" id="packageDetails"
+                                                        style="display:none;">
                                                         <div class="col-12">
-                                                            <div class="row d-flex align-items-center m-3">
-                                                                <input type="hidden" name="company_id" id="company_id" value="{{ $company_id }}">
-                                                                <input type="hidden" name="q_id" id="company_id" value="{{$max_quotation_id}}">
-                                                                <div class="col-md-2 col-12 col-form-label">
-                                                                    <label class="fontweight"
-                                                                        for="event_name">Event Name</label>
-                                                                </div>
-                                                                <div class="col-md-2 col-12">
-                                                                    <select class="form-control input-design" id="event_name" name="event_name">
-                                                                        <option value="">Select Event</option>
-
-                                                                        @foreach($events as $event)
-                                                                        <option value="{{ $event['id'] }}"
-                                                                            data-charges="{{ $event['charges'] ?? '' }}"
-                                                                            {{ isset($enquiry['event_id']) && $enquiry['event_id'] == $event['id'] ? 'selected' : '' }}>
-                                                                            {{ $event['name'] }}
-                                                                        </option>
-                                                                        @endforeach
-                                                                    </select>
-
-                                                                </div>
-                                                                <div class="col-md-2 col-12 col-form-label">
-                                                                    <label class="fontweight"
-                                                                        for="Charges">Charges</label>
-                                                                </div>
-                                                                <div class="col-md-2 col-12">
-                                                                    <input type="text"
-                                                                        class="form-control input-design validate-numeric"
-                                                                        id="charges" name="charges" placeholder="Charges" value="{{ $enquiry['quotation']['charges'] ?? '' }}">
-                                                                </div>
-                                                                <div class="col-md-2 col-12 col-form-label">
-                                                                    <label class="fontweight" for="remarks">Remarks</label>
-                                                                </div>
-                                                                <div class="col-md-2 col-12">
-                                                                    <input type="text" class="form-control input-design" id="remarks" name="remarks" placeholder="Remarks">
-                                                                </div>
+                                                            <!-- <h5>Package Details</h5> -->
+                                                            <div id="packageContent" class="mt-4">
                                                             </div>
                                                         </div>
                                                     </div>
-                                                    <table class="table mt-4">
-                                                        <thead>
-                                                            <tr>
-                                                                <th scope="col">Ceremony Name</th>
-                                                                <th scope="col">Service Name</th>
-                                                                <th scope="col">Team Members</th>
-                                                                <th scope="col" class="text-center">
-                                                                    Action
-                                                                </th>
-                                                            </tr>
-                                                        </thead>
-                                                        <tbody id="servicesTableBody">
-                                                            @php
-                                                            $selectedCeremonies = $selectedCeremonies ?? [];
-                                                            @endphp
-                                                            <tr class="ceremony-row" data-ceremony-id="ceremony-0">
-                                                                <td>
-                                                                    <select class="form-control input-design" id="ceremony-0" name="ceremony_name[]">
-                                                                        <option value="" disabled selected>Select Ceremony</option>
-                                                                    </select>
-                                                                </td>
-                                                                <td>
-                                                                    <select class="form-control input-design" name="services[]">
-                                                                        <option value="" disabled selected>Select Service</option>
-                                                                        @foreach($services as $service)
-                                                                        <option value="{{ $service['id']}}">
-                                                                            {{ $service['name']}}
-                                                                        </option>
-                                                                        @endforeach
-                                                                    </select>
-                                                                </td>
-                                                                <td>
-                                                                    <input type="text" name="qty[]" class="form-control input-design validate-numeric" placeholder="Enter Team Members" value="1">
-                                                                </td>
-                                                                <td>
-                                                                    <!-- Add Service Button -->
-                                                                    <button type="button" class="btn btn-sm btn-outline-success add-service-btn">+</button>
-                                                                    <!-- Remove Service Button -->
-                                                                    <button type="button" class="btn btn-sm btn-outline-danger  remove-btn">×</button>
-                                                                </td>
-                                                            </tr>
-                                                        </tbody>
-                                                        <!-- JSON DATA FOR JAVASCRIPT -->
-                                                        <span id="services-data" style="display:none;">@json($services)</span>
-                                                        <span id="ceremony-data" style="display:none;">@json($ceremoniesData)</span>
-                                                    </table>
-                                                </div>
-                                                <div class="text-left">
-                                                    <button type="button" id="addMoreBtn1"
-                                                        class="btn btn-outline-primary add-more-btn add-more-btn-style btn-sm">Add Ceremony
-                                                    </button>
-                                                </div>
-                                            </div>
-                                            <div class="row mt-4" id="ceremonyRadio" style="display: none;">
-                                                <div class="col-12">
-                                                    <div class="table-responsive">
-                                                        <table class="table">
-                                                            <thead>
-                                                                <tr>
-                                                                    <th scope="col">Ceremony Name</th>
-                                                                    <th scope="col">Service Name</th>
-                                                                    <th scope="col">Price</th>
-                                                                    <th scope="col">Quantity</th>
-                                                                    <th scope="col">Total</th>
-                                                                    <th scope="col" class="text-center">
-                                                                        Action
-                                                                    </th>
-                                                                </tr>
-                                                            </thead>
-                                                            <tbody id="ceremonyTableBody">
-                                                                <tr class="ceremony-row" data-ceremony-id="ceremony-0">
-                                                                    <td>
-                                                                        <select class="form-control input-design" name="ceremony_name[]">
-                                                                            <option value="" disabled selected>Select Ceremony</option>
-                                                                            @foreach($ceremoniesData as $ceremony)
-                                                                            <option value="{{ $ceremony['id']}}">
-                                                                                {{ $ceremony['name']}}
-                                                                            </option>
-                                                                            @endforeach
-                                                                        </select>
-                                                                    </td>
-                                                                    <td>
-                                                                        <select class="form-control input-design service-select" name="services[]">
-                                                                            <option value="" disabled selected>Select Service</option>
-                                                                            @foreach($services as $service)
-                                                                            <option value="{{ $service['id']}}" data-prices="{{ $service['charges'] ?? '' }}">
-                                                                                {{ $service['name']}}
-                                                                            </option>
-                                                                            @endforeach
-                                                                        </select>
-                                                                    </td>
-                                                                    <td>
-                                                                        <input type="text" name="price[]"
-                                                                            class="form-control input-design validate-numeric price-input"
-                                                                            placeholder="Enter Price">
-                                                                    </td>
-                                                                    <td>
-                                                                        <input type="text" name="qty[]"
-                                                                            class="form-control input-design validate-numeric qty-input"
-                                                                            placeholder="Enter Quantity" value="1">
-                                                                    </td>
-                                                                    <td>
-                                                                        <input type="text" name="total[]"
-                                                                            class="form-control input-design total-input validate-numeric"
-                                                                            placeholder="Enter Total">
-                                                                    </td>
-                                                                    <td>
-                                                                        <button class="btn btn-sm btn-outline-success add-service-btn">+</button>
-                                                                        <button class="btn btn-sm btn-outline-danger remove-btn">×</button>
-                                                                    </td>
-                                                                </tr>
-                                                            </tbody>
-                                                            <tfoot>
-                                                                <td></td>
-                                                                <td></td>
-                                                                <td></td>
-                                                                <th scope="col" class="fs-5 text-end"> Grand
-                                                                    Total :
-                                                                </th>
-                                                                <td><input type="text" name="grand_total"
-                                                                        id="grandTotal"
-                                                                        class="form-control input-design validate-numeric"
-                                                                        readonly></td>
-                                                            </tfoot>
-                                                        </table>
+                                                    <!-- </div> -->
+                                                    <!-- Event and Charges Section -->
+                                                    <div class="row" id="eventRadio">
+                                                        <!-- Headings Section -->
+                                                        <div class="col-12">
+                                                            <div class="table-responsive">
+                                                                <!-- Event and Charges Section -->
+                                                                <div class="col-12">
+                                                                    <div class="row d-flex align-items-center m-3">
+                                                                        <input type="hidden" name="company_id" id="company_id" value="{{ $company_id }}">
+                                                                        <input type="hidden" name="q_id" id="company_id" value="{{$max_quotation_id}}">
+                                                                        <div class="col-md-2 col-12 col-form-label">
+                                                                            <label class="fontweight"
+                                                                                for="event_name">Event Name</label>
+                                                                        </div>
+                                                                        <div class="col-md-2 col-12">
+                                                                            <select class="form-control input-design" id="event_name" name="event_name">
+                                                                                <option value="">Select Event</option>
+
+                                                                                @foreach($events as $event)
+                                                                                <option value="{{ $event['id'] }}"
+                                                                                    data-charges="{{ $event['charges'] ?? '' }}"
+                                                                                    {{ isset($enquiry['event_id']) && $enquiry['event_id'] == $event['id'] ? 'selected' : '' }}>
+                                                                                    {{ $event['name'] }}
+                                                                                </option>
+                                                                                @endforeach
+                                                                            </select>
+
+                                                                        </div>
+                                                                        <div class="col-md-2 col-12 col-form-label">
+                                                                            <label class="fontweight"
+                                                                                for="Charges">Charges</label>
+                                                                        </div>
+                                                                        <div class="col-md-2 col-12">
+                                                                            <input type="text"
+                                                                                class="form-control input-design validate-numeric"
+                                                                                id="charges" name="charges" placeholder="Charges" value="{{ $enquiry['quotation']['charges'] ?? '' }}">
+                                                                        </div>
+                                                                        <div class="col-md-2 col-12 col-form-label">
+                                                                            <label class="fontweight" for="remarks">Remarks</label>
+                                                                        </div>
+                                                                        <div class="col-md-2 col-12">
+                                                                            <input type="text" class="form-control input-design" id="remarks" name="remarks" placeholder="Remarks">
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <table class="table mt-4">
+                                                                <thead>
+                                                                    <tr>
+                                                                        <th scope="col">Ceremony Name</th>
+                                                                        <th scope="col">Service Name</th>
+                                                                        <th scope="col">Team Members</th>
+                                                                        <th scope="col" class="text-center">
+                                                                            Action
+                                                                        </th>
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody id="servicesTableBody">
+                                                                    @php
+                                                                    $selectedCeremonies = $selectedCeremonies ?? [];
+                                                                    @endphp
+                                                                    <tr class="ceremony-row" data-ceremony-id="ceremony-0">
+                                                                        <td>
+                                                                            <select class="form-control input-design" id="ceremony-0" name="ceremony_name[]">
+                                                                                <option value="" disabled selected>Select Ceremony</option>
+                                                                            </select>
+                                                                        </td>
+                                                                        <td>
+                                                                            <select class="form-control input-design" name="services[]">
+                                                                                <option value="" disabled selected>Select Service</option>
+                                                                                @foreach($services as $service)
+                                                                                <option value="{{ $service['id']}}">
+                                                                                    {{ $service['name']}}
+                                                                                </option>
+                                                                                @endforeach
+                                                                            </select>
+                                                                        </td>
+                                                                        <td>
+                                                                            <input type="text" name="qty[]" class="form-control input-design validate-numeric" placeholder="Enter Team Members" value="1">
+                                                                        </td>
+                                                                        <td>
+                                                                            <!-- Add Service Button -->
+                                                                            <button type="button" class="btn btn-sm btn-outline-success add-service-btn">+</button>
+                                                                            <!-- Remove Service Button -->
+                                                                            <button type="button" class="btn btn-sm btn-outline-danger  remove-btn">×</button>
+                                                                        </td>
+                                                                    </tr>
+                                                                </tbody>
+                                                                <!-- JSON DATA FOR JAVASCRIPT -->
+                                                                <span id="services-data" style="display:none;">@json($services)</span>
+                                                                <span id="ceremony-data" style="display:none;">@json($ceremoniesData)</span>
+                                                            </table>
+                                                        </div>
+                                                        <div class="text-left">
+                                                            <button type="button" id="addMoreBtn1"
+                                                                class="btn btn-outline-primary add-more-btn add-more-btn-style btn-sm">Add Ceremony
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row mt-4" id="ceremonyRadio" style="display: none;">
+                                                        <div class="col-12">
+                                                            <div class="table-responsive">
+                                                                <table class="table">
+                                                                    <thead>
+                                                                        <tr>
+                                                                            <th scope="col">Ceremony Name</th>
+                                                                            <th scope="col">Service Name</th>
+                                                                            <th scope="col">Price</th>
+                                                                            <th scope="col">Quantity</th>
+                                                                            <th scope="col">Total</th>
+                                                                            <th scope="col" class="text-center">
+                                                                                Action
+                                                                            </th>
+                                                                        </tr>
+                                                                    </thead>
+                                                                    <tbody id="ceremonyTableBody">
+                                                                        <tr class="ceremony-row" data-ceremony-id="ceremony-0">
+                                                                            <td>
+                                                                                <select class="form-control input-design" name="ceremony_name[]">
+                                                                                    <option value="" disabled selected>Select Ceremony</option>
+                                                                                    @foreach($ceremoniesData as $ceremony)
+                                                                                    <option value="{{ $ceremony['id']}}">
+                                                                                        {{ $ceremony['name']}}
+                                                                                    </option>
+                                                                                    @endforeach
+                                                                                </select>
+                                                                            </td>
+                                                                            <td>
+                                                                                <select class="form-control input-design service-select" name="services[]">
+                                                                                    <option value="" disabled selected>Select Service</option>
+                                                                                    @foreach($services as $service)
+                                                                                    <option value="{{ $service['id']}}" data-prices="{{ $service['charges'] ?? '' }}">
+                                                                                        {{ $service['name']}}
+                                                                                    </option>
+                                                                                    @endforeach
+                                                                                </select>
+                                                                            </td>
+                                                                            <td>
+                                                                                <input type="text" name="price[]"
+                                                                                    class="form-control input-design validate-numeric price-input"
+                                                                                    placeholder="Enter Price">
+                                                                            </td>
+                                                                            <td>
+                                                                                <input type="text" name="qty[]"
+                                                                                    class="form-control input-design validate-numeric qty-input"
+                                                                                    placeholder="Enter Quantity" value="1">
+                                                                            </td>
+                                                                            <td>
+                                                                                <input type="text" name="total[]"
+                                                                                    class="form-control input-design total-input validate-numeric"
+                                                                                    placeholder="Enter Total">
+                                                                            </td>
+                                                                            <td>
+                                                                                <button class="btn btn-sm btn-outline-success add-service-btn">+</button>
+                                                                                <button class="btn btn-sm btn-outline-danger remove-btn">×</button>
+                                                                            </td>
+                                                                        </tr>
+                                                                    </tbody>
+                                                                    <tfoot>
+                                                                        <td></td>
+                                                                        <td></td>
+                                                                        <td></td>
+                                                                        <th scope="col" class="fs-5 text-end"> Grand
+                                                                            Total :
+                                                                        </th>
+                                                                        <td><input type="text" name="grand_total"
+                                                                                id="grandTotal"
+                                                                                class="form-control input-design validate-numeric"
+                                                                                readonly></td>
+                                                                    </tfoot>
+                                                                </table>
+                                                            </div>
+                                                        </div>
+                                                        <div class="text-left">
+                                                            <button type="button" id="addMoreBtn2"
+                                                                class="btn btn-outline-primary add-more-btn add-more-btn-style btn-sm">Add Ceremony</button>
+                                                        </div>
                                                     </div>
                                                 </div>
-                                                <div class="text-left">
-                                                    <button type="button" id="addMoreBtn2"
-                                                        class="btn btn-outline-primary add-more-btn add-more-btn-style btn-sm">Add Ceremony</button>
+                                            </div>
+                                        </div>
+
+                                        <!-- post producntion section  -->
+                                        <!-- Post Production Preferences Section -->
+                                        <div class="row">
+                                            <div class="col-md-12 mb-3">
+                                                <div class="container-design">
+                                                    <div class="p-3 pb-0">
+                                                        <label class="form-check-label fs-5 mx-2 fw-bold fontweight">
+                                                            Post Quotation Preferences
+                                                        </label>
+                                                    </div>
+                                                    <div class="row align-items-center px-3" id="postProductionPrefer">
+
+                                                        <!-- Album Type -->
+                                                        <label for="album_type" class="mt-3 col-md-2 col-form-label fontweight">Album Type</label>
+                                                        <div class="mt-3 col-md-2">
+                                                            <select class="form-control input-design" name="album_type" id="albumType">
+                                                                <option value="" disabled selected>Select</option>
+                                                                @foreach($albumtypesData as $album)
+                                                                <option value="{{ $album['id'] }}">{{ $album['name'] }}</option>
+                                                                @endforeach
+                                                            </select>
+                                                        </div>
+
+                                                        <label for="no_of_albums" class="mt-3 col-md-2 col-form-label fontweight">No. Of Albums</label>
+                                                        <div class="mt-3 col-md-2">
+                                                            <input type="text" name="no_of_albums" class="form-control input-design" id="no_of_albums" placeholder="No. of Albums">
+                                                        </div>
+
+
+                                                        <!-- Cover Type -->
+                                                        <label for="cover_type" class="mt-3 col-md-2 col-form-label fontweight">Cover Type</label>
+                                                        <div class="mt-3 col-md-2">
+                                                            <select class="form-control input-design" name="cover_type" id="coverType">
+                                                                <option value="" disabled selected>Select</option>
+                                                                @foreach($covertypesData as $cover)
+                                                                <option value="{{ $cover['id'] }}">{{ $cover['name'] }}</option>
+                                                                @endforeach
+                                                            </select>
+                                                        </div>
+
+
+                                                        <!-- Media Print -->
+                                                        <label for="media_print" class="mb-2 col-md-2 col-form-label fontweight">Media Print</label>
+                                                        <div class="mb-2 col-md-2">
+                                                            <select class="form-control input-design" name="media_print" id="mediaPrint">
+                                                                <option value="" disabled selected>Select</option>
+                                                                @foreach($mediaprintsData as $media)
+                                                                <option value="{{ $media['id'] }}">{{ $media['name'] }}</option>
+                                                                @endforeach
+                                                            </select>
+                                                        </div>
+
+
+                                                        <!-- No. of Sheets -->
+                                                        <label for="no_of_sheets" class="mb-2 mt-2 col-md-2 col-form-label fontweight">No. of Sheets</label>
+                                                        <div class="mb-2 mt-2 col-md-2">
+                                                            <input type="text" name="no_of_sheets" class="form-control input-design validate-numeric" id="no_of_sheets" placeholder="No. of Sheets">
+                                                        </div>
+
+                                                        <!-- Photo Per Sheet. -->
+                                                        <label for="photo_print_no" class="mb-2 col-md-2 col-form-label fontweight">Photo Per Sheet</label>
+                                                        <div class="mb-2 mt-2 col-md-2">
+                                                            <input type="text" name="photo_print_no" class="form-control input-design validate-numeric" id="photo_print_no" placeholder="Photo Per Sheet">
+                                                        </div>
+
+                                                        <!-- No. of Photos -->
+                                                        <label for="no_of_photos" class="mb-2 col-md-2 col-form-label fontweight">No. of Photos</label>
+                                                        <div class="mb-2 col-md-2">
+                                                            <input type="text" name="no_of_photos" class="form-control input-design validate-numeric" id="no_of_photos" placeholder="No. of Photos">
+                                                        </div>
+
+
+
+                                                        <!-- Photo Print Size -->
+                                                        <label for="photo_print_size" class="col-md-2 col-form-label fontweight">Photo Print Size</label>
+                                                        <div class="col-md-2">
+                                                            <select class="form-control input-design" name="photo_print_size" id="photo_print_size">
+                                                                <option value="" disabled selected>Select</option>
+                                                                @foreach($photoprint_sizeData as $photo)
+                                                                <option value="{{ $photo['id'] }}">{{ $photo['name'] }}</option>
+                                                                @endforeach
+                                                            </select>
+                                                        </div>
+
+                                                        <!-- Remarks -->
+                                                        <label for="post_production_remarks" class="mb-2 col-md-2 col-form-label fontweight">Remarks</label>
+                                                        <div class="mb-2 col-md-2">
+                                                            <input type="text" name="post_production_remarks" class="form-control input-design" id="post_production_remarks" placeholder="Remarks">
+                                                        </div>
+
+
+                                                        <label for="highlight"
+                                                            class="mt-2 col-md-2 col-lg-2  col-sm-2 col-form-label fontweight mb-3">Highlight</label>
+                                                        <div class="mb-2 col-md-2 col-lg-2  col-sm-2 mb-3">
+                                                            <input type="text" name="highlight" class="form-control input-design" id="highlight"
+                                                                placeholder="Highlight" value="{{ $eventName['highlight'] ?? '' }}">
+                                                        </div>
+
+                                                        <label for="teaser"
+                                                            class="mb-2 col-md-2 col-lg-2  col-sm-2 col-form-label fontweight mb-3">Teaser</label>
+                                                        <div class="mb-2 col-md-2 col-lg-2  col-sm-2 mb-3">
+                                                            <input type="text" name="teaser" class="form-control input-design" id="teaser"
+                                                                placeholder="Teaser" value="{{ $eventName['teaser'] ?? '' }}">
+                                                        </div>
+
+                                                        <label for="full_movie"
+                                                            class="mb-2 col-md-2 col-lg-2  col-sm-2 col-form-label fontweight mb-3">Full Movie</label>
+                                                        <div class="mb-2 col-md-2 col-lg-2  col-sm-2 mb-3">
+                                                            <input type="text" name="full_movie" class="form-control input-design" id="full_movie"
+                                                                placeholder="Full Movie" value="{{ $eventName['full_movie'] ?? '' }}">
+                                                        </div>
+
+                                                        <label for="reel"
+                                                            class="mb-2 col-md-2 col-lg-2  col-sm-2 col-form-label fontweight mb-3">Reel</label>
+                                                        <div class="mb-2 col-md-2 col-lg-2  col-sm-2 mb-3">
+                                                            <input type="text" name="reel" class="form-control input-design" id="reel"
+                                                                placeholder="Reel" value="{{ $eventName['reel'] ?? '' }}">
+                                                        </div>
+
+                                                        <label for="e_invitation_card"
+                                                            class="mb-2 col-md-2 col-lg-2  col-sm-2 col-form-label fontweight mb-3">E Invitation Card</label>
+                                                        <div class="mb-2 col-md-2 col-lg-2  col-sm-2 mb-3">
+                                                            <input type="text" name="e_invitation_card" class="form-control input-design" id="e_invitation_card"
+                                                                placeholder="E Invitation Card" value="{{ $eventName['e_invitation_card'] ?? '' }}">
+                                                        </div>
+
+                                                        <label for="pen_drive"
+                                                            class="mb-2 col-md-2 col-lg-2  col-sm-2 col-form-label fontweight mb-3">Pen Drive</label>
+                                                        <div class="mb-2 col-md-2 col-lg-2  col-sm-2 mb-3">
+                                                            <input type="text" name="pen_drive" class="form-control input-design validate-numeric" id="pen_drive"
+                                                                placeholder="Pen Drive" value="{{ $eventName['pen_drive'] ?? '' }}">
+                                                        </div>
+
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
-                                    </div>
-                                </div>
-
-                                <!-- post producntion section  -->
-                                <!-- Post Production Preferences Section -->
-                             <div class="row">
-                                    <div class="col-md-12 mb-3">
-                                        <div class="container-design">
-                                            <div class="p-3 pb-0">
-                                                <label class="form-check-label fs-5 mx-2 fw-bold fontweight">
-                                                    Post Quotation Preferences
-                                                </label>
-                                            </div>
-                                            <div class="row align-items-center px-3" id="postProductionPrefer">
-
-                                                <!-- Album Type -->
-                                                <label for="album_type" class="mt-3 col-md-2 col-form-label fontweight">Album Type</label>
-                                                <div class="mt-3 col-md-2">
-                                                    <select class="form-control input-design" name="album_type" id="albumType">
-                                                        <option value="" disabled selected>Select</option>
-                                                        @foreach($albumtypesData as $album)
-                                                        <option value="{{ $album['id'] }}">{{ $album['name'] }}</option>
-                                                        @endforeach
-                                                    </select>
-                                                </div>
-
-                                           <label for="no_of_albums" class="mt-3 col-md-2 col-form-label fontweight">No. Of Albums</label>
-                                                <div class="mt-3 col-md-2">
-                                                    <input type="text" name="no_of_albums" class="form-control input-design" id="no_of_albums" placeholder="No. of Albums">
-                                                </div>
-
-
-                                                <!-- Cover Type -->
-                                                <label for="cover_type" class="mt-3 col-md-2 col-form-label fontweight">Cover Type</label>
-                                                <div class="mt-3 col-md-2">
-                                                    <select class="form-control input-design" name="cover_type" id="coverType">
-                                                        <option value="" disabled selected>Select</option>
-                                                        @foreach($covertypesData as $cover)
-                                                        <option value="{{ $cover['id'] }}">{{ $cover['name'] }}</option>
-                                                        @endforeach
-                                                    </select>
-                                                </div>
-
-
-                                                <!-- Media Print -->
-                                                <label for="media_print" class="mb-2 col-md-2 col-form-label fontweight">Media Print</label>
-                                                <div class="mb-2 col-md-2">
-                                                    <select class="form-control input-design" name="media_print" id="mediaPrint">
-                                                        <option value="" disabled selected>Select</option>
-                                                        @foreach($mediaprintsData as $media)
-                                                        <option value="{{ $media['id'] }}">{{ $media['name'] }}</option>
-                                                        @endforeach
-                                                    </select>
-                                                </div>
-
-
-                                                <!-- No. of Sheets -->
-                                                <label for="no_of_sheets" class="mb-2 mt-2 col-md-2 col-form-label fontweight">No. of Sheets</label>
-                                                <div class="mb-2 mt-2 col-md-2">
-                                                    <input type="text" name="no_of_sheets" class="form-control input-design validate-numeric" id="no_of_sheets" placeholder="No. of Sheets">
-                                                </div>
-
-                                                <!-- Photo Per Sheet. -->
-                                                <label for="photo_print_no" class="mb-2 col-md-2 col-form-label fontweight">Photo Per Sheet</label>
-                                                <div class="mb-2 mt-2 col-md-2">
-                                                    <input type="text" name="photo_print_no" class="form-control input-design validate-numeric" id="photo_print_no" placeholder="Photo Per Sheet">
-                                                </div>
-
-                                                <!-- No. of Photos -->
-                                                <label for="no_of_photos" class="mb-2 col-md-2 col-form-label fontweight">No. of Photos</label>
-                                                <div class="mb-2 col-md-2">
-                                                    <input type="text" name="no_of_photos" class="form-control input-design validate-numeric" id="no_of_photos" placeholder="No. of Photos">
-                                                </div>
-
-
-
-                                                <!-- Photo Print Size -->
-                                                <label for="photo_print_size" class="col-md-2 col-form-label fontweight">Photo Print Size</label>
-                                                <div class="col-md-2">
-                                                    <select class="form-control input-design" name="photo_print_size" id="photo_print_size">
-                                                        <option value="" disabled selected>Select</option>
-                                                        @foreach($photoprint_sizeData as $photo)
-                                                        <option value="{{ $photo['id'] }}">{{ $photo['name'] }}</option>
-                                                        @endforeach
-                                                    </select>
-                                                </div>
-
-                                                <!-- Remarks -->
-                                                <label for="post_production_remarks" class="mb-2 col-md-2 col-form-label fontweight">Remarks</label>
-                                                <div class="mb-2 col-md-2">
-                                                    <input type="text" name="post_production_remarks" class="form-control input-design" id="post_production_remarks" placeholder="Remarks">
-                                                </div>
-
-
-                                                <label for="highlight"
-                                                    class="mt-2 col-md-2 col-lg-2  col-sm-2 col-form-label fontweight mb-3">Highlight</label>
-                                                <div class="mb-2 col-md-2 col-lg-2  col-sm-2 mb-3">
-                                                    <input type="text" name="highlight" class="form-control input-design" id="highlight"
-                                                        placeholder="Highlight" value="{{ $eventName['highlight'] ?? '' }}">
-                                                </div>
-
-                                                <label for="teaser"
-                                                    class="mb-2 col-md-2 col-lg-2  col-sm-2 col-form-label fontweight mb-3">Teaser</label>
-                                                <div class="mb-2 col-md-2 col-lg-2  col-sm-2 mb-3">
-                                                    <input type="text" name="teaser" class="form-control input-design" id="teaser"
-                                                        placeholder="Teaser" value="{{ $eventName['teaser'] ?? '' }}">
-                                                </div>
-
-                                                <label for="full_movie"
-                                                    class="mb-2 col-md-2 col-lg-2  col-sm-2 col-form-label fontweight mb-3">Full Movie</label>
-                                                <div class="mb-2 col-md-2 col-lg-2  col-sm-2 mb-3">
-                                                    <input type="text" name="full_movie" class="form-control input-design" id="full_movie"
-                                                        placeholder="Full Movie" value="{{ $eventName['full_movie'] ?? '' }}">
-                                                </div>
-
-                                                <label for="reel"
-                                                    class="mb-2 col-md-2 col-lg-2  col-sm-2 col-form-label fontweight mb-3">Reel</label>
-                                                <div class="mb-2 col-md-2 col-lg-2  col-sm-2 mb-3">
-                                                    <input type="text" name="reel" class="form-control input-design" id="reel"
-                                                        placeholder="Reel" value="{{ $eventName['reel'] ?? '' }}">
-                                                </div>
-
-                                                <label for="e_invitation_card"
-                                                    class="mb-2 col-md-2 col-lg-2  col-sm-2 col-form-label fontweight mb-3">E Invitation Card</label>
-                                                <div class="mb-2 col-md-2 col-lg-2  col-sm-2 mb-3">
-                                                    <input type="text" name="e_invitation_card" class="form-control input-design" id="e_invitation_card"
-                                                        placeholder="E Invitation Card" value="{{ $eventName['e_invitation_card'] ?? '' }}">
-                                                </div>
-
-                                                <label for="pen_drive"
-                                                    class="mb-2 col-md-2 col-lg-2  col-sm-2 col-form-label fontweight mb-3">Pen Drive</label>
-                                                <div class="mb-2 col-md-2 col-lg-2  col-sm-2 mb-3">
-                                                    <input type="text" name="pen_drive" class="form-control input-design validate-numeric" id="pen_drive"
-                                                        placeholder="Pen Drive" value="{{ $eventName['pen_drive'] ?? '' }}">
-                                                </div>
-
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="d-flex align-items-center justify-content-center mb-2">
-                                    <button type="button" class="btn btn-outline-dark btn-sm me-2"
-                                        style="border-radius: 10px;">Cancel</button>
-                                    <button type="submit" class="btn btn-primary btn-sm btn-style">Submit</button>
-                                    <!-- <button type="submit" class="btn btn-primary btn-sm btn-style" id="saveBtn">
+                                        <div class="d-flex align-items-center justify-content-center mb-2">
+                                            <button type="button" class="btn btn-outline-dark btn-sm me-2"
+                                                style="border-radius: 10px;">Cancel</button>
+                                            <button type="submit" class="btn btn-primary btn-sm btn-style">Submit</button>
+                                            <!-- <button type="submit" class="btn btn-primary btn-sm btn-style" id="saveBtn">
                                             <i class="fas fa-save me-2"></i>Save
                                         </button> -->
-                                </div>
+                                        </div>
                             </form>
                         </div>
                     </div>
@@ -1648,60 +1608,219 @@
     });
 
 
-    // PRE POST Quotation IMAGES Helper function to update image preview
+    // Removed duplicate updateImagePreview function
+
+    // Helper function to update image preview (called from fetchQuotationData)
     function updateImagePreview(type, filePath, baseUrl) {
         if (!filePath) {
-            console.warn(`No file path provided for ${type}`);
+            resetImagePreview(type);
             return;
         }
-        const previewLink = document.getElementById(`${type}PreviewLink`);
-        const previewImg = document.getElementById(`${type}Preview`);
+        const imgEl = document.getElementById(`${type === 'preProduction' ? 'preProductionPreview' : 'postProductionPreview'}`);
+        const linkEl = document.getElementById(`${type}PreviewLink`);
         const ext = filePath.split('.').pop().toLowerCase();
         const isImage = ['jpg', 'jpeg', 'png', 'gif', 'webp'].includes(ext);
+        const fullPath = baseUrl + filePath;
 
-        if (isImage) {
-            const fullPath = baseUrl + filePath;
-            previewLink.href = fullPath;
-            previewImg.src = fullPath;
-            previewImg.classList.remove('d-none');
-            previewLink.classList.remove('d-none');
-            previewLink.innerHTML = `<img id="${type}Preview" src="${fullPath}" class="img-thumbnail doc-preview" style="max-height: 40px;">`;
+        if (!imgEl || !linkEl) return;
+        imgEl.src = fullPath;
+        imgEl.style.display = isImage ? 'block' : 'none';
+        linkEl.href = fullPath;
+        linkEl.innerHTML = isImage ? `<i class="fa fa-external-link-alt me-1"></i> View Full Image` : `<i class="fa fa-file-alt text-primary me-1"></i> View Document`;
+        linkEl.classList.remove('d-none');
 
-            // Set the relative path in the hidden input
-            const hiddenInput = document.getElementById(`${type === 'preProduction' ? 'pre_pro_image_hidden' : 'post_pro_images_hidden'}`);
-            if (hiddenInput) {
-                hiddenInput.value = filePath; // Store only the relative path
-            }
-        } else {
-            previewLink.href = baseUrl + filePath;
-            previewLink.classList.remove('d-none');
-            previewLink.innerHTML = '<i class="fa fa-file-alt"></i> View Document';
-            previewImg.classList.add('d-none');
-
-            // Set the relative path in the hidden input for non-image files
-            const hiddenInput = document.getElementById(`${type === 'preProduction' ? 'pre_pro_image_hidden' : 'post_pro_images_hidden'}`);
-            if (hiddenInput) {
-                hiddenInput.value = filePath;
-            }
-        }
+        const hiddenInput = document.getElementById(`${type === 'preProduction' ? 'pre_pro_image_hidden' : 'post_pro_images_hidden'}`);
+        if (hiddenInput) hiddenInput.value = filePath;
     }
 
     // Helper function to reset image preview
     function resetImagePreview(type) {
-        const previewLink = document.getElementById(`${type}PreviewLink`);
-        const previewImg = document.getElementById(`${type}Preview`);
+        const imgEl = document.getElementById(`${type === 'preProduction' ? 'preProductionPreview' : 'postProductionPreview'}`);
+        const linkEl = document.getElementById(`${type}PreviewLink`);
+        const hiddenInput = document.getElementById(`${type === 'preProduction' ? 'pre_pro_image_hidden' : 'post_pro_images_hidden'}`);
+        const fileInput = document.getElementById(`${type === 'preProduction' ? 'pre_pro_image_file' : 'post_pro_images_file'}`);
 
-        if (previewLink) {
-            previewLink.href = '#';
-            previewLink.classList.add('d-none');
-            previewLink.innerHTML = `<img id="${type}Preview" src="#" class="img-thumbnail d-none" width="40">`;
+        if (imgEl) {
+            imgEl.src = '';
+            imgEl.style.display = 'none';
         }
+        if (linkEl) {
+            linkEl.href = '#';
+            linkEl.classList.add('d-none');
+            linkEl.innerHTML = '';
+        }
+        if (hiddenInput) hiddenInput.value = '';
+        if (fileInput) fileInput.value = '';
+    }
 
-        if (previewImg) {
-            previewImg.src = '#';
-            previewImg.classList.add('d-none');
+    // Show preview for a new file selected by user
+    function showPreProductionPreview(file) {
+        const imgEl = document.getElementById('preProductionPreview');
+        const linkEl = document.getElementById('preProductionPreviewLink');
+        if (!file || !imgEl || !linkEl) return;
+        const ext = file.name.split('.').pop().toLowerCase();
+        const isImage = ['jpg', 'jpeg', 'png', 'gif', 'webp'].includes(ext);
+        const blobUrl = URL.createObjectURL(file);
+        imgEl.src = '';
+        imgEl.style.display = 'none';
+        linkEl.href = '#';
+        linkEl.classList.add('d-none');
+        linkEl.innerHTML = '';
+        if (isImage) {
+            imgEl.src = blobUrl;
+            imgEl.style.display = 'block';
+            linkEl.href = blobUrl;
+            linkEl.innerHTML = `<i class="fa fa-external-link-alt me-1"></i> View Full Image`;
+            linkEl.classList.remove('d-none');
+        } else {
+            linkEl.href = blobUrl;
+            linkEl.innerHTML = `<i class="fa fa-file-alt text-primary me-1"></i> View Document`;
+            linkEl.classList.remove('d-none');
+        }
+        const hidden = document.getElementById('pre_pro_image_hidden');
+        if (hidden) hidden.value = '';
+    }
+
+    function showPostProductionPreview(file) {
+        const imgEl = document.getElementById('postProductionPreview');
+        const linkEl = document.getElementById('postProductionPreviewLink');
+        if (!file || !imgEl || !linkEl) return;
+        const ext = file.name.split('.').pop().toLowerCase();
+        const isImage = ['jpg', 'jpeg', 'png', 'gif', 'webp'].includes(ext);
+        const blobUrl = URL.createObjectURL(file);
+        imgEl.src = '';
+        imgEl.style.display = 'none';
+        linkEl.href = '#';
+        linkEl.classList.add('d-none');
+        linkEl.innerHTML = '';
+        if (isImage) {
+            imgEl.src = blobUrl;
+            imgEl.style.display = 'block';
+            linkEl.href = blobUrl;
+            linkEl.innerHTML = `<i class="fa fa-external-link-alt me-1"></i> View Full Image`;
+            linkEl.classList.remove('d-none');
+        } else {
+            linkEl.href = blobUrl;
+            linkEl.innerHTML = `<i class="fa fa-file-alt text-primary me-1"></i> View Document`;
+            linkEl.classList.remove('d-none');
+        }
+        const hidden = document.getElementById('post_pro_images_hidden');
+        if (hidden) hidden.value = '';
+    }
+
+    // Initialize existing previews from data-initial-src
+    function initializePreProductionPreview() {
+        const imgEl = document.getElementById('preProductionPreview');
+        const linkEl = document.getElementById('preProductionPreviewLink');
+        if (!imgEl || !linkEl) return;
+        imgEl.src = '';
+        imgEl.style.display = 'none';
+        linkEl.href = '#';
+        linkEl.classList.add('d-none');
+        linkEl.innerHTML = '';
+        const src = decodeURIComponent(imgEl.getAttribute('data-initial-src') || '#');
+        if (src && src !== '#') {
+            const ext = src.split('.').pop().toLowerCase();
+            const isImage = ['jpg', 'jpeg', 'png', 'gif', 'webp'].includes(ext);
+            if (isImage) {
+                imgEl.src = src;
+                imgEl.style.display = 'block';
+                linkEl.href = src;
+                linkEl.innerHTML = `<i class="fa fa-external-link-alt me-1"></i> View Full Image`;
+                linkEl.classList.remove('d-none');
+            } else {
+                linkEl.href = src;
+                linkEl.innerHTML = `<i class="fa fa-file-alt text-primary me-1"></i> View Document`;
+                linkEl.classList.remove('d-none');
+            }
         }
     }
+
+    function initializePostProductionPreview() {
+        const imgEl = document.getElementById('postProductionPreview');
+        const linkEl = document.getElementById('postProductionPreviewLink');
+        if (!imgEl || !linkEl) return;
+        imgEl.src = '';
+        imgEl.style.display = 'none';
+        linkEl.href = '#';
+        linkEl.classList.add('d-none');
+        linkEl.innerHTML = '';
+        const src = decodeURIComponent(imgEl.getAttribute('data-initial-src') || '#');
+        if (src && src !== '#') {
+            const ext = src.split('.').pop().toLowerCase();
+            const isImage = ['jpg', 'jpeg', 'png', 'gif', 'webp'].includes(ext);
+            if (isImage) {
+                imgEl.src = src;
+                imgEl.style.display = 'block';
+                linkEl.href = src;
+                linkEl.innerHTML = `<i class="fa fa-external-link-alt me-1"></i> View Full Image`;
+                linkEl.classList.remove('d-none');
+            } else {
+                linkEl.href = src;
+                linkEl.innerHTML = `<i class="fa fa-file-alt text-primary me-1"></i> View Document`;
+                linkEl.classList.remove('d-none');
+            }
+        }
+    }
+
+    // Setup drag-and-drop + change listeners (click handled by CSS, per-dropzone)
+    function enablePreProductionDragDrop() {
+        const dropZone = document.getElementById('dropZonePreProduction');
+        const input = document.getElementById('pre_pro_image_file');
+        if (!dropZone || !input) return;
+        // Delegate click from zone to input; stopPropagation on input prevents double-trigger
+        dropZone.addEventListener('click', (e) => { if (e.target !== input) input.click(); });
+        input.addEventListener('click', (e) => e.stopPropagation());
+        input.addEventListener('change', () => {
+            if (input.files.length > 0) showPreProductionPreview(input.files[0]);
+        });
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            if (e.dataTransfer.files.length > 0) {
+                input.files = e.dataTransfer.files;
+                showPreProductionPreview(input.files[0]);
+            }
+        });
+    }
+
+    function enablePostProductionDragDrop() {
+        const dropZone = document.getElementById('dropZonePostProduction');
+        const input = document.getElementById('post_pro_images_file');
+        if (!dropZone || !input) return;
+        // Delegate click from zone to input; stopPropagation on input prevents double-trigger
+        dropZone.addEventListener('click', (e) => { if (e.target !== input) input.click(); });
+        input.addEventListener('click', (e) => e.stopPropagation());
+        input.addEventListener('change', () => {
+            if (input.files.length > 0) showPostProductionPreview(input.files[0]);
+        });
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            if (e.dataTransfer.files.length > 0) {
+                input.files = e.dataTransfer.files;
+                showPostProductionPreview(input.files[0]);
+            }
+        });
+    }
+
+    // Run on page load
+    document.addEventListener('DOMContentLoaded', () => {
+        initializePreProductionPreview();
+        initializePostProductionPreview();
+        enablePreProductionDragDrop();
+        enablePostProductionDragDrop();
+    });
 </script>
 
 
@@ -2238,26 +2357,26 @@
 
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-    const eventSelect = document.getElementById('event_name');
-    const chargesInput = document.getElementById('charges');
+        const eventSelect = document.getElementById('event_name');
+        const chargesInput = document.getElementById('charges');
 
-    function updateCharges() {
-        const selectedOption = eventSelect.options[eventSelect.selectedIndex];
-        const charges = selectedOption.getAttribute('data-charges');
-        chargesInput.value = charges || '';
-    }
+        function updateCharges() {
+            const selectedOption = eventSelect.options[eventSelect.selectedIndex];
+            const charges = selectedOption.getAttribute('data-charges');
+            chargesInput.value = charges || '';
+        }
 
-    // Set initial charges based on enquiry['charges'] if it exists, otherwise use the selected option's data-charges
-    const initialCharges = '{{ $enquiry['quotation']['charges'] ?? '' }}';
-    if (initialCharges) {
-        chargesInput.value = initialCharges;
-    } else {
-        updateCharges();
-    }
+        // Set initial charges based on enquiry['charges'] if it exists, otherwise use the selected option's data-charges
+        const initialCharges = '{{ $enquiry['quotation']['charges'] ?? '' }}';
+        if (initialCharges) {
+            chargesInput.value = initialCharges;
+        } else {
+            updateCharges();
+        }
 
-    // Remove the problematic alert and add event listener
-    eventSelect.addEventListener('change', updateCharges);
-});
+        // Remove the problematic alert and add event listener
+        eventSelect.addEventListener('change', updateCharges);
+    });
 </script>
 
 
@@ -2297,20 +2416,42 @@
         const form = e.target;
         const formData = new FormData(form);
 
-        
-         // Use values from hidden inputs instead of file inputs or dynamic src checks
+
+        // Read existing stored paths from hidden inputs
         const preProHidden = document.getElementById('pre_pro_image_hidden').value;
         const postProHidden = document.getElementById('post_pro_images_hidden').value;
 
+        // If an existing path is stored (no new upload), send it as the string value
         if (preProHidden) {
             formData.set('pre_pro_image', preProHidden);
+        } else {
+            // No existing path — new file upload (pre_pro_image_file) goes as-is; clear string field
+            formData.set('pre_pro_image', '');
         }
+
+
+        // Handle new file uploads: send the file under the _file field name, clear string field
+        const preFileInput = document.getElementById('pre_pro_image_file');
+        if (preFileInput && preFileInput.files.length > 0) {
+            formData.set('pre_pro_image_file', preFileInput.files[0]);
+            formData.set('pre_pro_image', ''); // clear string, backend uses the file
+        }
+
         if (postProHidden) {
             formData.set('post_pro_images', postProHidden);
+        } else {
+            formData.set('post_pro_images', '');
         }
+
+        const postFileInput = document.getElementById('post_pro_images_file');
+        if (postFileInput && postFileInput.files.length > 0) {
+            formData.set('post_pro_images_file', postFileInput.files[0]);
+            formData.set('post_pro_images', ''); // clear string, backend uses the file
+        }
+
         const type = form.querySelector('input[name="quotation_type"]:checked').value;
-        
-        
+
+
         // First confirm with Swal
         const willSave = await Swal.fire({
             title: 'Are you sure?',
@@ -2390,7 +2531,7 @@
 
             const result = await response.json();
 
-           if (response.ok) {
+            if (response.ok) {
                 const qIdGenerated = formData.get('q_id');
 
                 // Update image previews based on server response
@@ -2990,33 +3131,17 @@
 <script>
     // Initialize preview for image or document
     function initializePreview(previewImg, previewLink, initialSrc) {
-        if (!previewImg) {
-            previewImg = document.getElementById('preProductionPreview') ||
-                document.getElementById('postProductionPreview');
-        }
+        if (!previewImg || !previewLink) return;
 
-        if (!previewLink) {
-            previewLink = document.getElementById('preProductionPreviewLink') ||
-                document.getElementById('postProductionPreviewLink');
-        }
-
-        if (!previewImg || !previewLink) {
-            console.warn('Preview elements not found, creating fallback');
-            // Create fallback elements or return early
-            return;
-        }
-
-
+        const baseUrl = window.API_BASE_URL.replace('/api/', '');
         const type = previewImg.id.replace('Preview', '');
 
-        if (initialSrc && initialSrc !== '#' && initialSrc !== '') {
-            const isImage = /\.(jpg|jpeg|png|gif|webp)$/i.test(initialSrc);
-            const baseUrl = '{{ $baseUrl }}/storage/';
-
-            previewLink.href = baseUrl + initialSrc;
+        if (initialSrc && initialSrc !== '#' && initialSrc.trim() !== '') {
+            const isImage = /\.(jpg|jpeg|png|gif|webp|bmp)$/i.test(initialSrc);
+            previewLink.classList.remove('d-none');
+            previewLink.href = baseUrl + '/storage/' + initialSrc;
 
             if (isImage) {
-                previewImg.src = baseUrl + initialSrc;
                 previewImg.classList.remove('d-none');
                 previewLink.classList.remove('d-none');
                 previewLink.innerHTML = `<img id="${type}Preview" src="${baseUrl + initialSrc}" class="img-thumbnail doc-preview" style="max-height: 40px;">`;

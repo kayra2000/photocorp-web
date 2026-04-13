@@ -182,6 +182,8 @@ Route::middleware(['check.jwt'])->group(function () {
 
 
         // Crew Section
+        Route::get('/crew-ceremony-service-charges/{id}', [CrewController::class, 'crewCeremonyServicesMaster'])->name('api.crew.addCeremonyServices');
+
         Route::get('/service-master/crew-editor', [CrewController::class, 'index'])->name('api.crew.index')->middleware('check.menu:15.4');
         Route::get('/crew-editor/show', [CrewController::class, 'show'])->name('api.crew.show')->middleware('check.menu:14');
         Route::get('/service-master/crew-editor/{id}', [CrewController::class, 'index'])->name('api.crew-editor.edit');
@@ -286,6 +288,8 @@ Route::middleware(['check.jwt'])->group(function () {
 
         // Quotation Section
         Route::get('/edit-quotations/{id}', [QuotationController::class, 'edit'])->name('api.quotation.edit');
+        Route::put('/quotationsData/{id}', [QuotationController::class, 'update'])->name('api.quotation.update');
+        Route::post('/quotationsData', [QuotationController::class, 'store'])->name('api.quotation.store');
         Route::get('/quotation/enquiry-reference', [QuotationController::class, 'enquiryReference'])->name('api.quotation.enquiryReference')->middleware('check.menu:3');
         Route::get('/quotation-by-enquiry-reference/{enquiryId}', [QuotationController::class, 'index'])->name('api.quotationbyenquiryReference');
         Route::get('/quotations', [QuotationController::class, 'index'])->name('api.quotation.index')->middleware('check.menu:3.1');
@@ -325,9 +329,6 @@ Route::middleware(['check.jwt'])->group(function () {
         Route::get('/image-recognition/{id}', [ImageUploadController::class, 'faceRecognizeByEventId'])->name('api.faceRecImageByEventId');
 
 
-        Route::post('/download-images-zip', [ImageUploadController::class, 'downloadImagesZip'])->name('api.downloadImagesZip');
-
-
         // Invoice 
         Route::get('/invoiceCreation', [InvoiceController::class, 'invoiceCreation'])->name('api.invoice.create')->middleware('check.menu:8');
         Route::get('/invoice/list', [InvoiceController::class, 'invoiceList'])->name('api.invoice.list')->middleware('check.menu:8.1');
@@ -335,7 +336,6 @@ Route::middleware(['check.jwt'])->group(function () {
         Route::get('/invoice_format/{id}', [InvoiceController::class, 'invoice_format'])->name('api.invoice_format');
 
         Route::get('/post-production', [PostProductionData::class, 'index'])->name('api.postProduction.postProductionData')->middleware('check.menu:11');
-        // Route::get('/post-production-data/{id}', [PostProductionData::class, 'postProductionDataCreate'])->name('api.postProduction.postProductionDataCreate');
         Route::get(
             '/post-production-data/{id}/{eventId?}',
             [PostProductionData::class, 'postProductionDataCreate']

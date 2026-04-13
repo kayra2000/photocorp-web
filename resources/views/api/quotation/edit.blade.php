@@ -11,6 +11,28 @@
         background-color: #f8f9fa;
     }
 
+    .drop-zone input[type="file"] {
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 100%;
+        width: 100%;
+        opacity: 0;
+        cursor: pointer;
+        z-index: 10;
+        pointer-events: auto;
+    }
+
+    .drop-zone i,
+    .drop-zone span {
+        pointer-events: none;
+    }
+
+    .drop-zone.dragover {
+        background-color: #f0f8ff;
+        border-color: #007bff;
+    }
+
 
 
     .fontweight {
@@ -482,38 +504,27 @@
 
 
                                             <div class="row align-items-center mb-3">
-
+                                               <!-- Pre Quotation Image -->
+<!-- Pre Quotation Image -->
                                                 <div class="col-md-6">
                                                     <div class="row">
                                                         <label for="pre_pro_image" class="col-sm-6 col-form-label fontweight">Pre Quotation Image/File</label>
                                                         <div class="col-sm-6">
                                                             <div class="drop-zone d-flex align-items-center gap-2 position-relative" id="dropZonePreProduction">
+                                                                <input type="file" id="pre_pro_image_file" name="pre_pro_image" accept="image/*,application/pdf">
                                                                 <i class="fa fa-upload"></i>
-                                                                <span>Upload</span>
-                                                                <input type="file" id="pre_pro_image" name="pre_pro_image" accept="image/*,application/pdf">
-                                                                <input type="hidden" id="pre_pro_image_hidden" name="pre_pro_image">
-                                                                <input type="hidden" id="post_pro_images_hidden" name="post_pro_images">
+                                                                <span>Upload New</span>
                                                             </div>
-
-                                                            <div class="mt-2">
-                                                                @if (!empty($crew['pre_pro_image']))
-                                                                @php
-                                                                $ext = pathinfo($crew['pre_pro_image'], PATHINFO_EXTENSION);
-                                                                $isImage = in_array(strtolower($ext), ['jpg', 'jpeg', 'png', 'gif', 'webp']);
-                                                                @endphp
-                                                                @if ($isImage)
-                                                                <a id="preProductionPreviewLink" href="{{ $baseUrl . '/storage/' . $crew['pre_pro_image'] }}" target="_blank">
-                                                                    <img id="preProductionPreview" src="{{ $baseUrl . '/storage/' . $crew['pre_pro_image'] }}" class="img-thumbnail doc-preview" style="max-height: 40px;">
-                                                                </a>
-                                                                @else
-                                                                <a id="preProductionPreviewLink" href="{{ $baseUrl . '/storage/' . $crew['pre_pro_image'] }}" target="_blank" class="btn btn-sm btn-outline-primary">
-                                                                    <i class="fa fa-file-alt"></i> View Document
-                                                                </a>
-                                                                <img id="preProductionPreview" class="d-none" />
-                                                                @endif
-                                                                @else
-                                                                <a id="preProductionPreviewLink" href="#" class="d-none" target="_blank">
-                                                                    <img id="preProductionPreview" src="#" class="img-thumbnail d-none" width="40">
+                                                            <div class="mt-2" id="preProductionContainer">
+                                                                @if(!empty($quotationEdit['pre_pro_image']))
+                                                                <div class="position-relative d-inline-block">
+                                                                    <img id="preProductionPreview" src="{{ $baseUrl.'/storage/'.$quotationEdit['pre_pro_image'] }}" class="img-thumbnail mt-2" style="max-height: 80px; display: block;">
+                                                                    <button type="button" class="btn btn-sm btn-danger position-absolute top-0 end-0" style="border-radius: 50%; padding: 2px 6px;" onclick="removeImage('preProduction')">
+                                                                        <i class="fa fa-times"></i>
+                                                                    </button>
+                                                                </div>
+                                                                <a id="preProductionPreviewLink" href="{{ $baseUrl.'/storage/'.$quotationEdit['pre_pro_image'] }}" target="_blank" class="d-block text-primary mt-1">
+                                                                    <i class="fa fa-external-link-alt me-1"></i> View Full Image
                                                                 </a>
                                                                 @endif
                                                             </div>
@@ -526,30 +537,19 @@
                                                     <div class="row">
                                                         <label for="post_pro_images" class="col-sm-6 col-form-label fontweight">Post Quotation Image/File</label>
                                                         <div class="col-sm-6">
-                                                            <div class="drop-zone d-flex align-items-center gap-2" id="dropZonePostProduction">
+                                                            <div class="drop-zone d-flex align-items-center gap-2 position-relative" id="dropZonePostProduction">
+                                                                <input type="file" id="post_pro_images_file" name="post_pro_images" accept="image/*,application/pdf">
                                                                 <i class="fa fa-upload"></i>
-                                                                <span>Upload</span>
-                                                                <input type="file" id="post_pro_images" name="post_pro_images" accept="image/*,application/pdf">
+                                                                <span>Upload New</span>
                                                             </div>
-                                                            <div class="mt-2">
-                                                                @if (!empty($crew['post_pro_images']))
-                                                                @php
-                                                                $ext = pathinfo($crew['post_pro_images'], PATHINFO_EXTENSION);
-                                                                $isImage = in_array(strtolower($ext), ['jpg', 'jpeg', 'png', 'gif', 'webp']);
-                                                                @endphp
-                                                                @if ($isImage)
-                                                                <a id="postProductionPreviewLink" href="{{ $baseUrl . '/storage/' . $crew['post_pro_images'] }}" target="_blank">
-                                                                    <img id="postProductionPreview" src="{{ $baseUrl . '/storage/' . $crew['post_pro_images'] }}" class="img-thumbnail doc-preview" style="max-height: 40px;">
-                                                                </a>
-                                                                @else
-                                                                <a id="postProductionPreviewLink" href="{{ $baseUrl . '/storage/' . $crew['post_pro_images'] }}" target="_blank" class="btn btn-sm btn-outline-primary">
-                                                                    <i class="fa fa-file-alt"></i> View Document
-                                                                </a>
-                                                                <img id="postProductionPreview" class="d-none" />
-                                                                @endif
-                                                                @else
-                                                                <a id="postProductionPreviewLink" href="#" class="d-none" target="_blank">
-                                                                    <img id="postProductionPreview" src="#" class="img-thumbnail d-none" width="40">
+                                                            <div class="mt-2" id="postProductionContainer">
+                                                                @if(!empty($quotationEdit['post_pro_images']))
+                                                                <img id="postProductionPreview"
+
+                                                                    src="{{ !empty($quotationEdit['post_pro_images']) ? $baseUrl.'/storage/'.$quotationEdit['post_pro_images'] : '#' }}"
+                                                                    class="img-thumbnail mt-2" style="max-height: 80px; display: block;">
+                                                                <a id="postProductionPreviewLink" href="{{ !empty($quotationEdit['post_pro_images']) ? $baseUrl.'/storage/'.$quotationEdit['post_pro_images'] : '#' }}" target="_blank" class="d-block text-primary mt-1" style="text-decoration: none;">
+                                                                    <i class="fa fa-external-link-alt me-1"></i> View Full Image
                                                                 </a>
                                                                 @endif
                                                             </div>
@@ -1083,7 +1083,7 @@
                                                                         </select>
                                                                         @else
                                                                         <input type="hidden" name="ceremony_name[]" value="{{ $ceremonyId }}">
-                                                                      
+
                                                                         @endif
                                                                     </td>
                                                                     <td>
@@ -1189,11 +1189,11 @@
                                                     </select>
                                                 </div>
 
-                                            <label for="no_of_albums" class="mb-2 mt-2 col-md-2 col-form-label fontweight">No. of Albums</label>
+                                                <label for="no_of_albums" class="mb-2 mt-2 col-md-2 col-form-label fontweight">No. of Albums</label>
                                                 <div class="mb-2 mt-2 col-md-2">
                                                     <input type="text" name="no_of_albums" value="{{ $quotationEdit['no_of_albums'] ?? '' }}" class="form-control input-design validate-numeric" id="no_of_albums" placeholder="No. of Albums">
                                                 </div>
-                                                
+
                                                 <!-- Cover Type -->
                                                 <label for="cover_type" class="mt-3 col-md-2 col-form-label fontweight">Cover Type</label>
                                                 <div class="mt-3 col-md-2">
@@ -1361,15 +1361,19 @@
 </div>
 
 <script id="ceremony-data" type="application/json">
-    {!! json_encode($ceremoniesData) !!}
+    {
+        !!json_encode($ceremoniesData) !!
+    }
 </script>
 
 <script id="services-data" type="application/json">
-    {!! json_encode($services) !!}
+    {
+        !!json_encode($services) !!
+    }
 </script>
 
 <script>
-    window.quotationEditId = {{ $quotationEdit['id'] }};
+    window.quotationEditId = @json($quotationEdit['id'] ?? null);
     const eventsData = @json($events);
 </script>
 
@@ -1386,13 +1390,129 @@
     const eventIdSelect = document.getElementById('event_name');
     let jwtToken = null;
     let editorInstance;
+    window.quotationEditId = '{{ $quotationEdit['id '] ?? '' }}';
 
     // Initialize on page load
     document.addEventListener('DOMContentLoaded', function() {
         initializeTextEditor();
         setupEventListeners();
         initializeFormData();
+        initializeImagePreviews(); // ← Add this line for Edit mode
+
+        // Populate editor contents if in edit mode
+        const headerContent = `{!! addslashes($quotationEdit['header_text'] ?? '') !!}`;
+        const footerContent = `{!! addslashes($quotationEdit['footer_text'] ?? '') !!}`;
+        if (headerContent || footerContent) {
+            editorInstance.setEditorContents(headerContent, footerContent);
+        }
     });
+    
+    // Initialize Image Previews for Edit Mode
+    function initializeImagePreviews() {
+        // Pre-production
+        const preImageUrl = '{{ !empty($quotationEdit["pre_pro_image"]) ? $baseUrl."/storage/".$quotationEdit["pre_pro_image"] : "" }}';
+        if (preImageUrl) {
+            setupImagePreview('preProduction', preImageUrl);
+        }
+
+        // Post-production
+        const postImageUrl = '{{ !empty($quotationEdit["post_pro_images"]) ? $baseUrl."/storage/".$quotationEdit["post_pro_images"] : "" }}';
+        if (postImageUrl) {
+            setupImagePreview('postProduction', postImageUrl);
+        }
+    }
+
+    function setupImagePreview(type, url) {
+        const container = getPreviewContainer(type);
+        if (!container) return;
+
+        container.innerHTML = `
+            <div class="position-relative d-inline-block">
+                <img src="${url}" class="img-thumbnail mt-2" style="max-height: 80px; display: block;">
+                <button type="button" class="btn btn-sm btn-danger position-absolute top-0 end-0" 
+                        style="border-radius: 50%; padding: 2px 6px;" 
+                        onclick="removeImage('${type}')">
+                    <i class="fa fa-times"></i>
+                </button>
+            </div>
+            <a href="${url}" target="_blank" class="d-block text-primary mt-1">
+                <i class="fa fa-external-link-alt me-1"></i> View Full Image
+            </a>
+        `;
+    }
+
+    function setupImageUploadListeners() {
+        ['preProduction', 'postProduction'].forEach(type => {
+            const dropZone = document.getElementById(`dropZone${type.charAt(0).toUpperCase() + type.slice(1)}`);
+            const fileInput = document.getElementById(type === 'preProduction' ? 'pre_pro_image_file' : 'post_pro_images_file');
+
+            if (dropZone && fileInput) {
+                fileInput.addEventListener('change', function() {
+                    if (this.files && this.files[0]) {
+                        const reader = new FileReader();
+                        reader.onload = function(e) {
+                            setupImagePreview(type, e.target.result);
+                        };
+                        reader.readAsDataURL(this.files[0]);
+                    }
+                });
+
+                ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                    dropZone.addEventListener(eventName, e => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                    }, false);
+                });
+
+                ['dragenter', 'dragover'].forEach(eventName => {
+                    dropZone.addEventListener(eventName, () => dropZone.classList.add('dragover'), false);
+                });
+
+                ['dragleave', 'drop'].forEach(eventName => {
+                    dropZone.addEventListener(eventName, () => dropZone.classList.remove('dragover'), false);
+                });
+
+                dropZone.addEventListener('drop', e => {
+                    const dt = e.dataTransfer;
+                    const files = dt.files;
+                    fileInput.files = files;
+                    const event = new Event('change');
+                    fileInput.dispatchEvent(event);
+                }, false);
+            }
+        });
+    }
+
+    function getPreviewContainer(type) {
+        return document.getElementById(type === 'preProduction' ? 'preProductionContainer' : 'postProductionContainer');
+    }
+
+    function removeImage(type) {
+        Swal.fire({
+            title: 'Remove Image?',
+            text: 'Are you sure you want to remove this image?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Yes, remove it!',
+            cancelButtonText: 'Cancel'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const container = getPreviewContainer(type);
+                if (container) {
+                    container.innerHTML = '';
+                    const removeInput = document.createElement('input');
+                    removeInput.type = 'hidden';
+                    removeInput.name = type === 'preProduction' ? 'remove_pre_pro_image' : 'remove_post_pro_image';
+                    removeInput.value = '1';
+                    container.appendChild(removeInput);
+                }
+                const fileInput = document.getElementById(type === 'preProduction' ? 'pre_pro_image_file' : 'post_pro_images_file');
+                if (fileInput) {
+                    fileInput.value = '';
+                }
+            }
+        });
+    }
 
     // Text Editor Class
     class TextEditor {
@@ -1683,13 +1803,14 @@
     // Initialize form data
     function initializeFormData() {
         const selectElement = document.querySelector('select[name="title"]');
-        if (selectElement && selectElement.value) {
+        const selectedType = document.querySelector('input[name="quotation_type"]:checked')?.value;
+
+        // Only fetch template data if NOT in Package mode (Package data fetch handles editors itself)
+        if (selectedType !== 'Package' && selectElement && selectElement.value) {
             fetchQuotationData(selectElement.value);
         }
 
         // ✅ FIX: Initialize package data if in edit mode with package
-        const selectedType = document.querySelector('input[name="quotation_type"]:checked')?.value;
-
         if (selectedType === 'Package') {
             const packageDropdown = document.getElementById('packageNameDropdown');
             if (packageDropdown && packageDropdown.value) {
@@ -1983,98 +2104,98 @@
     }
 
     // Handle package selection
-async function handlePackageSelection() {
-    const selectedPackageName = this.value;
-    const quotationId = window.quotationEditId;
-    const packageType = this.options[this.selectedIndex].getAttribute('data-type') || 'Ceremony';
+    async function handlePackageSelection() {
+        const selectedPackageName = this.value;
+        const quotationId = window.quotationEditId;
+        const packageType = this.options[this.selectedIndex].getAttribute('data-type') || 'Ceremony';
 
-    // Only proceed if a valid package name is selected (not empty or default)
-    if (!selectedPackageName || selectedPackageName === "") {
-        clearPackageFields();
-        const packageDetails = document.getElementById("packageDetails");
-        if (packageDetails) packageDetails.style.display = 'none';
-        const selectedPackageNameInput = document.getElementById("selected_package_name");
-        if (selectedPackageNameInput) selectedPackageNameInput.value = '';
-        const selectedPackageTypeInput = document.getElementById("selected_package_type");
-        if (selectedPackageTypeInput) selectedPackageTypeInput.value = '';
-        return;
-    }
-
-    const jwtToken = await fetchJwtToken();
-    if (!jwtToken) {
-        Swal.fire({
-            icon: 'error',
-            title: 'Error',
-            text: 'Authentication token missing. Please log in again.',
-        });
-        return;
-    }
-
-    try {
-        const response = await fetch(`${API_BASE_URL}/packages/get-package-details-quotation/${selectedPackageName}?quotation_id=${quotationId || ''}`, {
-            headers: {
-                'Authorization': 'Bearer ' + jwtToken,
-                'Accept': 'application/json',
-                'X-Company-Id': sessionStorage.getItem("company_id") ?? ""
-            }
-        });
-
-        const data = await response.json();
-
-        if (!data.success) {
-            document.getElementById("packageContent").innerHTML = `<p>${data.message || 'No quotation details found.'}</p>`;
-            document.getElementById("packageDetails").style.display = 'block';
+        // Only proceed if a valid package name is selected (not empty or default)
+        if (!selectedPackageName || selectedPackageName === "") {
             clearPackageFields();
+            const packageDetails = document.getElementById("packageDetails");
+            if (packageDetails) packageDetails.style.display = 'none';
+            const selectedPackageNameInput = document.getElementById("selected_package_name");
+            if (selectedPackageNameInput) selectedPackageNameInput.value = '';
+            const selectedPackageTypeInput = document.getElementById("selected_package_type");
+            if (selectedPackageTypeInput) selectedPackageTypeInput.value = '';
+            return;
+        }
+
+        const jwtToken = await fetchJwtToken();
+        if (!jwtToken) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Error',
+                text: 'Authentication token missing. Please log in again.',
+            });
+            return;
+        }
+
+        try {
+            const response = await fetch(`${API_BASE_URL}/packages/get-package-details-quotation/${selectedPackageName}?quotation_id=${quotationId || ''}`, {
+                headers: {
+                    'Authorization': 'Bearer ' + jwtToken,
+                    'Accept': 'application/json',
+                    'X-Company-Id': sessionStorage.getItem("company_id") ?? ""
+                }
+            });
+
+            const data = await response.json();
+
+            if (!data.success) {
+                document.getElementById("packageContent").innerHTML = `<p>${data.message || 'No quotation details found.'}</p>`;
+                document.getElementById("packageDetails").style.display = 'block';
+                clearPackageFields();
+                const selectedPackageNameInput = document.getElementById("selected_package_name");
+                if (selectedPackageNameInput) selectedPackageNameInput.value = selectedPackageName;
+                const selectedPackageTypeInput = document.getElementById("selected_package_type");
+                if (selectedPackageTypeInput) selectedPackageTypeInput.value = packageType;
+                return;
+            }
+
+            const quotation = data.quotation;
+            const quotationServices = data.quotation_services;
+            document.getElementById("packageDetails").style.display = "block";
+            document.getElementById("addMoreBtn2").style.display = "none";
+            updatePackageFields(quotation);
+
+            // Set the hidden input values with null checks
             const selectedPackageNameInput = document.getElementById("selected_package_name");
             if (selectedPackageNameInput) selectedPackageNameInput.value = selectedPackageName;
             const selectedPackageTypeInput = document.getElementById("selected_package_type");
             if (selectedPackageTypeInput) selectedPackageTypeInput.value = packageType;
-            return;
-        }
 
-        const quotation = data.quotation;
-        const quotationServices = data.quotation_services;
-        document.getElementById("packageDetails").style.display = "block";
-        document.getElementById("addMoreBtn2").style.display = "none";
-        updatePackageFields(quotation);
+            const packageContent = document.getElementById("packageContent");
+            packageContent.innerHTML = '';
 
-        // Set the hidden input values with null checks
-        const selectedPackageNameInput = document.getElementById("selected_package_name");
-        if (selectedPackageNameInput) selectedPackageNameInput.value = selectedPackageName;
-        const selectedPackageTypeInput = document.getElementById("selected_package_type");
-        if (selectedPackageTypeInput) selectedPackageTypeInput.value = packageType;
-
-        const packageContent = document.getElementById("packageContent");
-        packageContent.innerHTML = '';
-
-        // Define eventOptions after quotation is available
-        const eventOptions = eventsData.map(event => {
-            const selected = quotation.event_name == event.id ? "selected" : "";
-            return `<option value="${event.id}" data-charges="${event.charges ?? ''}" ${selected}>
+            // Define eventOptions after quotation is available
+            const eventOptions = eventsData.map(event => {
+                const selected = quotation.event_name == event.id ? "selected" : "";
+                return `<option value="${event.id}" data-charges="${event.charges ?? ''}" ${selected}>
                 ${event.name}
             </option>`;
-        }).join('');
+            }).join('');
 
-        // Handle package type-specific rendering based on packageType from dropdown
-        if (packageType === "Event") {
-            document.querySelector('input[value="Event"]').checked = true;
-            toggleSections();
-            document.getElementById("eventRadio").style.display = "none";
-            document.getElementById("ceremonyRadio").style.display = "none";
+            // Handle package type-specific rendering based on packageType from dropdown
+            if (packageType === "Event") {
+                document.querySelector('input[value="Event"]').checked = true;
+                toggleSections();
+                document.getElementById("eventRadio").style.display = "none";
+                document.getElementById("ceremonyRadio").style.display = "none";
 
-            const ceremonies = safelyParseJSONFromElement('ceremony-data', []);
-            const services = safelyParseJSONFromElement('services-data', []);
-            const ceremonyOptions = ceremonies.length ?
-                '<option value="" disabled selected>Select Ceremony</option>' +
-                ceremonies.map(c => `<option value="${c.id}">${c.name}</option>`).join('') :
-                '<option value="" disabled selected>No ceremonies available</option>';
-            const serviceOptions = services.length ?
-                '<option value="" disabled>Select Service</option>' +
-                services.map(s => `<option value="${s.id}">${s.name}</option>`).join('') :
-                '<option value="" disabled selected>No services available</option>';
+                const ceremonies = safelyParseJSONFromElement('ceremony-data', []);
+                const services = safelyParseJSONFromElement('services-data', []);
+                const ceremonyOptions = ceremonies.length ?
+                    '<option value="" disabled selected>Select Ceremony</option>' +
+                    ceremonies.map(c => `<option value="${c.id}">${c.name}</option>`).join('') :
+                    '<option value="" disabled selected>No ceremonies available</option>';
+                const serviceOptions = services.length ?
+                    '<option value="" disabled>Select Service</option>' +
+                    services.map(s => `<option value="${s.id}">${s.name}</option>`).join('') :
+                    '<option value="" disabled selected>No services available</option>';
 
-            let processedCeremonies = [];
-            packageContent.innerHTML += `
+                let processedCeremonies = [];
+                packageContent.innerHTML += `
                 <div class="row mt-3">
                     <div class="col-md-2 col-12 col-form-label">
                         <label class="fontweight" for="event_name">Event Name</label>
@@ -2140,37 +2261,37 @@ async function handlePackageSelection() {
                     </div>
 
             `;
-        } else if (packageType === "Ceremony") {
-            document.querySelector('input[value="Ceremony"]').checked = true;
-            toggleSections();
-            document.getElementById("eventRadio").style.display = "none";
-            document.getElementById("ceremonyRadio").style.display = "block";
+            } else if (packageType === "Ceremony") {
+                document.querySelector('input[value="Ceremony"]').checked = true;
+                toggleSections();
+                document.getElementById("eventRadio").style.display = "none";
+                document.getElementById("ceremonyRadio").style.display = "block";
 
-            let ceremonies;
-            try {
-                ceremonies = safelyParseJSONFromElement('ceremony-data', []);
-                console.log('Parsed ceremonies data:', ceremonies);
-            } catch (parseError) {
-                console.error('Error parsing ceremony data:', parseError);
-                ceremonies = [];
-                Swal.fire({
-                    icon: 'warning',
-                    title: 'Warning',
-                    text: 'Failed to parse ceremony data. Using empty list.',
-                });
-            }
-            const services = safelyParseJSONFromElement('services-data', []);
-            const ceremonyOptions = ceremonies.length ?
-                '<option value="" disabled>Select Ceremony</option>' +
-                ceremonies.map(c => `<option value="${c.id}">${c.name}</option>`).join('') :
-                '<option value="" disabled selected>No ceremonies available</option>';
-            const serviceOptions = services.length ?
-                '<option value="" disabled>Select Service</option>' +
-                services.map(s => `<option value="${s.id}" data-prices="${s.charges ?? ''}">${s.name}</option>`).join('') :
-                '<option value="" disabled selected>No services available</option>';
+                let ceremonies;
+                try {
+                    ceremonies = safelyParseJSONFromElement('ceremony-data', []);
+                    console.log('Parsed ceremonies data:', ceremonies);
+                } catch (parseError) {
+                    console.error('Error parsing ceremony data:', parseError);
+                    ceremonies = [];
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Warning',
+                        text: 'Failed to parse ceremony data. Using empty list.',
+                    });
+                }
+                const services = safelyParseJSONFromElement('services-data', []);
+                const ceremonyOptions = ceremonies.length ?
+                    '<option value="" disabled>Select Ceremony</option>' +
+                    ceremonies.map(c => `<option value="${c.id}">${c.name}</option>`).join('') :
+                    '<option value="" disabled selected>No ceremonies available</option>';
+                const serviceOptions = services.length ?
+                    '<option value="" disabled>Select Service</option>' +
+                    services.map(s => `<option value="${s.id}" data-prices="${s.charges ?? ''}">${s.name}</option>`).join('') :
+                    '<option value="" disabled selected>No services available</option>';
 
-            let processedCeremonies = [];
-            packageContent.innerHTML = `
+                let processedCeremonies = [];
+                packageContent.innerHTML = `
                 <div class="row mt-3">
                     <table class="table">
                         <thead>
@@ -2217,59 +2338,60 @@ async function handlePackageSelection() {
                     </div>
                 </div>
             `;
+            }
+
+            // Setup dynamic row handling after rendering
+            setupPackageRowHandling();
+        } catch (error) {
+            console.error('Error fetching quotation:', error);
+            document.getElementById("packageContent").innerHTML = `<p>Error fetching quotation details.</p>`;
+            document.getElementById("packageDetails").style.display = 'block';
+            document.getElementById("addMoreBtn2").style.display = "none";
+            const selectedPackageNameInput = document.getElementById("selected_package_name");
+            if (selectedPackageNameInput) selectedPackageNameInput.value = selectedPackageName;
+            const selectedPackageTypeInput = document.getElementById("selected_package_type");
+            if (selectedPackageTypeInput) selectedPackageTypeInput.value = packageType;
+            Swal.fire({
+                icon: 'error',
+                title: 'Error',
+                text: 'Failed to load quotation details. Please try again.',
+            });
+        }
+    }
+
+    function setupPackageRowHandling() {
+        // Remove any existing event listeners first to prevent duplicates
+        const addServiceBtn = document.getElementById('addPackageServiceBtn');
+        const addCeremonyBtn = document.getElementById('addPackageCeremonyBtn');
+
+        if (addServiceBtn) {
+            const newAddServiceBtn = addServiceBtn.cloneNode(true);
+            addServiceBtn.parentNode.replaceChild(newAddServiceBtn, addServiceBtn);
+        }
+        if (addCeremonyBtn) {
+            const newAddCeremonyBtn = addCeremonyBtn.cloneNode(true);
+            addCeremonyBtn.parentNode.replaceChild(newAddCeremonyBtn, addCeremonyBtn);
         }
 
-        // Setup dynamic row handling after rendering
-        setupPackageRowHandling();
-    } catch (error) {
-        console.error('Error fetching quotation:', error);
-        document.getElementById("packageContent").innerHTML = `<p>Error fetching quotation details.</p>`;
-        document.getElementById("packageDetails").style.display = 'block';
-        document.getElementById("addMoreBtn2").style.display = "none";
-        const selectedPackageNameInput = document.getElementById("selected_package_name");
-        if (selectedPackageNameInput) selectedPackageNameInput.value = selectedPackageName;
-        const selectedPackageTypeInput = document.getElementById("selected_package_type");
-        if (selectedPackageTypeInput) selectedPackageTypeInput.value = packageType;
-        Swal.fire({
-            icon: 'error',
-            title: 'Error',
-            text: 'Failed to load quotation details. Please try again.',
-        });
-    }
-}
-  function setupPackageRowHandling() {
-    // Remove any existing event listeners first to prevent duplicates
-    const addServiceBtn = document.getElementById('addPackageServiceBtn');
-    const addCeremonyBtn = document.getElementById('addPackageCeremonyBtn');
-    
-    if (addServiceBtn) {
-        const newAddServiceBtn = addServiceBtn.cloneNode(true);
-        addServiceBtn.parentNode.replaceChild(newAddServiceBtn, addServiceBtn);
-    }
-    if (addCeremonyBtn) {
-        const newAddCeremonyBtn = addCeremonyBtn.cloneNode(true);
-        addCeremonyBtn.parentNode.replaceChild(newAddCeremonyBtn, addCeremonyBtn);
-    }
+        // Handle adding service rows for Event package
+        document.getElementById('addPackageServiceBtn')?.addEventListener('click', function(e) {
+            e.stopPropagation();
+            e.preventDefault();
 
-    // Handle adding service rows for Event package
-    document.getElementById('addPackageServiceBtn')?.addEventListener('click', function(e) {
-        e.stopPropagation();
-        e.preventDefault();
-        
-        const tbody = document.getElementById('packageServicesTableBody');
-        let ceremonies = parseDataFromElement('ceremony-data', []);
-        let services = parseDataFromElement('services-data', []);
+            const tbody = document.getElementById('packageServicesTableBody');
+            let ceremonies = parseDataFromElement('ceremony-data', []);
+            let services = parseDataFromElement('services-data', []);
 
-        const ceremonyOptions = '<option value="" disabled selected>Select Ceremony</option>' +
-            ceremonies.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+            const ceremonyOptions = '<option value="" disabled selected>Select Ceremony</option>' +
+                ceremonies.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
 
-        const serviceOptions = '<option value="" disabled selected>Select Service</option>' +
-            services.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+            const serviceOptions = '<option value="" disabled selected>Select Service</option>' +
+                services.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
 
-        const newRow = document.createElement('tr');
-        newRow.classList.add('ceremony-row');
-        newRow.setAttribute('data-ceremony-id', 'ceremony-' + Date.now());
-        newRow.innerHTML = `
+            const newRow = document.createElement('tr');
+            newRow.classList.add('ceremony-row');
+            newRow.setAttribute('data-ceremony-id', 'ceremony-' + Date.now());
+            newRow.innerHTML = `
             <td>
                 <select class="form-control input-design" name="ceremony_name[]">
                     ${ceremonyOptions}
@@ -2286,28 +2408,28 @@ async function handlePackageSelection() {
                 <button type="button" class="btn btn-sm btn-outline-danger remove-btn">×</button>
             </td>
         `;
-        tbody.appendChild(newRow);
-    });
+            tbody.appendChild(newRow);
+        });
 
-    // Handle adding ceremony rows for Ceremony package
-    document.getElementById('addPackageCeremonyBtn')?.addEventListener('click', function(e) {
-        e.stopPropagation();
-        e.preventDefault();
-        
-        const tbody = document.getElementById('packageCeremonyTableBody');
-        let ceremonies = parseDataFromElement('ceremony-data', []);
-        let services = parseDataFromElement('services-data', []);
+        // Handle adding ceremony rows for Ceremony package
+        document.getElementById('addPackageCeremonyBtn')?.addEventListener('click', function(e) {
+            e.stopPropagation();
+            e.preventDefault();
 
-        const ceremonyOptions = '<option value="" disabled selected>Select Ceremony</option>' +
-            ceremonies.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+            const tbody = document.getElementById('packageCeremonyTableBody');
+            let ceremonies = parseDataFromElement('ceremony-data', []);
+            let services = parseDataFromElement('services-data', []);
 
-        const serviceOptions = '<option value="" disabled selected>Select Service</option>' +
-            services.map(s => `<option value="${s.id}" data-prices="${s.charges ?? ''}">${s.name}</option>`).join('');
+            const ceremonyOptions = '<option value="" disabled selected>Select Ceremony</option>' +
+                ceremonies.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
 
-        const newRow = document.createElement('tr');
-        newRow.classList.add('ceremony-row');
-        newRow.setAttribute('data-ceremony-id', 'ceremony-' + Date.now());
-        newRow.innerHTML = `
+            const serviceOptions = '<option value="" disabled selected>Select Service</option>' +
+                services.map(s => `<option value="${s.id}" data-prices="${s.charges ?? ''}">${s.name}</option>`).join('');
+
+            const newRow = document.createElement('tr');
+            newRow.classList.add('ceremony-row');
+            newRow.setAttribute('data-ceremony-id', 'ceremony-' + Date.now());
+            newRow.innerHTML = `
             <td>
                 <select class="form-control input-design" name="ceremony_name[]">
                     ${ceremonyOptions}
@@ -2326,11 +2448,11 @@ async function handlePackageSelection() {
                 <button type="button" class="btn btn-sm btn-outline-danger remove-btn">×</button>
             </td>
         `;
-        tbody.appendChild(newRow);
-        addCeremonyTotalEvent(newRow);
-        updatePackageGrandTotal();
-    });
-}
+            tbody.appendChild(newRow);
+            addCeremonyTotalEvent(newRow);
+            updatePackageGrandTotal();
+        });
+    }
 
 
     function updatePackageGrandTotal() {
@@ -2391,10 +2513,10 @@ async function handlePackageSelection() {
             highlight: document.getElementById("highlight"),
         };
 
-        if (fields.album_type) fields.album_type.value = pkg.album_type?.id ? String(pkg.album_type.id) : "";
-        if (fields.media_print) fields.media_print.value = pkg.media_print?.id ? String(pkg.media_print.id) : "";
-        if (fields.cover_type) fields.cover_type.value = pkg.cover_type?.id ? String(pkg.cover_type.id) : "";
-        if (fields.photo_print_size) fields.photo_print_size.value = pkg.photo_print_size?.id ? String(pkg.photo_print_size.id) : "";
+        if (fields.album_type) fields.album_type.value = pkg.album_type?.id ? String(pkg.album_type.id) : (pkg.album_type || "");
+        if (fields.media_print) fields.media_print.value = pkg.media_print?.id ? String(pkg.media_print.id) : (pkg.media_print || "");
+        if (fields.cover_type) fields.cover_type.value = pkg.cover_type?.id ? String(pkg.cover_type.id) : (pkg.cover_type || "");
+        if (fields.photo_print_size) fields.photo_print_size.value = pkg.photo_print_size?.id ? String(pkg.photo_print_size.id) : (pkg.photo_print_size || "");
         if (fields.no_of_sheets) fields.no_of_sheets.value = pkg.no_of_sheets || "";
         if (fields.photo_print_no) fields.photo_print_no.value = pkg.photo_print_no || "";
         if (fields.no_of_photos) fields.no_of_photos.value = pkg.no_of_photos || "";
@@ -2409,6 +2531,24 @@ async function handlePackageSelection() {
         // Update charges if applicable
         if (document.getElementById("charges")) {
             document.getElementById("charges").value = pkg.charges || "";
+        }
+
+        // Update editors
+        if (editorInstance && (pkg.header_text || pkg.footer_text)) {
+            editorInstance.setEditorContents(pkg.header_text || '', pkg.footer_text || '');
+        }
+
+        // Update image previews
+        if (pkg.pre_pro_image) {
+            updateImagePreview('preProduction', pkg.pre_pro_image, '{{ $baseUrl }}/storage/');
+        } else {
+            resetImagePreview('preProduction');
+        }
+
+        if (pkg.post_pro_images) {
+            updateImagePreview('postProduction', pkg.post_pro_images, '{{ $baseUrl }}/storage/');
+        } else {
+            resetImagePreview('postProduction');
         }
 
         // Add hidden inputs for package name and type
@@ -2855,57 +2995,7 @@ async function handlePackageSelection() {
         bindAutocomplete('#customer_email', 'customer_email', c => `${c.customer_email} - ${c.customer_name}`);
     }
 
-    // Setup image upload listeners
-    function setupImageUploadListeners() {
-        // Pre-production image upload
-        const dropZonePreProduction = document.getElementById('dropZonePreProduction');
-        if (dropZonePreProduction) {
-            dropZonePreProduction.addEventListener('click', function() {
-                this.querySelector('input[type="file"]').click();
-            });
-
-            dropZonePreProduction.querySelector('input[type="file"]').addEventListener('change', function(e) {
-                handleFileUpload(e, 'preProduction');
-            });
-        }
-
-        // Post-production image upload
-        const dropZonePostProduction = document.getElementById('dropZonePostProduction');
-        if (dropZonePostProduction) {
-            dropZonePostProduction.addEventListener('click', function() {
-                this.querySelector('input[type="file"]').click();
-            });
-
-            dropZonePostProduction.querySelector('input[type="file"]').addEventListener('change', function(e) {
-                handleFileUpload(e, 'postProduction');
-            });
-        }
-    }
-
-    // Handle file upload
-    function handleFileUpload(e, type) {
-        const file = e.target.files[0];
-        if (!file) return;
-
-        const reader = new FileReader();
-        reader.onload = function(e) {
-            const previewLink = document.getElementById(`${type}PreviewLink`);
-            const previewImg = document.getElementById(`${type}Preview`);
-
-            if (file.type.startsWith('image/')) {
-                previewLink.href = e.target.result;
-                previewImg.src = e.target.result;
-                previewImg.classList.remove('d-none');
-                previewLink.classList.remove('d-none');
-            } else {
-                previewLink.href = '#';
-                previewLink.classList.remove('d-none');
-                previewLink.innerHTML = '<i class="fa fa-file-alt"></i> View Document';
-                previewImg.classList.add('d-none');
-            }
-        };
-        reader.readAsDataURL(file);
-    }
+   
 
     // Setup font family listeners
     function setupFontFamilyListeners() {
@@ -2933,59 +3023,155 @@ async function handlePackageSelection() {
         });
     }
 
-    // Helper functions
-    function updateImagePreview(type, filePath, baseUrl) {
-        if (!filePath) {
-            console.warn(`No file path provided for ${type}`);
-            return;
-        }
-        const previewLink = document.getElementById(`${type}PreviewLink`);
-        const previewImg = document.getElementById(`${type}Preview`);
-        const ext = filePath.split('.').pop().toLowerCase();
-        const isImage = ['jpg', 'jpeg', 'png', 'gif', 'webp'].includes(ext);
+    // Helper functions - image preview (same pattern as quotationFormat.blade.php)
+  // ====================== FIXED IMAGE PREVIEW FUNCTIONS ======================
 
+    function getPreviewElement(type) {
+        return document.getElementById(type === 'preProduction' ? 'preProductionPreview' : 'postProductionPreview');
+    }
+
+    function getPreviewLinkElement(type) {
+        return document.getElementById(type === 'preProduction' ? 'preProductionPreviewLink' : 'postProductionPreviewLink');
+    }
+
+   
+    function showImagePreview(type, file) {
+        const container = getPreviewContainer(type);
+        if (!container) return;
+        const fileExt = file.name.split('.').pop().toLowerCase();
+        const isImage = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'].includes(fileExt);
+        const blobUrl = URL.createObjectURL(file);
+        container.innerHTML = '';
         if (isImage) {
-            const fullPath = baseUrl + filePath;
-            previewLink.href = fullPath;
-            previewImg.src = fullPath;
-            previewImg.classList.remove('d-none');
-            previewLink.classList.remove('d-none');
-            previewLink.innerHTML = `<img id="${type}Preview" src="${fullPath}" class="img-thumbnail doc-preview" style="max-height: 40px;">`;
-
-            // Set the relative path in the hidden input
-            const hiddenInput = document.getElementById(`${type === 'preProduction' ? 'pre_pro_image_hidden' : 'post_pro_images_hidden'}`);
-            if (hiddenInput) {
-                hiddenInput.value = filePath; // Store only the relative path
-            }
+            container.innerHTML = `<div class="position-relative d-inline-block">
+            <img id="${type === 'preProduction' ? 'preProductionPreview' : 'postProductionPreview'}" src="${blobUrl}" class="img-thumbnail mt-2" style="max-height: 80px; display: block;">
+            <button type="button" class="btn btn-sm btn-danger position-absolute top-0 end-0" style="border-radius: 50%; padding: 2px 6px;" onclick="removeImage('${type}')">
+                <i class="fa fa-times"></i>
+            </button>
+        </div>
+        <a id="${type === 'preProduction' ? 'preProductionPreviewLink' : 'postProductionPreviewLink'}" href="${blobUrl}" target="_blank" class="d-block text-primary mt-1">
+            <i class="fa fa-external-link-alt me-1"></i> View Full Image
+        </a>`;
         } else {
-            previewLink.href = baseUrl + filePath;
-            previewLink.classList.remove('d-none');
-            previewLink.innerHTML = '<i class="fa fa-file-alt"></i> View Document';
-            previewImg.classList.add('d-none');
-
-            // Set the relative path in the hidden input for non-image files
-            const hiddenInput = document.getElementById(`${type === 'preProduction' ? 'pre_pro_image_hidden' : 'post_pro_images_hidden'}`);
-            if (hiddenInput) {
-                hiddenInput.value = filePath;
-            }
+            container.innerHTML = `<a id="${type === 'preProduction' ? 'preProductionPreviewLink' : 'postProductionPreviewLink'}" href="${blobUrl}" target="_blank" class="d-block text-primary mt-1">
+            <i class="fa fa-file-pdf text-danger me-1"></i> View Document (${file.name})
+        </a>`;
         }
     }
 
     function resetImagePreview(type) {
-        const previewLink = document.getElementById(`${type}PreviewLink`);
-        const previewImg = document.getElementById(`${type}Preview`);
+        const container = getPreviewContainer(type);
+        if (!container) return;
 
-        if (previewLink) {
-            previewLink.href = '#';
-            previewLink.classList.add('d-none');
-            previewLink.innerHTML = `<img id="${type}Preview" src="#" class="img-thumbnail d-none" width="40">`;
-        }
+        // Clear container
+        container.innerHTML = '';
 
-        if (previewImg) {
-            previewImg.src = '#';
-            previewImg.classList.add('d-none');
+        // Get the original values from PHP
+        const originalSrc = type === 'preProduction' ? '{{ $quotationEdit["pre_pro_image"] ?? "" }}' : '{{ $quotationEdit["post_pro_images"] ?? "" }}';
+        const baseUrl = '{{ $baseUrl }}';
+
+        if (originalSrc) {
+            const fullPath = baseUrl + '/storage/' + originalSrc;
+            const fileExt = originalSrc.split('.').pop().toLowerCase();
+            const isImage = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'].includes(fileExt);
+
+            if (isImage) {
+                // Create new image element
+                const newImg = document.createElement('img');
+                newImg.id = type === 'preProduction' ? 'preProductionPreview' : 'postProductionPreview';
+                newImg.className = 'img-thumbnail mt-2';
+                newImg.style.maxHeight = '80px';
+                newImg.style.display = 'block';
+                newImg.src = fullPath;
+
+                // Create new link element
+                const newLink = document.createElement('a');
+                newLink.id = type === 'preProduction' ? 'preProductionPreviewLink' : 'postProductionPreviewLink';
+                newLink.href = fullPath;
+                newLink.target = '_blank';
+                newLink.className = 'd-block text-primary mt-1';
+                newLink.style.textDecoration = 'none';
+                newLink.innerHTML = '<i class="fa fa-external-link-alt me-1"></i> View Full Image';
+
+                container.appendChild(newImg);
+                container.appendChild(newLink);
+            } else {
+                const newLink = document.createElement('a');
+                newLink.id = type === 'preProduction' ? 'preProductionPreviewLink' : 'postProductionPreviewLink';
+                newLink.href = fullPath;
+                newLink.target = '_blank';
+                newLink.className = 'd-block text-primary mt-1';
+                newLink.style.textDecoration = 'none';
+                newLink.innerHTML = '<i class="fa fa-file-pdf text-danger me-1"></i> View Document';
+
+                container.appendChild(newLink);
+            }
         }
     }
+
+    function initializeImagePreviews() {
+        resetImagePreview('preProduction');
+        resetImagePreview('postProduction');
+    }
+
+    function setupDragDropEvents(dropZone, fileInput, type) {
+        if (!dropZone) return;
+
+        // Remove existing listeners to avoid duplicates
+        const newDropZone = dropZone.cloneNode(true);
+        dropZone.parentNode.replaceChild(newDropZone, dropZone);
+
+        const newFileInput = newDropZone.querySelector('input[type="file"]');
+
+        newDropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            newDropZone.classList.add('dragover');
+        });
+
+        newDropZone.addEventListener('dragleave', () => {
+            newDropZone.classList.remove('dragover');
+        });
+
+        newDropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            newDropZone.classList.remove('dragover');
+            if (e.dataTransfer.files.length) {
+                newFileInput.files = e.dataTransfer.files;
+                showImagePreview(type, e.dataTransfer.files[0]);
+            }
+        });
+
+        newDropZone.addEventListener('click', (e) => {
+            if (e.target !== newFileInput) newFileInput.click();
+        });
+
+        newFileInput.addEventListener('change', () => {
+            if (newFileInput.files.length > 0) {
+                showImagePreview(type, newFileInput.files[0]);
+            }
+        });
+    }
+
+    function enablePreProductionDragDrop() {
+        const dropZone = document.getElementById('dropZonePreProduction');
+        const fileInput = document.getElementById('pre_pro_image_file');
+        if (!dropZone || !fileInput) return;
+        setupDragDropEvents(dropZone, fileInput, 'preProduction');
+    }
+
+    function enablePostProductionDragDrop() {
+        const dropZone = document.getElementById('dropZonePostProduction');
+        const fileInput = document.getElementById('post_pro_images_file');
+        if (!dropZone || !fileInput) return;
+        setupDragDropEvents(dropZone, fileInput, 'postProduction');
+    }
+
+    function setupImageUploadListeners() {
+        enablePreProductionDragDrop();
+        enablePostProductionDragDrop();
+    }
+
+    // Image listeners are now handled via setupImageUploadListeners()
 
     function getServiceName(selectedId = null, services = null) {
         // If services not provided, try to get them
@@ -3505,63 +3691,24 @@ async function handlePackageSelection() {
 
 
 <script>
- // Single event delegation for ALL "+" and "×" buttons across all sections
-document.addEventListener('click', function(e) {
-    const target = e.target;
-    
-    // Prevent default for all button clicks
-    if (target.tagName === 'BUTTON' && (target.classList.contains('add-service-btn') || target.classList.contains('remove-btn'))) {
-        e.preventDefault();
-        e.stopPropagation();
-    }
-    
-    // ===== Handle servicesTableBody (Event mode - main quotation) =====
-    if (target.classList.contains('add-service-btn') && target.closest('#servicesTableBody')) {
-        const row = target.closest('tr');
-        const ceremonySelect = row.querySelector('select[name="ceremony_name[]"]');
-        const ceremonyInput = row.querySelector('input[name="ceremony_name[]"]');
-        const ceremonyId = ceremonySelect ? ceremonySelect.value : (ceremonyInput ? ceremonyInput.value : '');
-        
-        let services = parseDataFromElement('services-data', []);
-        const serviceOptions = '<option value="" disabled selected>Select Service</option>' +
-            services.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+    // Single event delegation for ALL "+" and "×" buttons across all sections
+    document.addEventListener('click', function(e) {
+        const target = e.target;
 
-        const newRow = document.createElement('tr');
-        newRow.classList.add('service-row');
-        newRow.setAttribute('data-ceremony-id', row.dataset.ceremonyId);
-        newRow.innerHTML = `
-            <td><input type="hidden" name="ceremony_name[]" value="${ceremonyId}"></td>
-            <td><select class="form-control input-design" name="services[]">${serviceOptions}</select></td>
-            <td><input type="text" name="qty[]" class="form-control input-design validate-numeric" placeholder="Enter Team Members"></td>
-            <td><button type="button" class="btn btn-sm btn-outline-danger remove-btn">×</button></td>
-        `;
-        row.parentNode.insertBefore(newRow, row.nextSibling);
-        return; // Exit after handling
-    }
+        // Prevent default for all button clicks
+        if (target.tagName === 'BUTTON' && (target.classList.contains('add-service-btn') || target.classList.contains('remove-btn'))) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
 
-    // ===== Handle remove button in servicesTableBody =====
-    if (target.classList.contains('remove-btn') && target.closest('#servicesTableBody')) {
-        const row = target.closest('tr');
-        row.remove();
-        return; // Exit after handling
-    }
-    
-    // ===== Handle add-service-btn in PACKAGE sections (both Event and Ceremony packages) =====
-    if (target.classList.contains('add-service-btn') && 
-        (target.closest('#packageServicesTableBody') || target.closest('#packageCeremonyTableBody'))) {
-        
-        const row = target.closest('tr');
-        const tableBody = row.closest('tbody');
-        const isEventPackage = tableBody.id === 'packageServicesTableBody';
-        
-        const ceremonySelect = row.querySelector('select[name="ceremony_name[]"]');
-        const ceremonyInput = row.querySelector('input[name="ceremony_name[]"]');
-        const ceremonyId = ceremonySelect ? ceremonySelect.value : (ceremonyInput ? ceremonyInput.value : '');
-        
-        let services = parseDataFromElement('services-data', []);
-        
-        if (isEventPackage) {
-            // Add service row for Event package
+        // ===== Handle servicesTableBody (Event mode - main quotation) =====
+        if (target.classList.contains('add-service-btn') && target.closest('#servicesTableBody')) {
+            const row = target.closest('tr');
+            const ceremonySelect = row.querySelector('select[name="ceremony_name[]"]');
+            const ceremonyInput = row.querySelector('input[name="ceremony_name[]"]');
+            const ceremonyId = ceremonySelect ? ceremonySelect.value : (ceremonyInput ? ceremonyInput.value : '');
+
+            let services = parseDataFromElement('services-data', []);
             const serviceOptions = '<option value="" disabled selected>Select Service</option>' +
                 services.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
 
@@ -3569,21 +3716,60 @@ document.addEventListener('click', function(e) {
             newRow.classList.add('service-row');
             newRow.setAttribute('data-ceremony-id', row.dataset.ceremonyId);
             newRow.innerHTML = `
+            <td><input type="hidden" name="ceremony_name[]" value="${ceremonyId}"></td>
+            <td><select class="form-control input-design" name="services[]">${serviceOptions}</select></td>
+            <td><input type="text" name="qty[]" class="form-control input-design validate-numeric" placeholder="Enter Team Members"></td>
+            <td><button type="button" class="btn btn-sm btn-outline-danger remove-btn">×</button></td>
+        `;
+            row.parentNode.insertBefore(newRow, row.nextSibling);
+            return; // Exit after handling
+        }
+
+        // ===== Handle remove button in servicesTableBody =====
+        if (target.classList.contains('remove-btn') && target.closest('#servicesTableBody')) {
+            const row = target.closest('tr');
+            row.remove();
+            return; // Exit after handling
+        }
+
+        // ===== Handle add-service-btn in PACKAGE sections (both Event and Ceremony packages) =====
+        if (target.classList.contains('add-service-btn') &&
+            (target.closest('#packageServicesTableBody') || target.closest('#packageCeremonyTableBody'))) {
+
+            const row = target.closest('tr');
+            const tableBody = row.closest('tbody');
+            const isEventPackage = tableBody.id === 'packageServicesTableBody';
+
+            const ceremonySelect = row.querySelector('select[name="ceremony_name[]"]');
+            const ceremonyInput = row.querySelector('input[name="ceremony_name[]"]');
+            const ceremonyId = ceremonySelect ? ceremonySelect.value : (ceremonyInput ? ceremonyInput.value : '');
+
+            let services = parseDataFromElement('services-data', []);
+
+            if (isEventPackage) {
+                // Add service row for Event package
+                const serviceOptions = '<option value="" disabled selected>Select Service</option>' +
+                    services.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+
+                const newRow = document.createElement('tr');
+                newRow.classList.add('service-row');
+                newRow.setAttribute('data-ceremony-id', row.dataset.ceremonyId);
+                newRow.innerHTML = `
                 <td><input type="hidden" name="ceremony_name[]" value="${ceremonyId}"></td>
                 <td><select class="form-control input-design" name="services[]">${serviceOptions}</select></td>
                 <td><input type="text" name="qty[]" class="form-control input-design validate-numeric" placeholder="Enter Team Members"></td>
                 <td><button type="button" class="btn btn-sm btn-outline-danger remove-btn">×</button></td>
             `;
-            row.parentNode.insertBefore(newRow, row.nextSibling);
-        } else {
-            // Add service row for Ceremony package
-            const serviceOptions = '<option value="" disabled selected>Select Service</option>' +
-                services.map(s => `<option value="${s.id}" data-prices="${s.charges ?? ''}">${s.name}</option>`).join('');
+                row.parentNode.insertBefore(newRow, row.nextSibling);
+            } else {
+                // Add service row for Ceremony package
+                const serviceOptions = '<option value="" disabled selected>Select Service</option>' +
+                    services.map(s => `<option value="${s.id}" data-prices="${s.charges ?? ''}">${s.name}</option>`).join('');
 
-            const newRow = document.createElement('tr');
-            newRow.classList.add('service-row');
-            newRow.setAttribute('data-ceremony-id', row.dataset.ceremonyId);
-            newRow.innerHTML = `
+                const newRow = document.createElement('tr');
+                newRow.classList.add('service-row');
+                newRow.setAttribute('data-ceremony-id', row.dataset.ceremonyId);
+                newRow.innerHTML = `
                 <td><input type="hidden" name="ceremony_name[]" value="${ceremonyId}"></td>
                 <td><select class="form-control input-design service-select" name="services[]">${serviceOptions}</select></td>
                 <td><input type="text" name="price[]" class="form-control input-design validate-numeric price-input" placeholder="Enter Price"></td>
@@ -3591,42 +3777,42 @@ document.addEventListener('click', function(e) {
                 <td><input type="text" name="total[]" class="form-control input-design total-input validate-numeric" placeholder="Enter Total"></td>
                 <td><button type="button" class="btn btn-sm btn-outline-danger remove-btn">×</button></td>
             `;
-            row.parentNode.insertBefore(newRow, row.nextSibling);
-            addCeremonyTotalEvent(newRow);
-            updatePackageGrandTotal();
+                row.parentNode.insertBefore(newRow, row.nextSibling);
+                addCeremonyTotalEvent(newRow);
+                updatePackageGrandTotal();
+            }
+            return; // Exit after handling package section
         }
-        return; // Exit after handling package section
-    }
 
-    // ===== Handle remove buttons for package sections =====
-    if (target.classList.contains('remove-btn') &&
-        (target.closest('#packageServicesTableBody') || target.closest('#packageCeremonyTableBody'))) {
-        const row = target.closest('tr');
-        row.remove();
-        if (target.closest('#packageCeremonyTableBody')) {
-            updatePackageGrandTotal();
+        // ===== Handle remove buttons for package sections =====
+        if (target.classList.contains('remove-btn') &&
+            (target.closest('#packageServicesTableBody') || target.closest('#packageCeremonyTableBody'))) {
+            const row = target.closest('tr');
+            row.remove();
+            if (target.closest('#packageCeremonyTableBody')) {
+                updatePackageGrandTotal();
+            }
+            return; // Exit after handling
         }
-        return; // Exit after handling
-    }
-});
+    });
 
-// Handle total calculation for Ceremony package rows (existing code)
-document.addEventListener('input', function(e) {
-    if (e.target.closest('#packageCeremonyTableBody') &&
-        (e.target.classList.contains('price-input') || e.target.classList.contains('qty-input'))) {
-        const row = e.target.closest('tr');
-        const priceInput = row.querySelector('.price-input');
-        const qtyInput = row.querySelector('.qty-input');
-        const totalInput = row.querySelector('.total-input');
+    // Handle total calculation for Ceremony package rows (existing code)
+    document.addEventListener('input', function(e) {
+        if (e.target.closest('#packageCeremonyTableBody') &&
+            (e.target.classList.contains('price-input') || e.target.classList.contains('qty-input'))) {
+            const row = e.target.closest('tr');
+            const priceInput = row.querySelector('.price-input');
+            const qtyInput = row.querySelector('.qty-input');
+            const totalInput = row.querySelector('.total-input');
 
-        if (priceInput && qtyInput && totalInput) {
-            const price = parseFloat(priceInput.value) || 0;
-            const qty = parseFloat(qtyInput.value) || 0;
-            totalInput.value = (price * qty).toFixed(2);
-            updatePackageGrandTotal();
+            if (priceInput && qtyInput && totalInput) {
+                const price = parseFloat(priceInput.value) || 0;
+                const qty = parseFloat(qtyInput.value) || 0;
+                totalInput.value = (price * qty).toFixed(2);
+                updatePackageGrandTotal();
+            }
         }
-    }
-});
+    });
 </script>
 
 <script>

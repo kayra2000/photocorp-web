@@ -206,7 +206,7 @@ class QuotationController extends BaseApiController
                 's.name as service_name'
             )
             ->get();
-        // dd($quotationsServices);
+        // dd($quotations);
        
         $baseUrl = rtrim($this->apiBaseUrl, '/api');
         return view('api.quotation.quotation_print', compact('quotations', 'quotationsServices', 'baseUrl'));

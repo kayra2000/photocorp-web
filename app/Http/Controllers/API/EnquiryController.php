@@ -134,6 +134,7 @@ class EnquiryController extends BaseApiController
         // $response = Http::withToken($this->jwtToken)->withHeaders($this->headers)->get($this->apiBaseUrl . '/quotationsData');
         // $enquiries = $response->json();
         $enquiries = MasterHelper::getQuotationsData($company_id);
+        // dd($enquiries);
 
         return view('api.enquiry.show', compact('enquiries', 'company_id'));
     }

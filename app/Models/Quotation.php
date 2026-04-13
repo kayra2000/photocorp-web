@@ -47,6 +47,8 @@ class Quotation extends Model
         'e_invitation_card',
         'pen_drive',
         'status',
+        'pre_pro_image',
+        'post_pro_images',
         'created_by',
         'updated_by',
         'deleted_by',

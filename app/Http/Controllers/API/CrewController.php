@@ -453,7 +453,51 @@ class CrewController extends BaseApiController
         return view('api.crew.reportCeremony', compact('ceremony_details'));
     }
 
+public function crewCeremonyServicesMaster(Request $request, $id = null)
+    {
+        $this->initToken($request);
+        $crewAccount = $this->getCrewsById($id);
+        $company_id = session('company_id');
 
+        $ceremoniesData = MasterHelper::ceremony_master($company_id);
+        $services = MasterHelper::service_master($company_id);
+
+        // Initialize the variable with a default value
+        $crewCeremonyCharges = [];
+
+        $response = Http::withToken($this->jwtToken)
+            ->withHeaders($this->headers)
+            ->get($this->apiBaseUrl . "/crewCeremonyServicesData/{$id}");
+
+        if ($response->successful()) {
+            $data = $response->json();
+
+            // Check if data exists and is not empty
+            if (!empty($data)) {
+                $grouped = collect($data)->groupBy('ceremony.name');
+                $crewCeremonyCharges = $grouped->map(function ($items, $ceremonyName) {
+                    return [
+                        'ceremony_name' => $ceremonyName,
+                        'services' => $items->map(function ($item) {
+                            return [
+                                'service_name' => $item['service']['name'] ?? '—',
+                                'payment' => $item['payment'] ?? 0,
+                                'id' => $item['id']
+                            ];
+                        })->toArray()
+                    ];
+                })->values()->toArray();
+            }
+        }
+
+        return view('api.crew.crewCeremonyServicesMaster', compact(
+            'ceremoniesData',
+            'company_id',
+            'services',
+            'crewAccount',
+            'crewCeremonyCharges'
+        ));
+    }
     
     public function reportEvent(Request $request, $id = null)
     {

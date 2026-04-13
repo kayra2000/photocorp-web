@@ -15,6 +15,7 @@
 
 
     .drop-zone input[type="file"] {
+        position: absolute;
         top: 0;
         left: 0;
         height: 100%;
@@ -359,11 +360,11 @@
                                         <div class="col-md-3">
                                             <label class="form-label fontweight">Pre Quotation Image/File</label>
                                         </div>
-                                        <div class="col-md-3">
-                                            <div class="drop-zone d-flex align-items-center gap-2" id="dropZonePreProImage">
+                                            <div class="drop-zone d-flex align-items-center gap-2 position-relative" id="dropZonePreProImage">
                                                 <i class="fa fa-upload"></i>
                                                 <span>Upload</span>
-                                                <input type="file" name="pre_pro_image" id="pre_pro_image" accept="image/jpg,image/jpeg,image/png,application/pdf">
+                                                <input type="file" name="pre_pro_image_file" id="pre_pro_image_file" accept="image/jpg,image/jpeg,image/png,application/pdf">
+                                                <input type="hidden" id="pre_pro_image_hidden" name="pre_pro_image" value="{{ $quotationsGetOne['pre_pro_image'] ?? '' }}">
                                             </div>
                                             <div class="mt-2">
                                                 <img id="previewPrePro" data-initial-src="{{ !empty($quotationsGetOne['pre_pro_image']) ? $baseUrl.'/storage/'.urlencode($quotationsGetOne['pre_pro_image']) : '#' }}" class="img-thumbnail" style="max-height: 50px;">
@@ -377,11 +378,11 @@
                                         <div class="col-md-3">
                                             <label class="form-label fontweight">Post Quotation Image/File</label>
                                         </div>
-                                        <div class="col-md-3">
-                                            <div class="drop-zone d-flex align-items-center gap-2" id="dropZonePostProImage">
+                                            <div class="drop-zone d-flex align-items-center gap-2 position-relative" id="dropZonePostProImage">
                                                 <i class="fa fa-upload"></i>
                                                 <span>Upload</span>
-                                                <input type="file" id="post_pro_images" name="post_pro_images" accept="image/jpg,image/jpeg,image/png,application/pdf">
+                                                <input type="file" id="post_pro_images_file" name="post_pro_images_file" accept="image/jpg,image/jpeg,image/png,application/pdf">
+                                                <input type="hidden" id="post_pro_images_hidden" name="post_pro_images" value="{{ $quotationsGetOne['post_pro_images'] ?? '' }}">
                                             </div>
                                             <div class="mt-2">
                                                 <img id="previewPostPro" data-initial-src="{{ !empty($quotationsGetOne['post_pro_images']) ? $baseUrl.'/storage/'.urlencode($quotationsGetOne['post_pro_images']) : '#' }}" class="img-thumbnail" style="max-height: 50px;">
@@ -1289,6 +1290,26 @@
     formData.append('header_text', editorInstance.getHeader());
     formData.append('footer_text', editorInstance.getFooter());
 
+    // Handle Image/File inputs properly
+    const preProHidden = document.getElementById('pre_pro_image_hidden').value;
+    const postProHidden = document.getElementById('post_pro_images_hidden').value;
+
+    if (preProHidden) {
+        formData.set('pre_pro_image', preProHidden);
+    }
+    const preFileInput = document.getElementById('pre_pro_image_file');
+    if (preFileInput && preFileInput.files.length > 0) {
+        formData.set('pre_pro_image', preFileInput.files[0]);
+    }
+
+    if (postProHidden) {
+        formData.set('post_pro_images', postProHidden);
+    }
+    const postFileInput = document.getElementById('post_pro_images_file');
+    if (postFileInput && postFileInput.files.length > 0) {
+        formData.set('post_pro_images', postFileInput.files[0]);
+    }
+
     const isEdit = typeof expenseIncome !== 'undefined' && expenseIncome !== null;
     const jwtToken = await fetchJwtToken();
     if (!jwtToken) return;
@@ -1414,7 +1435,7 @@
     function resetPreProPreview() {
     const imgEl = document.getElementById('previewPrePro');
     const linkEl = document.getElementById('PreProPreviewLink');
-    const input = document.getElementById('pre_pro_image');
+    const input = document.getElementById('pre_pro_image_file');
     
     if (imgEl) {
         imgEl.src = '';
@@ -1430,12 +1451,14 @@
     if (input) {
         input.value = '';
     }
+    const hidden = document.getElementById('pre_pro_image_hidden');
+    if (hidden) hidden.value = '';
 }
 
 function resetPostProPreview() {
     const imgEl = document.getElementById('previewPostPro');
     const linkEl = document.getElementById('PostProPreviewLink');
-    const input = document.getElementById('post_pro_images');
+    const input = document.getElementById('post_pro_images_file');
     
     if (imgEl) {
         imgEl.src = '';
@@ -1451,12 +1474,14 @@ function resetPostProPreview() {
     if (input) {
         input.value = '';
     }
+    const hidden = document.getElementById('post_pro_images_hidden');
+    if (hidden) hidden.value = '';
 }
 
 // Also fix the validation function to be more specific:
 function validateFileInputs() {
-    const preInput = document.getElementById('pre_pro_image');
-    const postInput = document.getElementById('post_pro_images');
+    const preInput = document.getElementById('pre_pro_image_file');
+    const postInput = document.getElementById('post_pro_images_file');
 
     // Check if both inputs have files and if they're the same
     if (preInput.files.length > 0 && postInput.files.length > 0) {
@@ -1709,7 +1734,7 @@ function initializePostProPreview() {
 
 function enablePreProDragDrop() {
     const dropZone = document.getElementById('dropZonePreProImage');
-    const input = document.getElementById('pre_pro_image');
+    const input = document.getElementById('pre_pro_image_file');
     
     if (!dropZone || !input) return;
 
@@ -1742,7 +1767,7 @@ function enablePreProDragDrop() {
 
 function enablePostProDragDrop() {
     const dropZone = document.getElementById('dropZonePostProImage');
-    const input = document.getElementById('post_pro_images');
+    const input = document.getElementById('post_pro_images_file');
     
     if (!dropZone || !input) return;
 

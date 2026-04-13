@@ -453,13 +453,13 @@ $companyId = session()->get('company_id');
                 @endphp
                 @if($isAdmin || array_intersect($userRegistrationMenuIds, $menuIds))
                 <li onclick="setTheme('theme-yellow')" class="pc-item pc-hasmenu">
-                    <!-- <a href="#!" class="pc-link">
+                    <a href="#!" class="pc-link">
                         <span class="pc-micon">
                             <i class="fas fa-folder-open"></i>
                         </span>
                         <span class="pc-mtext">User Registration</span>
                         <span class="pc-arrow"><i data-feather="chevron-right"></i></span>
-                    </a> -->
+                    </a>
                     <ul class="pc-submenu">
                         <!-- @if($isAdmin || in_array('13', $menuIds))
                         <li class="pc-item"><a class="pc-link" href="{{route('api.register.index')}}">
@@ -480,8 +480,8 @@ $companyId = session()->get('company_id');
                         <li class="pc-item"><a class="pc-link" href="{{route('api.getCompanyMaster.show')}}">
                                 <i class="fa fa-file-contract" style="margin-right: 15px;"></i> Studio Report</a>
                         </li>
-                        @endif -->
-                        <!-- @if($isAdmin || in_array('13.4', $menuIds))
+                        @endif  -->
+                         @if($isAdmin || in_array('13.4', $menuIds))
                         <li class="pc-item"><a class="pc-link" href="{{route('api.employee.index')}}">
                                 <i class="fas fa-user-tie" style="margin-right: 15px;"></i> Employee </a>
                         </li>
@@ -492,7 +492,7 @@ $companyId = session()->get('company_id');
                                 <i class="fas fa-file-alt" style="margin-right: 15px;"></i> Employee Report
                             </a>
                         </li>
-                        @endif -->
+                        @endif
                     </ul>
                 </li>
                 @endif
