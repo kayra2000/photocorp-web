@@ -275,6 +275,97 @@
  </script>
 
  <script>
+     (function() {
+         const loginUrl = "{{ route('api.login') }}";
+         const loginPath = new URL(loginUrl, window.location.origin).pathname;
+
+         function isOnLoginPage() {
+             return window.location.pathname === loginPath;
+         }
+
+         function getCsrfToken() {
+             const el = document.querySelector('meta[name="csrf-token"]');
+             return el ? el.getAttribute('content') : null;
+         }
+
+         async function clearSession() {
+             const token = getCsrfToken();
+             try {
+                 await fetch('/clear-session', {
+                     method: 'POST',
+                     headers: Object.assign({
+                         'Content-Type': 'application/json',
+                         'Accept': 'application/json'
+                     }, token ? {
+                         'X-CSRF-TOKEN': token
+                     } : {}),
+                     body: JSON.stringify({})
+                 });
+             } catch (e) {
+                 // ignore
+             }
+         }
+
+         async function redirectToLogin(message) {
+             if (isOnLoginPage()) return;
+             if (message) {
+                 try {
+                     alert(message);
+                 } catch (e) {
+                     // ignore
+                 }
+             }
+             await clearSession();
+             window.location.href = loginUrl;
+         }
+
+         async function handleAuthFailureFromFetchResponse(response) {
+             if (!response) return;
+
+             if (response.status === 401 || response.status === 419) {
+                 await redirectToLogin('Session expired. Redirecting to login...');
+                 return;
+             }
+
+             if (response.redirected && response.url) {
+                 try {
+                     const redirectedPath = new URL(response.url, window.location.origin).pathname;
+                     if (redirectedPath === loginPath) {
+                         await redirectToLogin('Session expired. Redirecting to login...');
+                     }
+                 } catch (e) {
+                     // ignore
+                 }
+             }
+         }
+
+         // Global fetch wrapper (covers most pages)
+         if (window.fetch) {
+             const originalFetch = window.fetch.bind(window);
+             window.fetch = async function() {
+                 const response = await originalFetch.apply(this, arguments);
+                 try {
+                     await handleAuthFailureFromFetchResponse(response);
+                 } catch (e) {
+                     // ignore
+                 }
+                 return response;
+             };
+         }
+
+         // Global jQuery AJAX handler (covers $.ajax)
+         if (window.jQuery) {
+             window.jQuery(document).ajaxComplete(function(event, xhr) {
+                 if (!xhr) return;
+                 if (xhr.status === 401 || xhr.status === 419) {
+                     redirectToLogin('Session expired. Redirecting to login...');
+                 }
+             });
+         }
+     })();
+ </script>
+
+ <script>
      $(document).ready(function() {
          $('#servicesRadio').show();
          $('#packageRadio').hide();
@@ -2534,4 +2625,4 @@
              doc.save('Enquiry_Report.pdf');
          }
      });
- </script>
+</script>

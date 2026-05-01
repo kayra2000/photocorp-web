@@ -25,15 +25,26 @@ abstract class BaseApiController extends Controller
 
     protected function initToken(Request $request)
     {
-        $this->jwtToken = session('jwt_token');
-        $company_id = session('company_id');
+        // Try to get from Header first (for Mobile/External APIs)
+        $this->jwtToken = $request->header('Authorization');
+        if ($this->jwtToken && str_starts_with($this->jwtToken, 'Bearer ')) {
+            $this->jwtToken = substr($this->jwtToken, 7);
+        } else {
+            // Fallback to Session (for Web/Existing views)
+            $this->jwtToken = session('jwt_token');
+        }
+
+        $company_id = $request->header('X-Company-ID') ?? session('company_id');
 
         if (!$this->jwtToken || !$company_id) {
-            abort(403, 'JWT token or Company ID not found or expired.');
+            return response()->json(['error' => 'JWT token or Company ID not found or expired.'], 403)->send();
+            exit;
         }
+
         $this->headers = [
             'X-Company-ID' => $company_id,
             'Accept' => 'application/json'
         ];
     }
+
 }

@@ -162,6 +162,62 @@ document.addEventListener('DOMContentLoaded', function () {
     let   modalMediaStream   = null;
     let selectedImages = new Set();
 
+    /* ---------- AUTH / SESSION EXPIRED HANDLING ---------- */
+    const loginUrl = "{{ route('api.login') }}";
+
+    function looksLikeExpiredSession(message) {
+        const msg = (message || '').toString().toLowerCase();
+        return (
+            msg.includes('token has expired') ||
+            msg.includes('jwt token missing') ||
+            msg.includes('unauthenticated') ||
+            msg.includes('session expired') ||
+            msg.includes('page expired')
+        );
+    }
+
+    async function clearSessionAndRedirect(message) {
+        alert(message || 'Session expired. Redirecting to login...');
+        try {
+            await fetch('/clear-session', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                    'Accept': 'application/json'
+                }
+            });
+        } catch (e) {
+            // ignore
+        }
+        window.location.href = loginUrl;
+    }
+
+    async function handleAuthFailure(response) {
+        if (!response || (response.status !== 401 && response.status !== 419)) return false;
+
+        let message = '';
+        try {
+            const clone = response.clone();
+            const contentType = clone.headers.get('content-type') || '';
+            if (contentType.includes('application/json')) {
+                const data = await clone.json().catch(() => ({}));
+                message = data.error || data.message || '';
+            } else {
+                message = await clone.text().catch(() => '');
+            }
+        } catch (e) {
+            // ignore
+        }
+
+        if (response.status === 419 || looksLikeExpiredSession(message)) {
+            await clearSessionAndRedirect();
+            return true;
+        }
+
+        return false;
+    }
+
     /* ---------- QR CODE GENERATION ---------- */
     function generateQR(eventId) {
         qrcodeDiv.innerHTML = '';
@@ -462,6 +518,7 @@ document.addEventListener('DOMContentLoaded', function () {
             });
 
             if (!response.ok) {
+                if (await handleAuthFailure(response)) return;
                 const errorData = await response.json().catch(() => ({}));
                 throw new Error(errorData.message || `HTTP ${response.status}`);
             }
@@ -521,7 +578,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 const response = await fetch(`/search-similar/${eventId}`, {
                     method: "POST",
                     headers: {
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                        'Accept': 'application/json'
                     },
                     body: formData
                 });
@@ -529,6 +587,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 const contentType = response.headers.get('content-type');
 
                 if (!response.ok) {
+                    if (await handleAuthFailure(response)) return;
                     let errorMessage = `HTTP ${response.status}: ${response.statusText}`;
 
                     if (contentType && contentType.includes('application/json')) {

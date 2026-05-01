@@ -1,247 +1,274 @@
 #!/usr/bin/env python3
-import warnings
-import sys
+# --------------------------------------------------------------
+# 1. FORCE SINGLE-THREADED BLAS / MKL / OMP
+# --------------------------------------------------------------
 import os
-
-# Suppress ALL warnings (especially pkg_resources deprecation)
-warnings.filterwarnings("ignore")
-
-# Optional: Redirect stderr to null (if you still get output)
-sys.stderr = open(os.devnull, 'w')
-
-# Now import face_recognition
+import sys
 import json
+import traceback
+import argparse
 import face_recognition
-import pickle
-import cv2
-import numpy as np
 
-# Directory where all event images are stored
-STORAGE_DIR = r"C:\xampp\htdocs\LaravelPhotoCorpAPI\storage\app\public\event_multiple_images"
-# STORAGE_DIR = "/home/dnvjkchvplvx/public_html/photocorpapi.indicorp.org/storage/app/public/event_multiple_images"
+os.environ["OPENBLAS_NUM_THREADS"]   = "1"
+os.environ["MKL_NUM_THREADS"]        = "1"
+os.environ["OMP_NUM_THREADS"]        = "1"
+os.environ["NUMEXPR_NUM_THREADS"]    = "1"
+os.environ["VECLIB_MAXIMUM_THREADS"] = "1"
 
-CACHE_FILE = os.path.join(STORAGE_DIR, "encodings_cache.pkl")
+# --------------------------------------------------------------
+# 2. Imports
+# --------------------------------------------------------------
+try:
+    import cv2
+    import numpy as np
+    cv2.setNumThreads(0)
+except Exception as e:
+    print(json.dumps({
+        "success": False,
+        "error": "Import failed",
+        "details": str(e),
+        "trace": traceback.format_exc()
+    }))
+    sys.exit(1)
 
-def build_cache():
-    """Build face encoding cache for all images in STORAGE_DIR"""
-    known_encodings = {}
-    
-    if not os.path.exists(STORAGE_DIR):
-        return known_encodings
-
-    for fname in os.listdir(STORAGE_DIR):
-        if not fname.lower().endswith(('.jpg', '.jpeg', '.png', '.bmp', '.webp')):
-            continue
-
-        fpath = os.path.join(STORAGE_DIR, fname)
-        if not os.path.isfile(fpath):
-            continue
-
-        try:
-            # Load image using face_recognition
-            img = face_recognition.load_image_file(fpath)
-            
-            # Check if image is valid
-            if img is None or img.size == 0:
-                continue
-
-            # Resize if too large (faster encoding)
-            if img.shape[1] > 800:
-                scale = 800 / img.shape[1]
-                new_dim = (800, int(img.shape[0] * scale))
-                img = cv2.resize(img, new_dim)
-
-            # Try multiple detection models for better accuracy
-            # First try with default model
-            encodings = face_recognition.face_encodings(img, num_jitters=1, model='large')
-            
-            # If no faces found, try with smaller model
-            if not encodings:
-                encodings = face_recognition.face_encodings(img, num_jitters=1, model='small')
-            
-            # If still no faces, try with different parameters
-            if not encodings:
-                # Try detecting faces first with different model
-                face_locations = face_recognition.face_locations(img, model='hog')
-                if face_locations:
-                    encodings = face_recognition.face_encodings(img, face_locations, num_jitters=1)
-
-            if encodings:
-                known_encodings[fname] = encodings
-
-        except Exception as e:
-            # Log the error but continue processing
-            continue
-
-    # Save cache with error handling
+# --------------------------------------------------------------
+# 3. Helpers for paths
+# --------------------------------------------------------------
+def get_resource_path(filename):
+    """Get absolute path to resource, works for dev and for PyInstaller"""
     try:
-        os.makedirs(os.path.dirname(CACHE_FILE), exist_ok=True)
-        with open(CACHE_FILE, "wb") as f:
-            pickle.dump(known_encodings, f)
+        # PyInstaller creates a temp folder and stores path in _MEIPASS
+        base_path = sys._MEIPASS
     except Exception:
-        pass  # Continue even if cache save fails
-
-    return known_encodings
-
-def load_cache():
-    """Load cache if exists, else build it"""
-    try:
-        if os.path.exists(CACHE_FILE):
-            with open(CACHE_FILE, "rb") as f:
-                cache = pickle.load(f)
-                # Validate cache is not empty
-                if cache:
-                    return cache
-    except Exception:
-        pass
+        base_path = os.path.dirname(os.path.abspath(__file__))
     
-    return build_cache()
-
-def is_cache_outdated():
-    """Check if cache needs rebuilding"""
-    if not os.path.exists(CACHE_FILE):
-        return True
+    # Try in current dir, in 'models' subdir, and in project root
+    paths = [
+        os.path.join(base_path, filename),
+        os.path.join(base_path, 'models', filename),
+        os.path.join(os.path.dirname(base_path), filename),
+    ]
     
-    try:
-        cache_time = os.path.getmtime(CACHE_FILE)
-        dir_time = os.path.getmtime(STORAGE_DIR)
-        return dir_time > cache_time
-    except Exception:
-        return True
+    for p in paths:
+        if os.path.exists(p):
+            return p
+    return None
 
+# --------------------------------------------------------------
+# 4. Face Detectors
+# --------------------------------------------------------------
+def load_face_cascade():
+    # Try standard OpenCV location first
+    cv2_data = os.path.join(os.path.dirname(cv2.__file__), "data")
+    paths = [
+        os.path.join(cv2_data, "haarcascade_frontalface_default.xml"),
+        get_resource_path("haarcascade_frontalface_default.xml"),
+        "haarcascade_frontalface_default.xml"
+    ]
+    
+    for p in paths:
+        if p and os.path.exists(p):
+            cascade = cv2.CascadeClassifier(p)
+            if not cascade.empty():
+                print(f"DEBUG: Loaded Haar cascade from {p}", file=sys.stderr)
+                return cascade
+    return None
+
+def load_dnn_face_detector():
+    """Load DNN-based face detector for better accuracy"""
+    try:
+        prototxt = get_resource_path("deploy.prototxt")
+        model = get_resource_path("res10_300x300_ssd_iter_140000.caffemodel")
+        
+        if prototxt and model:
+            net = cv2.dnn.readNetFromCaffe(prototxt, model)
+            print(f"DEBUG: DNN face detector loaded successfully", file=sys.stderr)
+            return net
+    except Exception as e:
+        print(f"DEBUG: Failed to load DNN detector: {str(e)}", file=sys.stderr)
+    return None
+
+# Initialize detectors
+face_cascade = load_face_cascade()
+dnn_net = load_dnn_face_detector()
+
+# --------------------------------------------------------------
+# 5. Face detection (Hybrid HOG + DNN Fallback)
+# --------------------------------------------------------------
+def detect_faces_dnn(img):
+    """Fallback detector using OpenCV DNN for small/distant faces"""
+    if dnn_net is None:
+        return []
+    try:
+        (h, w) = img.shape[:2]
+        # Preprocess for DNN
+        blob = cv2.dnn.blobFromImage(cv2.resize(img, (300, 300)), 1.0, (300, 300), (104.0, 177.0, 123.0))
+        dnn_net.setInput(blob)
+        detections = dnn_net.forward()
+        
+        face_locations = []
+        for i in range(0, detections.shape[2]):
+            confidence = detections[0, 0, i, 2]
+            if confidence > 0.4: # Low threshold for group photos
+                box = detections[0, 0, i, 3:7] * np.array([w, h, w, h])
+                (startX, startY, endX, endY) = box.astype("int")
+                
+                # Ensure box is within image
+                startX, startY = max(0, startX), max(0, startY)
+                endX, endY = min(w, endX), min(h, endY)
+                
+                if endX > startX and endY > startY:
+                    # Convert to dlib format (top, right, bottom, left)
+                    face_locations.append((startY, endX, endY, startX))
+        return face_locations
+    except Exception as e:
+        print(f"DEBUG: DNN Error: {str(e)}", file=sys.stderr)
+        return []
+
+def detect_faces(image_path, upsample=2, is_upload=False):
+    try:
+        # Load the image file
+        img = face_recognition.load_image_file(image_path)
+        
+        # Primary detection: HOG
+        face_locations = face_recognition.face_locations(img, number_of_times_to_upsample=upsample, model="hog")
+        
+        # Fallback detection: DNN (better for small faces)
+        if not face_locations:
+            face_locations = detect_faces_dnn(img)
+            if face_locations:
+                print(f"DEBUG: Found {len(face_locations)} faces using DNN fallback in {os.path.basename(image_path)}", file=sys.stderr)
+
+        if len(face_locations) == 0:
+            return [], "No face detected"
+
+        # Limit to top 50 faces for large group photos
+        if len(face_locations) > 50:
+            face_locations = face_locations[:50]
+            
+        # Get encodings
+        jitters = 10 if is_upload else 1
+        face_encodings = face_recognition.face_encodings(img, face_locations, num_jitters=jitters)
+
+        return face_encodings, f"{len(face_encodings)} faces detected"
+
+    except Exception as e:
+        print(f"DEBUG: Error in detect_faces for {image_path}: {str(e)}", file=sys.stderr)
+        return [], f"Error in detect_faces: {str(e)}"
+
+# --------------------------------------------------------------
+# 6. Similarity comparison
+# --------------------------------------------------------------
+def get_max_similarity(uploaded_encodings, stored_encodings):
+    try:
+        max_sim = 0.0
+        for s_enc in stored_encodings:
+            distances = face_recognition.face_distance(uploaded_encodings, s_enc)
+            if len(distances) > 0:
+                best_dist = min(distances)
+                sim = max(0, min(100, 100 - (best_dist * 100)))
+                if sim > max_sim:
+                    max_sim = sim
+        return max_sim
+    except Exception as e:
+        return 0.0
+
+# --------------------------------------------------------------
+# 7. Main logic
+# --------------------------------------------------------------
 def main():
+    parser = argparse.ArgumentParser(description='Face Recognition for PhotoCorp')
+    parser.add_argument('uploaded_image', help='Path to the uploaded image')
+    parser.add_argument('storage_dir', help='Directory containing event images')
+    parser.add_argument('--files', help='Optional comma-separated list of filenames to check')
+    
+    args = parser.parse_args()
+    
     try:
-        if len(sys.argv) < 2:
-               print(json.dumps({"error": "No face detected..."}))
+        uploaded_path = args.uploaded_image
+        storage_dir = args.storage_dir
+        
+        if not os.path.isfile(uploaded_path):
+            print(json.dumps({"success": False, "error": f"Uploaded image not found: {uploaded_path}"}))
+            return
+
+        # Detect faces in upload
+        uploaded_encodings, face_message = detect_faces(uploaded_path, upsample=2, is_upload=True)
+        
+        if not uploaded_encodings:
+            print(json.dumps({
+                "success": False,
+                "error": "No faces detected in uploaded image",
+                "details": face_message
+            }))
+            return
+
+        print(f"DEBUG: Processing upload: {face_message}", file=sys.stderr)
+
+        # Get files to check
+        files_to_check = None
+        if args.files:
+            files_raw = args.files.strip('"\'')
+            files_to_check = [f.strip() for f in files_raw.split(',') if f.strip()]
+
+        # Find matching images
+        results = find_matching_image(uploaded_encodings, storage_dir, files_to_check, uploaded_path)
+
+        print(json.dumps({
+            "success": True,
+            "matched_files": results,
+            "total_matches": len(results),
+            "debug_info": {
+                "uploaded_faces_count": len(uploaded_encodings),
+                "files_checked": len(results) if results else 0,
+                "threshold_used": 28
+            }
+        }))
+
+    except Exception as e:
+        print(json.dumps({"success": False, "error": str(e), "trace": traceback.format_exc()}))
         sys.exit(1)
 
-        uploaded_image_path = sys.argv[1]
+def find_matching_image(uploaded_encodings, storage_dir, files_to_check=None, uploaded_path=None):
+    try:
+        valid_ext = ('.jpg', '.jpeg', '.png', '.webp')
+        results = []
+        file_names = files_to_check if files_to_check else os.listdir(storage_dir)
+        uploaded_basename = os.path.basename(uploaded_path) if uploaded_path else None
 
-        if not os.path.exists(uploaded_image_path):
-            print(json.dumps({"error": f"Uploaded image not found: {uploaded_image_path}"}))
-            sys.exit(1)
-
-        if not os.path.exists(STORAGE_DIR):
-            print(json.dumps({"error": f"Storage directory not found: {STORAGE_DIR}"}))
-            sys.exit(1)
-
-        # Load uploaded image with error handling
-        try:
-            input_img = face_recognition.load_image_file(uploaded_image_path)
-            
-            # Validate image was loaded properly
-            if input_img is None or input_img.size == 0:
-                print(json.dumps({"error": "Failed to load uploaded image - file may be corrupted"}))
-                sys.exit(1)
-                
-        except Exception as e:
-            print(json.dumps({"error": f"Failed to load uploaded image: {str(e)}"}))
-            sys.exit(1)
-
-        # Resize input image if too large
-        original_shape = input_img.shape
-        if input_img.shape[1] > 800:
-            scale = 800 / input_img.shape[1]
-            new_dim = (800, int(input_img.shape[0] * scale))
-            input_img = cv2.resize(input_img, new_dim)
-
-        # Try multiple methods to detect faces in uploaded image
-        input_encodings = []
-        
-        # Method 1: Default detection with large model
-        try:
-            input_encodings = face_recognition.face_encodings(input_img, num_jitters=1, model='large')
-        except Exception:
-            pass
-        
-        # Method 2: If no faces found, try small model
-        if not input_encodings:
-            try:
-                input_encodings = face_recognition.face_encodings(input_img, num_jitters=1, model='small')
-            except Exception:
-                pass
-        
-        # Method 3: Try with explicit face location detection
-        if not input_encodings:
-            try:
-                # First detect face locations
-                face_locations = face_recognition.face_locations(input_img, model='hog')
-                if face_locations:
-                    input_encodings = face_recognition.face_encodings(input_img, face_locations, num_jitters=1)
-                else:
-                    # Try CNN model for face detection
-                    face_locations = face_recognition.face_locations(input_img, model='cnn')
-                    if face_locations:
-                        input_encodings = face_recognition.face_encodings(input_img, face_locations, num_jitters=1)
-            except Exception:
-                pass
-        
-        # Method 4: Try with different image preprocessing
-        if not input_encodings:
-            try:
-                # Convert to grayscale and back to RGB
-                gray = cv2.cvtColor(input_img, cv2.COLOR_RGB2GRAY)
-                input_img_processed = cv2.cvtColor(gray, cv2.COLOR_GRAY2RGB)
-                input_encodings = face_recognition.face_encodings(input_img_processed, num_jitters=1)
-            except Exception:
-                pass
-
-        if len(input_encodings) == 0:
-            print(json.dumps({
-                "error": "No face detected in uploaded image. Please ensure the image contains a clear, front-facing photo of a person with good lighting."
-            }))
-            sys.exit(1)
-
-        input_encoding = input_encodings[0]
-
-        # Rebuild cache if outdated
-        if is_cache_outdated():
-            known_encodings = build_cache()
-        else:
-            known_encodings = load_cache()
-
-        if not known_encodings:
-            print(json.dumps({
-                "error": "No faces found in stored images. Please ensure the storage directory contains images with detectable faces."
-            }))
-            sys.exit(1)
-
-        similar_images = []
-        uploaded_filename = os.path.basename(uploaded_image_path)
-
-        for fname, encodings in known_encodings.items():
-            # Skip the uploaded image itself if it exists in storage
-            if fname == uploaded_filename:
+        for file_name in file_names:
+            if not file_name.lower().endswith(valid_ext) or (uploaded_basename and file_name == uploaded_basename):
                 continue
-                
-            for encoding in encodings:
-                try:
-                    distance = face_recognition.face_distance([input_encoding], encoding)[0]
-                    
-                    # Adjustable threshold - you can modify this value
-                    # Lower values = more strict matching
-                    # Higher values = more lenient matching
-                    threshold = 0.6
-                    
-                    if distance < threshold:
-                        similar_images.append({
-                            "filename": fname,
-                            "distance": round(float(distance), 3)
-                        })
-                        break  # Stop after first match in this file
-                        
-                except Exception:
+
+            file_path = os.path.join(storage_dir, file_name)
+            if not os.path.exists(file_path):
+                file_path = os.path.join(storage_dir, os.path.basename(file_name))
+                if not os.path.exists(file_path):
                     continue
 
-              # Sort by closeness (smallest distance = best match)
-        similar_images.sort(key=lambda x: x["distance"])
+            # Detect faces in gallery image
+            stored_encodings, status = detect_faces(file_path, upsample=1, is_upload=False)
+            
+            if stored_encodings:
+                similarity = get_max_similarity(uploaded_encodings, stored_encodings)
+                print(f"DEBUG: Scanned {file_name} - found {len(stored_encodings)} faces, max similarity: {similarity}", file=sys.stderr)
+                
+                # Match threshold: 28% (0.72 distance) - very inclusive for group photos
+                if similarity >= 28: 
+                    results.append({
+                        "filename": os.path.basename(file_name),
+                        "similarity": round(similarity, 2),
+                        "url_basename": os.path.basename(file_name)
+                    })
+            else:
+                print(f"DEBUG: Scanned {file_name} - no faces detected", file=sys.stderr)
 
-        # Return top matches
-        result = [img["filename"] for img in similar_images[:20]]
-        
-        # ONLY print valid JSON, nothing else
-        print(json.dumps(result))
-        sys.exit(0)  # Clean exit
+        results.sort(key=lambda x: x['similarity'], reverse=True)
+        return results
+
+    except Exception as e:
+        print(f"DEBUG: Loop Error: {str(e)}", file=sys.stderr)
+        return []
 
 if __name__ == "__main__":
     main()

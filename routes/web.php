@@ -327,7 +327,7 @@ Route::middleware(['check.jwt'])->group(function () {
         Route::get('/get-uploaded-image-by-eventId', [ImageUploadController::class, 'eventWiseImageReport'])->name('api.getUploadedImageByEventWise')->middleware('check.menu:12');
 
         Route::get('/image-recognition/{id}', [ImageUploadController::class, 'faceRecognizeByEventId'])->name('api.faceRecImageByEventId');
-
+        Route::post('/download-images-zip', [ImageUploadController::class, 'downloadImagesZip'])->name('api.downloadImagesZip');
 
         // Invoice 
         Route::get('/invoiceCreation', [InvoiceController::class, 'invoiceCreation'])->name('api.invoice.create')->middleware('check.menu:8');

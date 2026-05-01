@@ -22,15 +22,26 @@ class CheckJwtSession
     public function handle(Request $request, Closure $next)
     {
         $token = session('jwt_token');
-        $company_id = session('company_id');
+
+        // Check header if session token is missing (for Mobile/APIs)
         if (!$token) {
+            $headerToken = $request->header('Authorization');
+            if ($headerToken && str_starts_with($headerToken, 'Bearer ')) {
+                $token = substr($headerToken, 7);
+            }
+        }
+
+        if (!$token) {
+            if ($request->expectsJson() || $request->is('api/*')) {
+                return response()->json(['error' => 'JWT token missing. Please login.'], 401);
+            }
             return redirect()->route('api.login')->with('error', 'JWT token missing. Please login.');
         }
+
         $request->attributes->set('jwt_token', $token);
-
         return $next($request);
-
     }
+
 
 
     
