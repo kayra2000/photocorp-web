@@ -32,7 +32,7 @@ class CheckJwtSession
         }
 
         if (!$token) {
-            if ($request->expectsJson() || $request->is('api/*')) {
+            if ($request->expectsJson()) {
                 return response()->json(['error' => 'JWT token missing. Please login.'], 401);
             }
             return redirect()->route('api.login')->with('error', 'JWT token missing. Please login.');

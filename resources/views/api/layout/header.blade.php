@@ -14,6 +14,15 @@
         content="">
     <meta name="author" content="Phoenixcoded">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    
+    @if(!request()->routeIs('api.login') && !request()->routeIs('api.forgotPass'))
+    <script>
+        // Global Check: Redirect to login if JWT token is missing in session
+        if (!"{{ session('jwt_token') }}") {
+            window.location.href = "{{ route('api.login') }}";
+        }
+    </script>
+    @endif
 
 
     <!-- [Favicon] icon -->
