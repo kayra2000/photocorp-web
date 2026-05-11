@@ -1,81 +1,86 @@
-# 🚀 PhotoCorpAPI - Professional Photography Business API
+# PhotoCorpAPI 📸
 
-PhotoCorpAPI is a robust RESTful API built with **Laravel 10** designed to power the operations of a professional photography corporation. It handles core business logic, user authentication, media management, and client data.
+![Laravel](https://img.shields.io/badge/Laravel-10.x-FF2D20?style=flat-square&logo=laravel)
+![PHP](https://img.shields.io/badge/PHP-8.2-777BB4?style=flat-square&logo=php)
+![JWT](https://img.shields.io/badge/Auth-JWT-black?style=flat-square&logo=json-web-tokens)
+![MySQL](https://img.shields.io/badge/Database-MySQL-4479A1?style=flat-square&logo=mysql)
 
----
+A powerful, enterprise-grade RESTful API designed for photography business management. This system handles everything from lead generation and event booking to automated invoicing and crew management.
 
-## ✨ Features
+## 🚀 Key Features
 
-- **🔒 Secure Authentication**: Implemented using Laravel Sanctum/JWT for stateless API access.
-- **📁 Media Management**: Efficient handling of photo uploads and storage.
-- **👥 Client Management**: CRUD operations for managing client portfolios and contact details.
-- **📊 Reporting**: Aggregated data endpoints for business insights.
-- **⚡ Performance**: Optimized Eloquent queries and API response caching.
-
----
+- **Robust Authentication**: Secure JWT-based authentication for Admins, Crew, and Customers.
+- **Lead & Enquiry Management**: Track potential clients and follow-up reminders.
+- **Event Orchestration**: Comprehensive management of ceremonies, events, and crew assignments.
+- **Financial Suite**: Automated Quotation generation, Invoicing, and Expense tracking.
+- **Asset & Inventory**: Track equipment, cameras, and studio materials.
+- **Post-Production Workflow**: Manage editing orders and delivery statuses.
+- **Real-time Dashboard**: Insightful analytics for collection, booking trends, and resource allocation.
 
 ## 🛠 Tech Stack
 
-- **Backend**: PHP 8.2+
-- **Framework**: Laravel 10.x
-- **Database**: MySQL 8.0
-- **Documentation**: Postman Collection (available in `/docs`)
-- **Tools**: Composer, Artisan, PHPUnit
+- **Framework**: Laravel 10
+- **Language**: PHP 8.2
+- **Authentication**: JWT (tymon/jwt-auth)
+- **Database**: MySQL
+- **Tools**: Composer, Postman (for API testing)
 
----
+## 📂 Project Structure
 
-## 📦 Installation
+```text
+app/
+├── Http/
+│   ├── Controllers/API/   # Clean API Controllers
+│   └── Middleware/        # Custom JWT & Role-based middleware
+├── Models/                # Eloquent Models & Relationships
+database/
+├── migrations/            # Structured Database Schema
+├── seeders/               # Dummy data for testing
+routes/
+└── api.php                # Defined RESTful Endpoints
+```
 
-Follow these steps to set up the project locally:
+## 🔌 API Endpoints (Glimpse)
 
-1. **Clone the repository:**
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `POST` | `/api/user/login` | User Authentication |
+| `GET` | `/api/dashboard` | Analytics Summary |
+| `GET` | `/api/enquiries` | List all enquiries |
+| `POST` | `/api/quotationsData`| Create new quotation |
+| `GET` | `/api/invoices` | List invoices |
+
+## ⚙️ Installation Steps
+
+1. **Clone the repository**
    ```bash
    git clone https://github.com/kayra2000/photocorp-api.git
-   cd photocorp-api
    ```
 
-2. **Install dependencies:**
+2. **Install Dependencies**
    ```bash
    composer install
    ```
 
-3. **Environment Setup:**
+3. **Environment Setup**
    ```bash
    cp .env.example .env
    php artisan key:generate
+   php artisan jwt:secret
    ```
 
-4. **Database Configuration:**
-   Create a database and update `.env` with your credentials:
-   ```env
-   DB_DATABASE=photocorp_db
-   DB_USERNAME=root
-   DB_PASSWORD=
-   ```
+4. **Configure Database**
+   Update your `.env` with your database credentials.
 
-5. **Migrations & Seeding:**
+5. **Run Migrations & Seeders**
    ```bash
    php artisan migrate --seed
    ```
 
-6. **Start Server:**
+6. **Start the Server**
    ```bash
    php artisan serve
    ```
 
----
-
-## 📡 API Endpoints (Quick Look)
-
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `POST` | `/api/login` | User authentication |
-| `GET` | `/api/clients` | List all clients |
-| `POST` | `/api/photos` | Upload a new photo |
-| `GET` | `/api/dashboard` | Get business statistics |
-
----
-
 ## 📄 License
-
-This project is licensed under the MIT License.
+This project is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
